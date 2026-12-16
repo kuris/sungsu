@@ -595,8 +595,8 @@ export async function streets(scene: Group, rand: Random) {
 
   // Detailed Korean urban vehicles (CC0 GLB cars + Seoul Blue/Green city buses)
   await buildAchasanVehicles(scene, ground)
-  // Lived-in everyday Seongsu-dong street props (scooters, kickboards, A-frames, bins, cafes, planters, awnings, KEPCO boxes)
-  buildStreetLife(scene, ground)
+  // Lived-in everyday Seongsu-dong street props (Poly Haven CC0 GLB benches/hydrants/bins/crates + scooters, kickboards, cafes)
+  await buildStreetLife(scene, ground)
 
   // Orange flexible delineator posts (주황색 시선유도봉/탄력봉) along the double yellow centerline
   for (let z = -72; z <= 72; z += 4.5) {

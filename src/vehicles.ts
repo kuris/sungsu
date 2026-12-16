@@ -527,6 +527,8 @@ export async function buildAchasanVehicles(scene: Group, ground: number) {
       () => buildCar(-2.05, 34.0, 1, 'sedan', 0x24364c, '304나 7712', 'white')),
     loadGlbVehicle('delivery.glb', -1.90, -46.0, 1, 5.10, '88서 6204', 'white',
       () => buildCar(-1.90, -46.0, 1, 'suv', 0xf0f2ee, '88서 6204', 'white')),
+    loadGlbVehicle('van.glb', -5.55, 29.0, -1, 4.95, '72노 3180', 'white',
+      () => buildCar(-5.55, 29.0, -1, 'suv', 0xd8dce0, '72노 3180', 'white')),
   ])
   buildBus(-5.65, -2.5, -1, 'blue', '302', '성수역 · 강남', '서울 74사 2016')   // Seoul Blue Bus 302 (-Z)
   buildBus(-5.65, -39.0, -1, 'green', '2016', '성수 · 왕십리', '서울 74사 8104') // Seoul Green Bus 2016 (-Z)

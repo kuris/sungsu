@@ -1,4 +1,5 @@
-import { Color, Group, Mesh, MeshStandardMaterial } from 'three'
+import { Box3, Color, Group, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { box, label, paint, rod } from './parts'
 
 const ko = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif'
@@ -17,10 +18,53 @@ function makeSignBoard(bg: string, fg: string, accent: string, title: string, su
   }, glow)
 }
 
-export function buildStreetLife(scene: Group, ground: number) {
+export async function buildStreetLife(scene: Group, ground: number) {
   const root = new Group()
   root.name = '성수역・거리생활소품'
   scene.add(root)
+
+  // Preload photorealistic Poly Haven CC0 GLB street props once and clone across both sidewalks
+  const gltfLoader = new GLTFLoader()
+  const loadProp = async (file: string, targetHeight: number): Promise<Object3D | null> => {
+    try {
+      const gltf = await gltfLoader.loadAsync(`/models/${file}`)
+      const m = gltf.scene
+      const b0 = new Box3().setFromObject(m)
+      const sz = b0.getSize(new Vector3())
+      const s = targetHeight / Math.max(sz.y, .01)
+      m.scale.setScalar(s)
+      m.updateMatrixWorld(true)
+      const b1 = new Box3().setFromObject(m)
+      const c1 = b1.getCenter(new Vector3())
+      m.position.set(-c1.x, -b1.min.y, -c1.z)
+      m.traverse(o => {
+        if (o instanceof Mesh) {
+          o.castShadow = true
+          o.receiveShadow = true
+        }
+      })
+      const wrap = new Group()
+      wrap.add(m)
+      return wrap
+    } catch {
+      return null
+    }
+  }
+  const [glbBench, glbHydrant, glbTrash, glbCrate] = await Promise.all([
+    loadProp('bench.glb', .86),
+    loadProp('fire_hydrant.glb', .84),
+    loadProp('trash_can.glb', .96),
+    loadProp('crate.glb', .52),
+  ])
+  const placeGlb = (proto: Object3D | null, x: number, z: number, yaw = 0, topple = false, yOff = 0) => {
+    if (!proto) return false
+    const inst = proto.clone(true)
+    inst.position.set(x, ground + .06 + yOff, z)
+    inst.rotation.y = yaw
+    if (topple) inst.userData.topple = true
+    root.add(inst)
+    return true
+  }
 
   const darkMetal = paint(0x282c2e, .48, .55)
   const steel = paint(0xc4cacd, .28, .78)
@@ -59,6 +103,7 @@ export function buildStreetLife(scene: Group, ground: number) {
     c.fillRect(28, 92, 80, 42); c.fillRect(148, 92, 80, 42)
   })
   const addTrashBin = (x: number, z: number, yaw = 0) => {
+    if (placeGlb(glbTrash, x, z, yaw, true)) return
     const g = new Group()
     g.position.set(x, ground + .06, z); g.rotation.y = yaw
     g.userData.topple = true
@@ -146,8 +191,9 @@ export function buildStreetLife(scene: Group, ground: number) {
   addKickboard(12.5, -12.4, .15, 0xf4c400)
   addKickboard(12.2, -37.2, -.4, 0x22c8a4)
 
-  // 6. Sidewalk Cafe Terrace Tables, Wood Benches & Convenience Store Parasol Set
+  // 6. Sidewalk Cafe Terrace Tables, Poly Haven CC0 Wooden Benches & Convenience Store Parasol Set
   const addCafeBench = (x: number, z: number, yaw: number) => {
+    if (placeGlb(glbBench, x, z, yaw, false)) return
     const g = new Group()
     g.position.set(x, ground + .06, z); g.rotation.y = yaw
     root.add(g)
@@ -231,7 +277,15 @@ export function buildStreetLife(scene: Group, ground: number) {
     box(root, paint(awningCols[i], .78, .05), -21.8, ground + 2.95, az, 1.55, .14, 6.2, 0, 0, -.26)
   }
 
-  // 8. Street-level Glowing Drink Vending Machine beside Exit 2 shopfront
+  // 8. Poly Haven CC0 Fire Hydrants & Stacked Wooden Crates + Street Drink Vending Machine
+  placeGlb(glbHydrant, -19.2, -34.2, 0)
+  placeGlb(glbHydrant, 11.4, -7.8, Math.PI)
+  placeGlb(glbHydrant, -18.8, -14.2, .4)
+  placeGlb(glbCrate, -20.9, -39.2, .15, true, 0)
+  placeGlb(glbCrate, -20.9, -39.2, -.22, true, .52)
+  placeGlb(glbCrate, 17.4, -30.8, .3, true, 0)
+  placeGlb(glbCrate, 17.4, 4.4, -.12, true, 0)
+
   const vendFront = makeSignBoard('#f2f4f2', '#1a2024', '#00a84d', '음료 자판기', 'COFFEE · TEA', '24H OPEN', .65)
   box(root, paint(0xdadcd8, .44, .32), -21.5, ground + .98, -37.2, .72, 1.84, 1.08)
   box(root, vendFront, -21.13, ground + 1.04, -37.2, .02, 1.48, .92)
