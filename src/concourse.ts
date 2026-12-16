@@ -435,25 +435,31 @@ export function buildConcourse(root: T.Group) {
     c.font = '700 18px ' + ko; c.fillText('노란 안전선 안쪽 대기', 128, 355)
   }, .9)
 
-  // Pillar base kickplates & stainless corner trim (keep Exit 4 sightline wide open!)
+  // Pillar base kickplates & stainless corner trim (modern cosmetic ads tagged post1980 so 1980 concourse stays clean)
+  const modernConcourseAd = new T.Group()
+  modernConcourseAd.userData.eraTag = 'post1980'
+  g.add(modernConcourseAd)
   for (const [px, pz, ad] of [[3.6, -24.0, adRed], [-2.2, -26.8, adGreen]] as const) {
     box(g, alumTex, px, wallMid, pz, .96, wallH, .96)
     box(g, baseboard, px, concourseY + .07, pz, 1.0, .14, 1.0)
     for (const sx of [-.48, .48]) for (const sz of [-.48, .48]) {
       box(g, steel, px + sx, wallMid, pz + sz, .04, wallH, .04)
     }
-    box(g, darkMetal, px - .485, wallMid, pz, .02, wallH - .18, .88)
-    box(g, ad, px - .50, wallMid, pz, .02, wallH - .26, .82)
-    box(g, darkMetal, px + .485, wallMid, pz, .02, wallH - .18, .88)
-    box(g, ad, px + .50, wallMid, pz, .02, wallH - .26, .82)
+    box(modernConcourseAd, darkMetal, px - .485, wallMid, pz, .02, wallH - .18, .88)
+    box(modernConcourseAd, ad, px - .50, wallMid, pz, .02, wallH - .26, .82)
+    box(modernConcourseAd, darkMetal, px + .485, wallMid, pz, .02, wallH - .18, .88)
+    box(modernConcourseAd, ad, px + .50, wallMid, pz, .02, wallH - .26, .82)
   }
 
-  // Row of 6 Seoul Metro Tripod Turnstile Gates along X = +3.6 with alternating green/red indicators
+  // Row of 6 Seoul Metro Tripod Turnstile Gates along X = +3.6 (hidden in 1980 manned paper-ticket era)
+  const turnstileG = new T.Group()
+  turnstileG.userData.eraTag = 'post1980'
+  g.add(turnstileG)
   for (const [gz, open, red] of [
     [-19.8, false, true], [-20.8, false, true], [-21.8, false, false],
     [-25.4, true, false], [-26.4, false, false], [-27.4, false, true],
   ] as const) {
-    flapGate(g, 3.6, gz, open, red)
+    flapGate(turnstileG, 3.6, gz, open, red)
   }
   // Brushed stainless steel tubular guard fences (구획 펜스) closing gaps on BOTH ends of the turnstile row & pillar
   for (const [zA, zB] of [[-29.05, -27.75], [-19.45, -18.88], [-23.4, -22.2]] as const) {

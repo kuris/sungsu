@@ -21,6 +21,7 @@ function makeSignBoard(bg: string, fg: string, accent: string, title: string, su
 export async function buildStreetLife(scene: Group, ground: number) {
   const root = new Group()
   root.name = '성수역・거리생활소품'
+  root.userData.eraTag = 'post1980'
   scene.add(root)
 
   // Preload photorealistic Poly Haven CC0 GLB street props once and clone across both sidewalks

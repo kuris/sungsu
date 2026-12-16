@@ -44,7 +44,7 @@ export function optics(
   current:World,
   future:World,
   weather:AgeMaps,
-  setPresentEra?:(era:2000|2026)=>void
+  setPresentEra?:(era:1980|2000|2026)=>void
 ) {
   const useRG11B10=renderer.hasFeature('rg11b10ufloat-renderable')
   const frame=makeTarget(useRG11B10,true,true)
@@ -660,18 +660,20 @@ export function optics(
       timeU.value=t
       motionU.value=motion
       const age=transit.age.value
-      if(transit.cross2000To2026 && age>0 && age<1){
-        setPresentEra?.(2000)
+      const curNonFuture:1980|2000|2026=transit.era===1980?1980:transit.era===2000?2000:2026
+      const fromNonFuture:1980|2000|2026=transit.fromEra===1980?1980:transit.fromEra===2000?2000:2026
+      if(transit.crossPresent && age>0 && age<1){
+        setPresentEra?.(fromNonFuture)
         renderWorld(current,present)
-        setPresentEra?.(2026)
+        setPresentEra?.(curNonFuture)
         renderWorld(current,ruins)
         renderer.setRenderTarget(null)
         crossing.render(renderer)
       } else if(age===0||age===1) {
-        if(age===0) setPresentEra?.(transit.era===2000?2000:2026)
+        if(age===0) setPresentEra?.(curNonFuture)
         renderWorld(age===0?current:future,null)
       } else {
-        setPresentEra?.(transit.era===2000?2000:2026)
+        setPresentEra?.(curNonFuture)
         renderWorld(current,present)
         renderWorld(future,ruins)
         renderer.setRenderTarget(null)

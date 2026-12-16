@@ -231,14 +231,17 @@ export function installSigns(g: Group) {
   }, .47)
   dial.alphaTest = .5
   // Space station name signs at least 9-17m away from stairwell exit sign (z = -11.79) to eliminate overlap
+  // Tag modern station name signs & digital LED boards as 'post1980' so 1980 displays clean vintage enamel signs only!
+  const modernSigns = group(g, 0, 0, 0)
+  modernSigns.userData.eraTag = 'post1980'
   for (const z of [-37.7, -28.0, 5.7, 21.7, 37.7]) {
-    suspendName(g, z, 3.96, west, east)
+    suspendName(modernSigns, z, 3.96, west, east)
   }
   for (const sign of [-1,1]) {
     const destinationBoard = destination(sign > 0)
     const led = departure(sign > 0)
-    for (const z of [-32.5, 14.5, 45.7]) suspend(g, sign*1.83, z, 2.19, .655, destinationBoard)
-    for (const z of [-2.5, 25.9]) suspend(g, sign*1.66, z, 2.34, .70, led)
+    for (const z of [-32.5, 14.5, 45.7]) suspend(modernSigns, sign*1.83, z, 2.19, .655, destinationBoard)
+    for (const z of [-2.5, 25.9]) suspend(modernSigns, sign*1.66, z, 2.34, .70, led)
   }
   for (const z of [-2.5, 25.9]) clock(g, z, dial)
   columns(g)

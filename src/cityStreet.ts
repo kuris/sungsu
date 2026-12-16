@@ -391,7 +391,12 @@ export async function streets(scene: Group, rand: Random) {
       // Keep Exit 3/4/Musinsa Skybridge sightline AND West Corridor/Exits 1-2 clear of clipping street trees
       const clearSight = (side === 1 && z > -38 && z < 16) || (side === -1 && z > -46 && z < -10)
       if (!clearSight) {
+        const tg = new Group()
+        tg.userData.eraTag = 'post1980'
+        scene.add(tg)
+        const prevLen = scene.children.length
         tree(walkX + side * 1.6, ground + .12, z + 6.0, 6.4 + rand() * 2.4)
+        while (scene.children.length > prevLen) tg.add(scene.children[prevLen])
       }
     }
   }
@@ -877,11 +882,15 @@ export async function streets(scene: Group, rand: Random) {
   const signPlaneGeo = new PlaneGeometry(.80, .80)
   const signFront = new Mesh(signPlaneGeo, roundSign)
   signFront.position.set(17.55, ground + 3.2, 8.275)
-  scene.add(signFront)
+  // Modern round '파전 칼국수' sign & back-alley modern props hidden in 1980
+  const modernSignG = new Group()
+  modernSignG.userData.eraTag = 'post1980'
+  scene.add(modernSignG)
+  modernSignG.add(signFront)
   const signBack = new Mesh(signPlaneGeo, roundSign)
   signBack.position.set(17.55, ground + 3.2, 8.125)
   signBack.rotation.y = Math.PI
-  scene.add(signBack)
+  modernSignG.add(signBack)
   // Stacked red & yellow plastic beverage crates beside shop steps
   for (let r = 0; r < 3; r++) {
     box(scene, r % 2 === 0 ? crateRed : crateYellow, 17.6, ground + .22 + r * .34, 6.2, .48, .32, .42)
