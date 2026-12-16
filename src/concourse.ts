@@ -136,12 +136,14 @@ function exitStair(root: T.Group, cx: number, zTop: number, zBot: number, exitLa
   const dir = Math.sign(zBot - zTop)
   for (const s of [-1, 1]) {
     const rx = cx + s * (width * .5 - .08)
-    rod(root, steel, rx, concourseY + .92, zTop, rx, groundY + .92, zBot, .032, 10)
+    rod(root, steel, rx, concourseY + .92, zTop + dir * .08, rx, groundY + .92, zBot, .032, 10)
     const wx = cx + s * (width * .5 + .08)
-    // Solid concrete side stringer curb flush with concourseY at top (zero floor-piercing triangles!)
+    // Vertical architectural mullion framing the stair entry cleanly at zTop
+    box(root, darkMetal, wx, concourseY + 1.32, zTop + dir * .08, .10, 2.68, .10)
+    // Solid concrete side stringer curb & sloped green glass strictly inside the stair run (zero overhang into 2F landing!)
     box(root, paint(0x9a9e9c, .82), wx, midY - .14, midZ + dir * .28, .14, .46, diag - .45, pitch)
-    box(root, exitGlass, wx, midY + 1.48, midZ + dir * .18, .06, 2.25, diag - .35, pitch)
-    box(root, darkMetal, wx, midY + 2.66, midZ + dir * .12, .10, .12, diag - .15, pitch)
+    box(root, exitGlass, wx, midY + 1.32, midZ + dir * .56, .06, 2.15, diag - 1.12, pitch)
+    box(root, darkMetal, wx, midY + 2.66, midZ + dir * .35, .10, .12, diag - .65, pitch)
   }
   // Clean sloped canopy roof & smooth underside ceiling soffit with >= 2.75m clear headroom
   box(root, exitGlass, cx, midY + 2.74, midZ, width + .32, .08, diag + .5, pitch)
@@ -286,9 +288,9 @@ export function buildConcourse(root: T.Group) {
   box(g, gridTile, 1.55, wallMid, -29.2, 13.6, wallH, .24)
   box(g, gridTile, -3.2, wallMid, -18.8, 4.2, wallH, .24)
   box(g, gridTile, 4.75, wallMid, -18.8, 7.1, wallH, .24)
-  // East glass walls frame the skybridge opening cleanly without blocking Exit 3 or Exit 4 stair entries!
-  box(g, exitGlass, 10.8, wallMid, -26.2, .12, wallH, .6)
-  box(g, exitGlass, 10.8, wallMid, -22.8, .12, wallH, .6)
+  // East glass walls frame the skybridge opening cleanly aligned with the vestibule side walls
+  box(g, darkMetal, 10.8, wallMid, -26.18, .14, wallH, .16)
+  box(g, darkMetal, 10.8, wallMid, -22.82, .14, wallH, .16)
   // Blue steel staff door ("역무실") with stainless handle & nameplate + Seoul Metro notice board
   box(g, paint(0x285680, .52, .35), 2.2, concourseY + 1.05, -29.04, 1.02, 2.1, .08)
   box(g, steel, 2.2, concourseY + 1.05, -29.06, 1.12, 2.18, .05)
