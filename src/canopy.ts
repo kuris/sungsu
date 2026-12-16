@@ -192,8 +192,13 @@ export function opposite(root:T.Group) {
   local.position.set(-12.075,0,0)
   root.add(local)
   const granite=concrete('concrete_floor_worn_001',0xe4e2d4,.98,.74,'edge')
-  paving(local,granite,0,0,7.45,112,2.94)
-  box(local,iron,0,-.902,0,7.45,1.791,112)
+  // Split opposite 3F platform deck cleanly around the symmetric stairwell floor hole (x_local in -1..+1, z in -21..-12)
+  for(const [sx,sw,sz,sd] of [
+    [0,7.45,22,68],[0,7.45,-38.5,35],[2.3625,2.725,-16.5,9],[-2.3625,2.725,-16.5,9],
+  ]) {
+    paving(local,granite,sx,sz,sw,sd,2.94)
+    box(local,iron,sx,-.902,sz,sw,1.791,sd)
+  }
   for(let i=-28;i<28;i++) {
     const z=i*2+.99
     box(local,i%4===0?web:iron,3.708,-.119,z,.066,.229,1.99)
@@ -246,6 +251,7 @@ export function opposite(root:T.Group) {
   // The central columns are on an 8 m grid. Keep the signs between them.
   for (const z of [-44,-28,-12,4,12,28,44]) suspendName(local,z,3.83,name)
   for(let z=-48;z<=48;z+=8) {
+    if(z===-16) continue
     box(local,cream,0,1.814,z,.411,3.625,.411)
     box(local,teal,0,1.563,z,.426,1.182,.426)
     box(local,web,0,3.46,z,7.156,.317,.2)

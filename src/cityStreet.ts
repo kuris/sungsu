@@ -411,26 +411,39 @@ export async function streets(scene: Group, rand: Random) {
 
   // 4-lane Achasan-ro carriageway running directly underneath the elevated viaduct
   const roadCenter = -3.75
-  // Korean sidewalk interlocking paving blocks (보도블록) with crisp mortar joints along both sides of Achasan-ro
+  // Korean standard square concrete sidewalk paving tiles (한국 표준 사각 보도블록: 컬러 + 범프/러프니스 디테일)
   const sidewalkBlock = label(512, 512, c => {
-    c.fillStyle = '#5c605e'; c.fillRect(0, 0, 512, 512)
-    for (let y = 0; y < 512; y += 32) {
-      for (let x = 0; x < 512; x += 64) {
-        const ox = (y / 32) % 2 === 0 ? 0 : 32
-        const v = 138 + ((x * 7 + y * 13) % 34)
-        const warm = ((x + y) % 128 === 0) ? 6 : 0
-        c.fillStyle = `rgb(${v + warm},${v},${v - 4})`
-        c.fillRect((x + ox) % 512 + 3, y + 3, 58, 26)
-        c.fillStyle = 'rgba(255,255,255,0.08)'
-        c.fillRect((x + ox) % 512 + 3, y + 3, 58, 3)
+    const rnd = (s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 })(4421)
+    c.fillStyle = '#484c4e'; c.fillRect(0, 0, 512, 512)
+    const tile = 64
+    for (let y = 0; y < 512; y += tile) {
+      for (let x = 0; x < 512; x += tile) {
+        const v = 136 + Math.floor(rnd() * 28)
+        const warm = rnd() < .35 ? 6 : -3
+        c.fillStyle = `rgb(${v + warm},${v},${v - 3})`
+        c.fillRect(x + 3, y + 3, tile - 6, tile - 6)
+        // Subtle bevel highlight & shadow on each square tile edge
+        c.fillStyle = 'rgba(255,255,255,0.14)'
+        c.fillRect(x + 3, y + 3, tile - 6, 3)
+        c.fillRect(x + 3, y + 3, 3, tile - 6)
+        c.fillStyle = 'rgba(20,24,26,0.18)'
+        c.fillRect(x + 3, y + tile - 6, tile - 6, 3)
+        c.fillRect(x + tile - 6, y + 3, 3, tile - 6)
       }
+    }
+    // Fine concrete aggregate speckles & urban foot-traffic wear
+    for (let i = 0; i < 2400; i++) {
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,0.07)' : 'rgba(30,34,36,0.09)'
+      c.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 3, 2 + rnd() * 3)
     }
   })
   sidewalkBlock.roughness = .84
+  sidewalkBlock.metalness = .04
   sidewalkBlock.bumpMap = sidewalkBlock.map
-  sidewalkBlock.bumpScale = .028
-  paving(scene, sidewalkBlock, 12.2, 0, 14.5, 220, 2.8, ground + .06)
-  paving(scene, sidewalkBlock, -19.8, 0, 14.5, 220, 2.8, ground + .06)
+  sidewalkBlock.bumpScale = .042
+  sidewalkBlock.roughnessMap = sidewalkBlock.map
+  paving(scene, sidewalkBlock, 12.2, 0, 14.5, 220, 2.4, ground + .06)
+  paving(scene, sidewalkBlock, -19.8, 0, 14.5, 220, 2.4, ground + .06)
 
   for (const s of [-1, 1]) {
     box(scene, curb, roadCenter + s * 8.4, ground + .08, 0, 2.2, .16, 278)
@@ -615,14 +628,15 @@ export async function streets(scene: Group, rand: Random) {
   const pierStripe = hazardStripe()
   const pierDark = paint(0x464a4d, .78)
   const pierH = -2.45 - ground
-  // Bright underside soffit deck split around the central stairwell opening (Z = -21.2..-11.8) so stairs stay 100% open!
+  // Bright underside soffit deck split around BOTH stairwell openings (x=0 & x=-12.075, Z=-21.2..-11.8)
   box(scene, pierCast, -3.75, -2.02, 61.6, 24.8, .36, 146.8)     // Z = -11.8 .. +135
   box(scene, pierCast, -3.75, -2.02, -78.1, 24.8, .36, 113.8)    // Z = -135 .. -21.2
-  box(scene, pierCast, -8.7, -2.02, -16.5, 14.8, .36, 9.4)       // Left of stairwell (X = -16.1 .. -1.3)
-  box(scene, pierCast, 4.95, -2.02, -16.5, 7.3, .36, 9.4)        // Right of stairwell (X = +1.3 .. +8.6)
+  box(scene, pierCast, -14.75, -2.02, -16.5, 2.7, .36, 9.4)      // West of opposite stairwell (-16.1 .. -13.4)
+  box(scene, pierCast, -6.05, -2.02, -16.5, 9.5, .36, 9.4)       // Between both stairwells (-10.8 .. -1.3)
+  box(scene, pierCast, 4.95, -2.02, -16.5, 7.3, .36, 9.4)        // East of main stairwell (+1.3 .. +8.6)
   for (let i = 0; i < 9; i++) {
     const rx = -15.1 + i * 2.84
-    if (Math.abs(rx) < 1.5) {
+    if (Math.abs(rx) < 1.5 || Math.abs(rx + 12.075) < 1.5) {
       box(scene, pierCast, rx, -2.36, 61.6, .5, .58, 146.8)
       box(scene, pierCast, rx, -2.36, -78.1, .5, .58, 113.8)
     } else {
@@ -630,9 +644,10 @@ export async function streets(scene: Group, rand: Random) {
     }
   }
   for (let z = -126; z <= 126; z += 18) {
-    // Transverse cross-beam girder (split at z = -18 so it never slices through the central stairwell!)
+    // Transverse cross-beam girder (split at z = -18 around BOTH stairwells!)
     if (z === -18) {
-      box(scene, pierCast, -8.7, -2.55, z, 14.8, .96, 1.24)
+      box(scene, pierCast, -14.75, -2.55, z, 2.7, .96, 1.24)
+      box(scene, pierCast, -6.05, -2.55, z, 9.5, .96, 1.24)
       box(scene, pierCast, 4.95, -2.55, z, 7.3, .96, 1.24)
     } else {
       box(scene, pierCast, -3.75, -2.55, z, 25.2, .96, 1.24)

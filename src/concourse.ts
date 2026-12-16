@@ -473,12 +473,26 @@ export function buildConcourse(root: T.Group) {
   box(g, paint(0x787c7a, .85), -17.0, concourseY - .16, -24.5, 3.2, .3, 4.0)
   box(g, louverCeiling, -17.0, ceilingY, -24.5, 3.2, .16, 4.0)
   box(g, exitGlass, -18.4, wallMid, -24.5, .12, wallH, 4.0)
-  // Glazed north/south bridge walls overlooking Achasan-ro below + dark metal mullions
-  for (const wz of [-21.9, -26.1]) {
-    box(g, gridTile, -10.4, concourseY + .55, wz, 10.6, 1.1, .16)
-    box(g, exitGlass, -10.4, concourseY + 1.85, wz, 10.6, 1.5, .08)
-    for (let mx = -15.2; mx <= -5.6; mx += 2.4) box(g, darkMetal, mx, wallMid, wz, .12, wallH, .18)
+  // Glazed south bridge wall (z = -26.1) + north bridge wall split cleanly at x = -12.075 ± 1.05 for Opposite 3F Platform stairs!
+  box(g, gridTile, -10.4, concourseY + .55, -26.1, 10.6, 1.1, .16)
+  box(g, exitGlass, -10.4, concourseY + 1.85, -26.1, 10.6, 1.5, .08)
+  for (let mx = -15.2; mx <= -5.6; mx += 2.4) box(g, darkMetal, mx, wallMid, -26.1, .12, wallH, .18)
+  for (const [segX, segW] of [[-14.4, 2.55], [-8.05, 5.7]] as const) {
+    box(g, gridTile, segX, concourseY + .55, -21.9, segW, 1.1, .16)
+    box(g, exitGlass, segX, concourseY + 1.85, -21.9, segW, 1.5, .08)
   }
+  // Open stairwell landing floor & Line 2 green sign leading up to Opposite 3F Platform (성수지선)
+  paving(g, granite, -12.075, -21.45, 2.2, 1.1, 2.2, concourseY)
+  box(g, yellow, -12.075, concourseY + .006, -22.5, .32, .01, 3.0)
+  const oppPlatSign = label(768, 192, c => {
+    c.fillStyle = '#00a84d'; c.fillRect(0, 0, 768, 192)
+    c.fillStyle = '#182420'; c.fillRect(0, 0, 768, 16)
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'
+    c.font = '900 46px ' + ko; c.fillText('↑ 3·4번 승강장 (반대편)', 384, 88)
+    c.font = '700 28px ' + ko; c.fillText('성수지선 · 용답 · 신설동 방면', 384, 148)
+  }, .45)
+  box(g, darkMetal, -12.075, ceilingY - .36, -21.85, 2.15, .44, .12)
+  box(g, oppPlatSign, -12.075, ceilingY - .36, -21.92, 2.08, .38, .02)
   // Overhead LED strip & yellow tactile path leading straight to Exits 1 & 2
   box(g, led, -11.8, ceilingY - .13, -24.0, 12.6, .028, .14)
   box(g, yellow, -8.5, concourseY + .006, -24.0, 17.2, .01, .32)

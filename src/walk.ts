@@ -6,7 +6,7 @@ import { transit, tremor, reveal, collapse } from './transit'
 import type { stationUI } from './ui'
 
 const {damp,clamp}=T.MathUtils
-type Zone='platform'|'stair1'|'concourse'|'westCorridor'|'exit1'|'exit2'|'exit4'|'exit3'|'skybridge'|'street'
+type Zone='platform'|'stair1'|'concourse'|'westCorridor'|'stair2'|'oppositePlatform'|'exit1'|'exit2'|'exit4'|'exit3'|'skybridge'|'street'
 const start={x:2.15,z:11.4,yaw:.075,pitch:-.028}
 // Seamless 3-level quick-jump presets (keys 1-6)
 const spots:{zone:Zone,x:number,z:number,yaw:number,pitch:number,fov:number}[]=[
@@ -19,8 +19,8 @@ const spots:{zone:Zone,x:number,z:number,yaw:number,pitch:number,fov:number}[]=[
 ]
 
 function floorY(zone:Zone, x:number, z:number, flooded:boolean){
-  if(zone==='platform') return 0
-  if(zone==='stair1') return clamp((-12.0-z)/9.0,0,1)*-4.85
+  if(zone==='platform'||zone==='oppositePlatform') return 0
+  if(zone==='stair1'||zone==='stair2') return clamp((-12.0-z)/9.0,0,1)*-4.85
   if(zone==='concourse'||zone==='westCorridor') return -4.85
   if(zone==='exit4'||zone==='exit1') return -4.85+clamp((z+22.5)/11.5,0,1)*-6.35
   if(zone==='exit3'||zone==='exit2') return -4.85+clamp((-26.5-z)/11.5,0,1)*-6.35
@@ -62,6 +62,19 @@ const streetObstacles:{x:number,z:number,w:number,d:number}[]=(()=>{
   return list
 })()
 
+const oppPlatformObstacles:{x:number,z:number,w:number,d:number}[]=(()=>{
+  const list:{x:number,z:number,w:number,d:number}[]=[
+    {x:-12.075-1.06,z:-16.5,w:.08,d:4.5},
+    {x:-12.075+1.06,z:-16.5,w:.08,d:4.5},
+    {x:-12.075,z:-21.05,w:1.06,d:.11},
+  ]
+  for(let z=-48;z<=48;z+=8){
+    if(z===-16) continue
+    list.push({x:-12.075,z,w:.32,d:.32})
+  }
+  return list
+})()
+
 function stepZone(p:T.Vector2, zone:Zone):Zone {
   const x=p.x, z=p.y
   if(zone==='platform'){
@@ -97,13 +110,28 @@ function stepZone(p:T.Vector2, zone:Zone):Zone {
   }
   if(zone==='westCorridor'){
     if(x>-4.55) return 'concourse'
+    if(Math.abs(x+12.075)<.92 && z>-21.95) return 'stair2'
     if(x<-16.25 && x>-18.15 && z>-22.35) return 'exit1'
     if(x<-16.25 && x>-18.15 && z<-26.65) return 'exit2'
     p.x=clamp(p.x,-18.05,-4.45)
     const minZ=p.x<-15.7?-27.0:-25.75
-    const maxZ=p.x<-15.7?-21.8:-22.25
+    const maxZ=Math.abs(p.x+12.075)<.95?-21.2:(p.x<-15.7?-21.8:-22.25)
     p.y=clamp(p.y,minZ,maxZ)
     return 'westCorridor'
+  }
+  if(zone==='stair2'){
+    if(z>-11.75) return 'oppositePlatform'
+    if(z<-21.85) return 'westCorridor'
+    p.x=clamp(p.x,-12.075-.78,-12.075+.78)
+    p.y=clamp(p.y,-22.0,-11.6)
+    return 'stair2'
+  }
+  if(zone==='oppositePlatform'){
+    if(Math.abs(x+12.075)<.98 && z<-12.0 && z>-14.5) return 'stair2'
+    p.x=clamp(p.x,-15.2,-8.95)
+    p.y=clamp(p.y,-53.0,53.0)
+    pushBoxes(p,.248,oppPlatformObstacles)
+    return 'oppositePlatform'
   }
   if(zone==='exit1'){
     if(z<-22.65) return 'westCorridor'

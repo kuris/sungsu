@@ -109,7 +109,12 @@ function markings(root:T.Group) {
   }
 }
 
-function stairwell(root:T.Group) {
+function stairwell(parent:T.Group, cx = 0, withConcourse = true) {
+  const root = cx === 0 ? parent : new T.Group()
+  if (cx !== 0) {
+    root.position.set(cx, 0, 0)
+    parent.add(root)
+  }
   const ledge=paint(0x9fa4a3,.45,.38)
   // 30 walkable steps descending cleanly from 3F platform (Z = -12, Y = 0) to 2F concourse (Z = -21, Y = -4.85)
   for(let i=0;i<30;i++) {
@@ -201,12 +206,12 @@ function stairwell(root:T.Group) {
       rod(root,steel,s*.86,y,z,s*.86,y-.09,z,.018)
       rod(root,steel,s*.86,y-.09,z,s*.98,y-.09,z,.018)
     }
-    // Side guardrail collision only (front entrance at z = -12 is completely open to walk down!)
-    block(s*1.06,-16.5,.16,9.0)
+    // Side guardrail collision only on main platform (oppositePlatform handles its own colliders in walk.ts)
+    if(cx===0) block(s*1.06,-16.5,.16,9.0)
   }
   box(root,ledge,0,.49,-21.05,2.12,1,.12)
   box(root,steel,0,1,-21.05,2.19,.068,.157)
-  block(0,-21.05,2.12,.22)
+  if(cx===0) block(0,-21.05,2.12,.22)
   const exit=label(1024,256,c=>{
     c.fillStyle='#ffcf10'
     c.fillRect(0,0,1024,256)
@@ -223,7 +228,7 @@ function stairwell(root:T.Group) {
   box(root,black,0,2.68,-11.79,2.1,.55,.16)
   box(root,exit,0,2.68,-11.701,2.05,.515,.012)
   for(const s of [-1,1]) rod(root,steel,.72*s,2.9,-11.79,.72*s,4,-11.79,.021)
-  buildConcourse(root)
+  if(withConcourse) buildConcourse(parent)
 }
 
 function ends(root:T.Group) {
@@ -314,7 +319,8 @@ export function buildDeck(root:T.Group) {
   }
   tactile(root)
   markings(root)
-  stairwell(root)
+  stairwell(root, 0, true)
+  stairwell(root, -12.075, false)
   ends(root)
   traces(root)
 }

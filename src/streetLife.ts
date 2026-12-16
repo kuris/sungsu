@@ -1,4 +1,4 @@
-import { Box3, Color, Group, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three'
+import { Box3, Color, Group, LatheGeometry, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, Vector2, Vector3 } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { box, label, paint, rod } from './parts'
 
@@ -50,11 +50,11 @@ export async function buildStreetLife(scene: Group, ground: number) {
       return null
     }
   }
-  const [glbBench, glbHydrant, glbTrash, glbCrate] = await Promise.all([
+  const [glbBench, glbHydrant, glbCrate, glbMoto] = await Promise.all([
     loadProp('bench.glb', .86),
     loadProp('fire_hydrant.glb', .84),
-    loadProp('trash_can.glb', .96),
     loadProp('crate.glb', .52),
+    loadProp('motorcycle.glb', 1.08),
   ])
   const placeGlb = (proto: Object3D | null, x: number, z: number, yaw = 0, topple = false, yOff = 0) => {
     if (!proto) return false
@@ -90,27 +90,35 @@ export async function buildStreetLife(scene: Group, ground: number) {
     box(root, yellowTactile, ex + (ex > 0 ? 1.5 : -1.5), ground + .068, ez + dir * 2.8, 3.2, .012, .34)
   }
 
-  // 2. Seoul Street Recycling Trash Bins (서울시 2구 가로 휴지통) beside Exits 1~4 & Bus Stop
-  const binFace = label(256, 256, c => {
-    c.fillStyle = '#383d40'; c.fillRect(0, 0, 256, 256)
-    c.fillStyle = '#00a84d'; c.fillRect(14, 24, 108, 44)
-    c.fillStyle = '#1b64b0'; c.fillRect(134, 24, 108, 44)
+  // 2. Seoul Standard Brushed Stainless Horizontal 2-Compartment Recycling Bin (서울시 표준 스테인리스 가로형 분리수거함)
+  const binFace = label(512, 256, c => {
+    c.fillStyle = '#c8ced2'; c.fillRect(0, 0, 512, 256)
+    c.fillStyle = '#24282c'; c.fillRect(0, 0, 512, 14)
+    c.fillStyle = '#00a84d'; c.fillRect(20, 26, 224, 52)
+    c.fillStyle = '#1b64b0'; c.fillRect(268, 26, 224, 52)
     c.fillStyle = '#ffffff'; c.textAlign = 'center'
-    c.font = '800 22px ' + ko
-    c.fillText('일반쓰레기', 68, 54)
-    c.fillText('재활용품', 188, 54)
+    c.font = '800 28px ' + ko
+    c.fillText('일반쓰레기', 132, 62)
+    c.fillText('재활용품', 380, 62)
+    // Recessed dark throw-in chute slots + white pictograms
     c.fillStyle = '#14181a'
-    c.fillRect(28, 92, 80, 42); c.fillRect(148, 92, 80, 42)
+    c.fillRect(46, 102, 172, 64); c.fillRect(294, 102, 172, 64)
+    c.fillStyle = '#383e42'; c.font = '700 18px ' + ko
+    c.fillText('서울특별시 성동구', 256, 232)
   })
+  const brushedBin = paint(0xc6ccd0, .24, .82)
   const addTrashBin = (x: number, z: number, yaw = 0) => {
-    if (placeGlb(glbTrash, x, z, yaw, true)) return
     const g = new Group()
     g.position.set(x, ground + .06, z); g.rotation.y = yaw
     g.userData.topple = true
     root.add(g)
-    box(g, darkMetal, 0, .48, 0, .92, .96, .46)
-    box(g, steel, 0, .98, 0, .96, .06, .50)
-    box(g, binFace, 0, .54, .235, .86, .74, .015)
+    // Heavy dark plinth, brushed stainless body, curved rain canopy hood & side trim
+    box(g, darkMetal, 0, .05, 0, 1.12, .10, .52)
+    box(g, brushedBin, 0, .50, 0, 1.08, .82, .48)
+    box(g, binFace, 0, .52, .245, 1.02, .72, .015)
+    box(g, binFace, 0, .52, -.245, 1.02, .72, .015)
+    box(g, darkMetal, 0, .96, 0, 1.14, .08, .56)
+    box(g, brushedBin, 0, 1.03, 0, 1.16, .06, .58)
   }
   addTrashBin(11.3, -10.5, 0)
   addTrashBin(11.3, -38.5, Math.PI)
@@ -143,28 +151,31 @@ export async function buildStreetLife(scene: Group, ground: number) {
   addAFrame(16.4, -29.5, .22, signCafe)
   addAFrame(16.6, -41.0, -.18, signFood)
 
-  // 4. Korean Delivery Scooters with Thermal Boxes (배달 오토바이) parked along curbs
-  const addScooter = (x: number, z: number, yaw: number, bodyCol: number, boxCol: number) => {
+  // 4. Detailed Korean Delivery Motorcycles (Kenney MIT motorcycle.glb + Insulated Delivery Top-Box)
+  const addScooter = (x: number, z: number, yaw: number, _bodyCol: number, boxCol: number) => {
     const g = new Group()
     g.position.set(x, ground + .06, z); g.rotation.y = yaw
     g.userData.topple = true
     root.add(g)
-    const body = paint(bodyCol, .28, .52)
-    const dbox = paint(boxCol, .36, .28)
-    // Wheels
+    const dbox = paint(boxCol, .32, .38)
+    if (glbMoto) {
+      const m = glbMoto.clone(true)
+      g.add(m)
+      // Mount realistic Korean insulated delivery top-box & reflector strip on rear rack
+      box(g, darkMetal, 0, .74, -.58, .40, .05, .40)
+      box(g, dbox, 0, 1.00, -.60, .46, .44, .46)
+      box(g, whiteStripe, 0, 1.04, -.835, .36, .09, .01)
+      return
+    }
+    const body = paint(_bodyCol, .28, .52)
     for (const wz of [-.62, .62]) {
       rod(g, tireMat, -.07, .24, wz, .07, .24, wz, .24, 12)
       rod(g, steel, -.08, .24, wz, .08, .24, wz, .13, 10)
     }
-    // Floorboard, leg shield, handlebars & seat
     box(g, body, 0, .36, 0, .38, .18, 1.28)
     box(g, body, 0, .68, .48, .42, .62, .22, -.22)
-    box(g, darkMetal, 0, .62, -.14, .34, .14, .62) // seat
-    rod(g, darkMetal, -.32, .96, .42, .32, .96, .42, .02, 6) // handlebars
-    box(g, paint(0xfff4d0, .15, .1, 2.2), 0, .86, .59, .18, .12, .04) // headlight
-    // Iconic Korean rear delivery box (배달통)
+    box(g, darkMetal, 0, .62, -.14, .34, .14, .62)
     box(g, dbox, 0, .96, -.62, .48, .46, .48)
-    box(g, whiteStripe, 0, 1.02, -.865, .36, .12, .01)
   }
   addScooter(-20.8, -32.2, 1.32, 0xe8ecee, 0xd8dce0)
   addScooter(-20.6, -45.2, 1.65, 0x26323a, 0x20b2aa)
@@ -247,19 +258,97 @@ export async function buildStreetLife(scene: Group, ground: number) {
   rod(root, darkMetal, -19.8, ground + .06, -33.2, -19.8, ground + .58, -33.2, .045, 8)
   box(root, darkMetal, -19.8, ground + 1.18, -32.98, .28, .06, .03)
 
-  // Orange Rubber Traffic Cones (주황색 라바콘) & Low Brick Planters along South Sidewalk
+  // Sculpted Tapered Reflective Traffic Cones (라바콘: LatheGeometry 테이퍼 몸체 + 고무 받침 + 이중 반사띠)
+  const coneGeo = new LatheGeometry([
+    new Vector2(.18, .05), new Vector2(.135, .07), new Vector2(.092, .38),
+    new Vector2(.055, .64), new Vector2(.038, .70), new Vector2(.022, .70),
+  ], 18)
+  const bandGeo = new LatheGeometry([
+    new Vector2(.096, .34), new Vector2(.080, .44),
+    new Vector2(.074, .49), new Vector2(.062, .57),
+  ], 18)
   const addCone = (x: number, z: number) => {
     const g = new Group()
     g.position.set(x, ground + .06, z)
     g.userData.topple = true
     root.add(g)
-    box(g, coneOrange, 0, .03, 0, .34, .06, .34)
-    rod(g, coneOrange, 0, .06, 0, 0, .68, 0, .11, 10)
-    rod(g, whiteStripe, 0, .36, 0, 0, .50, 0, .095, 10)
+    box(g, darkMetal, 0, .025, 0, .36, .05, .36)
+    g.add(new Mesh(coneGeo, coneOrange))
+    g.add(new Mesh(bandGeo, whiteStripe))
   }
   for (const [cx, cz] of [
     [-20.5, -30.0], [-20.5, -47.0], [-19.4, -7.2], [16.8, -16.0], [16.8, -32.5],
   ] as const) addCone(cx, cz)
+
+  // Cast-iron Seoul Manhole Covers (원형 주철 맨홀 뚜껑) & Sidewalk Drain Grates (배수구 그레이팅)
+  const manholeTex = label(256, 256, c => {
+    c.clearRect(0, 0, 256, 256)
+    c.fillStyle = '#3a3e42'
+    c.beginPath(); c.arc(128, 128, 122, 0, Math.PI * 2); c.fill()
+    c.strokeStyle = '#5c6268'; c.lineWidth = 10
+    c.beginPath(); c.arc(128, 128, 108, 0, Math.PI * 2); c.stroke()
+    c.lineWidth = 4
+    for (const r of [84, 58]) { c.beginPath(); c.arc(128, 128, r, 0, Math.PI * 2); c.stroke() }
+    for (let a = 0; a < 12; a++) {
+      const ang = a * Math.PI / 6
+      c.beginPath(); c.moveTo(128 + Math.cos(ang) * 58, 128 + Math.sin(ang) * 58)
+      c.lineTo(128 + Math.cos(ang) * 108, 128 + Math.sin(ang) * 108); c.stroke()
+    }
+    c.fillStyle = '#8c949a'; c.textAlign = 'center'; c.font = '800 22px ' + ko
+    c.fillText('서울하수', 128, 136)
+  })
+  manholeTex.transparent = false; manholeTex.alphaTest = .4; manholeTex.roughness = .62; manholeTex.metalness = .68
+  const manholeGeo = new PlaneGeometry(.76, .76)
+  for (const [mx, mz] of [
+    [-18.2, -35.0], [-18.2, -16.0], [-18.2, -2.0], [11.8, -35.0], [11.8, -15.0], [11.8, 3.5],
+  ] as const) {
+    const mh = new Mesh(manholeGeo, manholeTex)
+    mh.position.set(mx, ground + .068, mz)
+    mh.rotation.x = -Math.PI / 2
+    root.add(mh)
+  }
+
+  // Eye-level 1F Shopfront Architectural Depth (유리창 너머 카페·공방 내부 조명 + 출입문 프레임 + 간판)
+  const shopInterior = label(512, 256, c => {
+    const grd = c.createLinearGradient(0, 0, 0, 256)
+    grd.addColorStop(0, '#2a2018'); grd.addColorStop(.55, '#4c3824'); grd.addColorStop(1, '#1e1610')
+    c.fillStyle = grd; c.fillRect(0, 0, 512, 256)
+    // Warm hanging pendant lamps & glowing counter shelves inside Seongsu cafe/workshop
+    for (const px of [96, 256, 416]) {
+      const glow = c.createRadialGradient(px, 68, 4, px, 68, 72)
+      glow.addColorStop(0, 'rgba(255,232,175,0.95)'); glow.addColorStop(1, 'rgba(255,180,90,0)')
+      c.fillStyle = glow; c.fillRect(px - 72, 0, 144, 150)
+      c.fillStyle = '#181410'; c.fillRect(px - 2, 0, 4, 52)
+    }
+    c.fillStyle = '#221a14'; c.fillRect(0, 178, 512, 78) // interior wood counter silhouette
+    c.fillStyle = '#8c6844'; c.fillRect(28, 168, 456, 12)
+  }, .48)
+  const shopGlass = new MeshStandardMaterial({ color: 0x1e2c32, roughness: .12, metalness: .65, transparent: true, opacity: .34 })
+  const addShopfrontBay = (sx: number, sz: number, faceDir: 1 | -1, signTitle: string, signCol: string) => {
+    const g = new Group()
+    g.position.set(sx, ground + .06, sz)
+    root.add(g)
+    // Recessed warm lit interior plane + glossy exterior glass pane + dark aluminum door frame
+    box(g, shopInterior, -faceDir * .18, 1.48, 0, .04, 2.75, 5.4)
+    box(g, shopGlass, 0, 1.48, 0, .04, 2.75, 5.4)
+    for (const dz of [-2.7, -1.1, .9, 2.7]) box(g, darkMetal, faceDir * .03, 1.48, dz, .10, 2.84, .10)
+    box(g, darkMetal, faceDir * .03, 2.88, 0, .12, .12, 5.55)
+    // Glass entrance door handle bar
+    rod(g, steel, faceDir * .08, .92, .65, faceDir * .08, 1.48, .65, .02, 8)
+    // Fascia signboard above entrance
+    const fascia = label(512, 96, c => {
+      c.fillStyle = signCol; c.fillRect(0, 0, 512, 96)
+      c.fillStyle = '#ffffff'; c.textAlign = 'center'
+      c.font = '800 38px ' + ko; c.fillText(signTitle, 256, 62)
+    }, .35)
+    box(g, darkMetal, faceDir * .12, 3.24, 0, .20, .64, 5.5)
+    box(g, fascia, faceDir * .23, 3.24, 0, .02, .56, 5.36)
+  }
+  addShopfrontBay(-22.1, -39.5, 1, '성수 수제화 공방 · HANDMADE SHOES', '#24201c')
+  addShopfrontBay(-22.1, -28.0, 1, 'SEONGSU ROASTERY · COFFEE', '#28362e')
+  addShopfrontBay(-22.1, -14.5, 1, '성수동 베이커리 · BAKERY CAFE', '#4c2c22')
+  addShopfrontBay(18.1, -34.5, -1, '연무장길 팝업 · SELECT SHOP', '#1d242a')
+  addShopfrontBay(18.1, -22.5, -1, '성수 에스프레소 바 · ESPRESSO', '#362820')
 
   // South sidewalk low red-brick planters & lush shrubs (matching north sidewalk Seongsu vibe)
   for (const pz of [-43.5, -31.0, -16.5, -3.5]) {

@@ -19,4 +19,5 @@
 ## 3D vehicle & street prop models
 
 - [Kenney Car Kit](https://kenney.nl/assets/car-kit) (`sedan.glb`, `sedanSports.glb`, `taxi.glb`, `suvLuxury.glb`, `delivery.glb`, `van.glb`) by Kenney, CC0 1.0 Public Domain
-- [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) (`bench.glb`), [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) (`fire_hydrant.glb`), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`crate.glb`), and `trash_can.glb` via [Poly Haven](https://polyhaven.com/license), CC0 1.0 Public Domain
+- [Kenney Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing) (`motorcycle.glb`) by Kenney, MIT License
+- [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) (`bench.glb`), [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) (`fire_hydrant.glb`), and [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`crate.glb`) via [Poly Haven](https://polyhaven.com/license), CC0 1.0 Public Domain
