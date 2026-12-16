@@ -20,4 +20,5 @@
 
 - [CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) (`car_concept.glb`) via Khronos Group glTF-Sample-Assets
 - [City Bus](https://github.com/nidorb/Rainy-Bus-Stop) (`bus_hq.glb`) under MIT License
+- [Moped Scooter](https://github.com/emehtata/roadragetaxi) (`scooter_hq.glb`) under MIT License
 - [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) (`bench.glb`), [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) (`fire_hydrant.glb`), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`crate.glb`), and `car_hq.glb` via [Poly Haven](https://polyhaven.com/license) / CC0 1.0 Public Domain

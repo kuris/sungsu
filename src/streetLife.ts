@@ -50,10 +50,11 @@ export async function buildStreetLife(scene: Group, ground: number) {
       return null
     }
   }
-  const [glbBench, glbHydrant, glbCrate] = await Promise.all([
+  const [glbBench, glbHydrant, glbCrate, glbScooter] = await Promise.all([
     loadProp('bench.glb', .86),
     loadProp('fire_hydrant.glb', .84),
     loadProp('crate.glb', .52),
+    loadProp('scooter_hq.glb', 1.16),
   ])
   const placeGlb = (proto: Object3D | null, x: number, z: number, yaw = 0, topple = false, yOff = 0) => {
     if (!proto) return false
@@ -150,7 +151,7 @@ export async function buildStreetLife(scene: Group, ground: number) {
   addAFrame(16.4, -29.5, .22, signCafe)
   addAFrame(16.6, -41.0, -.18, signFood)
 
-  // 4. Sculpted Curved-Body Korean Delivery Scooters (LatheGeometry wheels + curved fairing + wing mirrors + top-box)
+  // 4. High-Poly PBR GLB Delivery Scooters (scooter_hq.glb + Korean insulated delivery top-box & glowing lamps)
   const scooterTireGeo = new LatheGeometry([
     new Vector2(.14, -.06), new Vector2(.23, -.07), new Vector2(.25, 0), new Vector2(.23, .07), new Vector2(.14, .06),
   ], 20)
@@ -160,6 +161,37 @@ export async function buildStreetLife(scene: Group, ground: number) {
     g.position.set(x, ground + .06, z); g.rotation.y = yaw
     g.userData.topple = true
     root.add(g)
+    if (glbScooter) {
+      const sc = glbScooter.clone(true)
+      sc.traverse(o => {
+        if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return
+        const name = (o.material.name || '').toLowerCase()
+        if (name.includes('paint_peach') || name.includes('body_pbr')) {
+          const m = o.material.clone()
+          m.color.setHex(bodyCol)
+          m.roughness = .24
+          m.metalness = .35
+          o.material = m
+        } else if (name.includes('lamp_butter')) {
+          const m = o.material.clone()
+          m.emissive.setHex(0xfff4d0)
+          m.emissiveIntensity = 2.0
+          o.material = m
+        } else if (name.includes('taillight')) {
+          const m = o.material.clone()
+          m.emissive.setHex(0xff2220)
+          m.emissiveIntensity = 1.8
+          o.material = m
+        }
+      })
+      g.add(sc)
+      // Korean insulated delivery top-box mounted neatly on rear rack
+      const dbox = paint(boxCol, .28, .38)
+      box(g, darkMetal, 0, .70, -.64, .38, .04, .38)
+      box(g, dbox, 0, .92, -.66, .42, .40, .42)
+      box(g, whiteStripe, 0, .95, -.875, .32, .06, .01)
+      return
+    }
     const body = paint(bodyCol, .20, .62)
     const dbox = paint(boxCol, .28, .42)
     for (const wz of [-.62, .62]) {
