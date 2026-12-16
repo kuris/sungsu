@@ -87,39 +87,52 @@ function chassis(g:T.Group,power:boolean) {
   }
 }
 
+const vintageGreen=paint(0x165232,.38,.36)
+const vintageRoof=paint(0x6e7476,.62,.32)
+const vintageWhite=paint(0xf2f4ec,.34,.18)
+
 // Geometry inside the cars continues behind the tinted sliding windows.
-function carriage(g:T.Group,i:number,art:ReturnType<typeof screens>) {
-  chassis(g,i%3===2)
+function carriage(g:T.Group,i:number,art:ReturnType<typeof screens>,total=count,vintage=false) {
+  const bodyMat=vintage?vintageGreen:silver
+  const stripeMat=vintage?vintageWhite:line2
+  const roofMat=vintage?vintageRoof:silver
+  chassis(g,vintage?i===1||i===2:i%3===2)
+  if(vintage) slab(g,roofMat,0,2.496,0,2.852,.462,19.56,.213)
   // Interior non-slip floor, bright ceiling panel & central vertical stainless stanchion poles
   box(g,floorMat,0,.04,0,2.72,.04,19.3)
   box(g,interiorWall,0,2.28,0,2.62,.04,19.3)
   for(const z of [-5,0,5]) {
     rod(g,edge,0,.06,z,0,2.26,z,.024,8)
   }
-  const cab=i===0||i===count-1
+  const cab=i===0||i===total-1
   for(const s of [-1,1]) {
     const side=group(g,s*1.426,0,0,s*Math.PI/2)
-    box(side,silver,0,.332,0,19.511,.802,.044)
-    box(side,silver,0,2.141,0,19.501,.531,.054)
-    box(side,line2,0,.44,.025,19.52,.26,.011)
-    box(side,enamel,0,.58,.026,19.52,.038,.01)
-    box(side,line2,0,2.31,.031,19.52,.11,.008)
+    box(side,bodyMat,0,.332,0,19.511,.802,.044)
+    box(side,bodyMat,0,2.141,0,19.501,.531,.054)
+    box(side,stripeMat,0,.44,.025,19.52,vintage?.22:.26,.011)
+    if(!vintage){
+      box(side,enamel,0,.58,.026,19.52,.038,.01)
+      box(side,line2,0,2.31,.031,19.52,.11,.008)
+    }
     box(side,edge,0,.032,.047,19.53,.049,.054)
     rod(side,warm,-9.653,2.196,-.754,9.653,2.196,-.754,.045)
-    for(const t of [-1,1])box(side,silver,9.132*t,1.288,0,1.244,1.31,.057)
+    for(const t of [-1,1])box(side,bodyMat,9.132*t,1.288,0,1.244,1.31,.057)
     for(const x of [-7.5,-2.5,2.5,7.5]) {
-      box(side,silver,x,1.323,0,2.061,1.22,.058)
+      box(side,bodyMat,x,1.323,0,2.061,1.22,.058)
       box(side,rubber,x,1.065,.036,1.397,2.075,.038)
-      // Interior above-door Seoul Metro LCD route display facing inward
-      sheet(side,art.interiorLcd,x,2.06,-2.78,1.16,.28)
+      // Interior above-door Seoul Metro LCD route display facing inward (2026 only)
+      if(!vintage) sheet(side,art.interiorLcd,x,2.06,-2.78,1.16,.28)
       for(const d of [-1,1]) {
         const px=x+.34*d
-        box(side,shade,px,1.067,.063,.656,2.034,.029)
-        box(side,edge,px,1.062,.08,.638,1.997,.01)
+        box(side,vintage?bodyMat:shade,px,1.067,.063,.656,2.034,.029)
+        box(side,vintage?bodyMat:edge,px,1.062,.08,.638,1.997,.01)
+        if(vintage) box(side,vintageWhite,px,.44,.088,.64,.22,.008)
         slab(side,rubber,px,1.362,.095,.463,1.058,.039,.019)
         box(side,windscreen,px,1.36,.119,.402,.976,.015)
-        box(side,enamel,px,1.255,.129,.391,.093,.004)
-        box(side,line2,px,1.257,.132,.381,.034,.003)
+        if(!vintage){
+          box(side,enamel,px,1.255,.129,.391,.093,.004)
+          box(side,line2,px,1.257,.132,.381,.034,.003)
+        }
         box(side,shade,px+d*.307,1.057,.087,.024,2,.025)
         box(side,rubber,px+d*.374,.89,.079,.026,.26,.012)
       }
@@ -171,20 +184,23 @@ function carriage(g:T.Group,i:number,art:ReturnType<typeof screens>) {
     }
   }
   for(const d of [-1,1]) {
-    box(g,shade,0,1.203,d*9.702,2.815,2.435,.079)
-    if((i===0 && d===1)||(i===count-1 && d===-1))continue
+    box(g,vintage?vintageGreen:shade,0,1.203,d*9.702,2.815,2.435,.079)
+    if((i===0 && d===1)||(i===total-1 && d===-1))continue
     box(g,rubber,0,1.028,d*9.862,1.876,2.269,.274)
     for(let j=0;j<3;j++)box(g,dark,0,1.056,d*(9.775+j*.092),1.972,2.367,.045)
   }
-  if(cab) noseEnd(g,i===0,art)
+  if(cab) noseEnd(g,i===0,art,vintage)
 }
 
-function noseEnd(g:T.Group,lead:boolean,art:ReturnType<typeof screens>) {
-  // Seoul Metro Line 2 VVVF front cab ('2008') with white body, black windscreen surround,
-  // iconic lower green V-stripe, Seoul Metro logo & centered '2008' car number
+function noseEnd(g:T.Group,lead:boolean,art:ReturnType<typeof screens>,vintage=false) {
+  // Seoul Metro Line 2 front cab: 2026 VVVF ('2008') or 1980 inaugural dark-green resistance cab ('2001')
   const n=group(g,0,0,lead?9.75:-9.75,lead?0:Math.PI)
-  const cabWhite=paint(0xf2f4f2,.32,.2)
-  const frontV=label(512,256,c=>{
+  const cabBody=vintage?vintageGreen:paint(0xf2f4f2,.32,.2)
+  const frontV=vintage?label(512,256,c=>{
+    rect(c,'#165232',0,0,512,256)
+    rect(c,'#f2f4ec',0,92,512,56)
+    txt(c,'2001',256,192,66,'#f2f4ec',900,'Arial,sans-serif')
+  }):label(512,256,c=>{
     rect(c,'#f2f4f2',0,0,512,256)
     // Iconic Line 2 green V-shaped lower nose band
     c.fillStyle='#00a84d'
@@ -200,7 +216,7 @@ function noseEnd(g:T.Group,lead:boolean,art:ReturnType<typeof screens>) {
     // Centered white '2008' train number on the green band
     txt(c,'2008',256,184,68,'#ffffff',900,'Arial,sans-serif')
   })
-  slab(n,cabWhite,0,1.273,0,2.88,2.758,.449,.204)
+  slab(n,cabBody,0,1.273,0,2.88,2.758,.449,.204)
   slab(n,rubber,0,1.62,.175,2.72,1.92,.195,.095)
   slab(n,windscreen,0,1.58,.25,2.56,1.28,.085,.038)
   box(n,shade,0,1.58,.302,.042,1.29,.025)
@@ -214,6 +230,13 @@ function noseEnd(g:T.Group,lead:boolean,art:ReturnType<typeof screens>) {
     box(n,dark,s*.488,1.21,.339,.734,.032,.026,0,0,s*.211)
     box(n,edge,s*.835,-.485,.026,.689,.352,.257,.34)
   }
+}
+
+// Export AAA high-poly 1980 inaugural 4-car dark-green Line 2 train sharing exact carriage/bogie/interior craft
+export function buildVintage1980Train(root:T.Group) {
+  const art=screens()
+  const tg=group(root,5.99,0,24)
+  for(let i=0;i<4;i++) carriage(group(tg,0,0,-10-i*20),i,art,4,true)
 }
 
 export async function passingTrain(scene:T.Scene,probes:T.Data3DTexture) {

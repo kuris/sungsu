@@ -485,20 +485,26 @@ export function buildConcourse(root: T.Group) {
     c.font = '700 32px ' + ko
     c.fillText('아차산로 · 연무장길 · 무신사 테라스 방면', 512, 184)
   }, .42)
-  // Suspension hanger rods for concourse exit signs (raised to keep central pillar ad headline visible)
+  // Hanging yellow concourse exit signs (tagged post1980 so 1980 displays '성수동 공업단지' sign instead of '무신사 테라스')
+  const concourseSignG = new T.Group()
+  concourseSignG.userData.eraTag = 'post1980'
+  g.add(concourseSignG)
   for (const sx of [1.4, 6.8]) {
-    for (const sz of [-24.9, -23.1]) rod(g, steel, sx, ceilingY, sz, sx, ceilingY - .18, sz, .016, 6)
+    for (const sz of [-24.9, -23.1]) rod(concourseSignG, steel, sx, ceilingY, sz, sx, ceilingY - .18, sz, .016, 6)
   }
-  box(g, darkMetal, 1.4, ceilingY - .38, -24.0, .14, .40, 2.35)
-  box(g, concourseSign, 1.32, ceilingY - .38, -24.0, .02, .36, 2.28)
-  box(g, concourseSign, 1.48, ceilingY - .38, -24.0, .02, .36, 2.28)
-  box(g, darkMetal, 6.8, ceilingY - .38, -24.0, .14, .40, 2.35)
-  box(g, concourseSign, 6.72, ceilingY - .38, -24.0, .02, .36, 2.28)
-  box(g, concourseSign, 6.88, ceilingY - .38, -24.0, .02, .36, 2.28)
+  box(concourseSignG, darkMetal, 1.4, ceilingY - .38, -24.0, .14, .40, 2.35)
+  box(concourseSignG, concourseSign, 1.32, ceilingY - .38, -24.0, .02, .36, 2.28)
+  box(concourseSignG, concourseSign, 1.48, ceilingY - .38, -24.0, .02, .36, 2.28)
+  box(concourseSignG, darkMetal, 6.8, ceilingY - .38, -24.0, .14, .40, 2.35)
+  box(concourseSignG, concourseSign, 6.72, ceilingY - .38, -24.0, .02, .36, 2.28)
+  box(concourseSignG, concourseSign, 6.88, ceilingY - .38, -24.0, .02, .36, 2.28)
 
-  // Ticket vending / T-money reload kiosks against the south concourse wall
-  ticketKiosk(g, 6.2, -28.6)
-  ticketKiosk(g, 7.3, -28.6)
+  // Ticket vending / T-money reload kiosks against the south concourse wall (post1980 only; 1980 has manned paper-ticket window)
+  const kioskG = new T.Group()
+  kioskG.userData.eraTag = 'post1980'
+  g.add(kioskG)
+  ticketKiosk(kioskG, 6.2, -28.6)
+  ticketKiosk(kioskG, 7.3, -28.6)
 
   // Four continuous walkable exit staircases descending from 2F Concourse (-4.85) to 1F Achasan-ro (-11.2)
   exitStair(g, 9.5, -22.5, -11.0, '성수역 4번 출구', '연무장길 · 무신사 테라스')
