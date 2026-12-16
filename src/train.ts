@@ -217,6 +217,26 @@ function noseEnd(g:T.Group,lead:boolean,art:ReturnType<typeof screens>,vintage=f
     txt(c,'2008',256,184,68,'#ffffff',900,'Arial,sans-serif')
   })
   slab(n,cabBody,0,1.273,0,2.88,2.758,.449,.204)
+  if(vintage){
+    // Authentic 1980-1982 Seoul Line 2 3-window front face: centered silver-framed gangway door + twin cab windows + twin round headlights
+    box(n,edge,0,1.38,.235,.82,1.88,.045)
+    box(n,vintageGreen,0,1.38,.25,.72,1.78,.03)
+    box(n,windscreen,0,1.72,.268,.56,.78,.022)
+    for(const s of [-1,1]){
+      box(n,edge,s*.96,1.66,.24,.78,.94,.04)
+      box(n,windscreen,s*.96,1.66,.26,.68,.84,.022)
+      // Twin stacked round chrome-bezel headlights/taillights
+      for(const dx of [-.14,.14]){
+        rod(n,edge,s*.92+dx,.68,.23,s*.92+dx,.68,.275,.105,14)
+        rod(n,lead?paint(0xffefc5,.2,.2,6.0):paint(0xcb2208,.2,.2,3.2),s*.92+dx,.68,.27,s*.92+dx,.68,.288,.078,12)
+      }
+    }
+    sheet(n,frontV,0,.64,.242,2.74,.56)
+    box(n,shade,0,-.187,.01,2.564,.388,.272)
+    box(n,dark,0,-.184,.198,.698,.457,.262)
+    sheet(n,art.destination,0,2.371,.287,1.46,.246)
+    return
+  }
   slab(n,rubber,0,1.62,.175,2.72,1.92,.195,.095)
   slab(n,windscreen,0,1.58,.25,2.56,1.28,.085,.038)
   box(n,shade,0,1.58,.302,.042,1.29,.025)

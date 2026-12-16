@@ -460,4 +460,22 @@ export function buildEra1980(raw: Group) {
   }
   addHandcart(16.6, 8.8, -1.2)
   addHandcart(16.4, -17.5, -1.7)
+
+  // 6. 1978-1980 Post-Construction Sidewalk Staging Corner (stacked concrete culvert pipes, timber & yellow-black sawhorses)
+  const hazardYellow = paint(0xe8b414, .58, .06)
+  const hazardDark = paint(0x1e2224, .72, .12)
+  const pipeConc = paint(0x8e908c, .90, .02)
+  for (let i = 0; i < 3; i++) {
+    rod(g, pipeConc, 14.8 + i * .72, gy + .38, -28.0, 14.8 + i * .72, gy + .38, -25.4, .34, 14)
+  }
+  rod(g, pipeConc, 15.16, gy + .96, -28.0, 15.16, gy + .96, -25.4, .34, 14)
+  // Wooden A-frame construction sawhorse barricades (공사 안전 바리케이드)
+  for (const bz of [-24.4, -29.0]) {
+    box(g, hazardYellow, 15.5, gy + .74, bz, 2.2, .18, .06)
+    for (const bx of [-.75, -.25, .25, .75]) box(g, hazardDark, 15.5 + bx, gy + .74, bz, .22, .19, .07)
+    for (const bx of [-.95, .95]) {
+      rod(g, woodBooth, 15.5 + bx, gy, bz - .28, 15.5 + bx, gy + .86, bz, .03, 6)
+      rod(g, woodBooth, 15.5 + bx, gy, bz + .28, 15.5 + bx, gy + .86, bz, .03, 6)
+    }
+  }
 }
