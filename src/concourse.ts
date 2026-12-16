@@ -133,14 +133,15 @@ function exitStair(root: T.Group, cx: number, zTop: number, zBot: number, exitLa
   // Stainless handrails, solid sloped concrete stringer curbs & dark-green glass side walls (2.75m clear headroom!)
   const midY = (concourseY + groundY) * .5
   const midZ = (zTop + zBot) * .5
+  const dir = Math.sign(zBot - zTop)
   for (const s of [-1, 1]) {
     const rx = cx + s * (width * .5 - .08)
     rod(root, steel, rx, concourseY + .92, zTop, rx, groundY + .92, zBot, .032, 10)
     const wx = cx + s * (width * .5 + .08)
-    // Solid concrete side stringer curb below the glass wall (no hollow gaps)
-    box(root, paint(0x9a9e9c, .82), wx, midY + .18, midZ, .14, .68, diag + .15, pitch)
-    box(root, exitGlass, wx, midY + 1.48, midZ, .06, 2.25, diag, pitch)
-    box(root, darkMetal, wx, midY + 2.66, midZ, .10, .12, diag + .2, pitch)
+    // Solid concrete side stringer curb flush with concourseY at top (zero floor-piercing triangles!)
+    box(root, paint(0x9a9e9c, .82), wx, midY - .14, midZ + dir * .28, .14, .46, diag - .45, pitch)
+    box(root, exitGlass, wx, midY + 1.48, midZ + dir * .18, .06, 2.25, diag - .35, pitch)
+    box(root, darkMetal, wx, midY + 2.66, midZ + dir * .12, .10, .12, diag - .15, pitch)
   }
   // Clean sloped canopy roof & smooth underside ceiling soffit with >= 2.75m clear headroom
   box(root, exitGlass, cx, midY + 2.74, midZ, width + .32, .08, diag + .5, pitch)
@@ -163,7 +164,6 @@ function exitStair(root: T.Group, cx: number, zTop: number, zBot: number, exitLa
     c.font = '600 22px ' + ko
     c.fillText(exitSub, 304, 128)
   }, .45)
-  const dir = Math.sign(zBot - zTop)
   const portalZ = zBot + dir * .65
   for (const s of [-1, 1]) {
     box(root, darkMetal, cx + s * 1.08, groundY + 1.55, portalZ, .14, 3.1, .16)
@@ -607,35 +607,34 @@ export function buildConcourse(root: T.Group) {
     }
     // Deep stepped aluminum-composite outer walls + light-grey interior wall lining + stainless handrails
     for (const s of [-1, 1]) {
-      box(spanG, panelClad, s * 1.54, .52, 0, .22, 1.78, len + .65)
-      box(spanG, bridgeInner, s * 1.38, .66, 0, .06, 1.32, len + .4)
-      rod(spanG, steel, s * 1.26, .92, -len * .5, s * 1.26, .92, len * .5, .028, 10)
+      box(spanG, panelClad, s * 1.54, .52, 0, .22, 1.78, len - .04)
+      box(spanG, bridgeInner, s * 1.38, .66, 0, .06, 1.32, len - .08)
+      rod(spanG, steel, s * 1.26, .92, -len * .48, s * 1.26, .92, len * .48, .028, 10)
       // Stepped architectural metallic knee fascia beneath the deck
       box(spanG, panelClad, s * 1.55, -.58 - stepDrop * .5, 0, .24, .44 + stepDrop, len * .72)
       // Upper translucent clerestory glass strip
-      box(spanG, bridgeGlass, s * 1.44, 1.84, 0, .05, .82, len + .3)
+      box(spanG, bridgeGlass, s * 1.44, 1.84, 0, .05, .82, len - .06)
     }
     // Heavy cantilevered aluminum-panel roof slab + interior warm linear ceiling LED & exterior soffit downlights
-    box(spanG, panelClad, 0, 2.40, 0, 3.68, .28, len + .75)
-    box(spanG, bridgeInner, 0, 2.24, 0, 2.92, .06, len + .4)
+    box(spanG, panelClad, 0, 2.40, 0, 3.68, .28, len + .25)
+    box(spanG, bridgeInner, 0, 2.24, 0, 2.92, .06, len - .04)
     box(spanG, warmDownlight, 0, 2.19, 0, .14, .03, len - .4)
     for (const f of [-.32, 0, .32]) {
       box(spanG, warmDownlight, 0, -.86, f * len, .38, .03, .38)
     }
   }
 
-  // Span A (East Landing between Exit 3 & 4 -> Mid-span kink) & Span B (Mid-landing -> Musinsa Terrace 2F deck)
-  // Positioned cleanly off z = -24.5 so ZERO skybridge structure ever overlaps the Exit 4 stairwell!
+  // Span A (starts cleanly outside the station vestibule at x = 11.75 so ZERO diagonal wall intrudes into the 2F doorway!)
   const mx = 16.4, my = -5.08, mz = -14.8
-  buildBridgeSpan(10.8, -4.85, -24.5, mx, my, mz, .06)
+  buildBridgeSpan(11.75, -4.85, -23.0, mx, my, mz, .06)
   buildBridgeSpan(mx, my, mz, 21.9, -5.45, -5.8, .22)
 
   // Seongsu Station-side hollow sealed connection vestibule tube docking cleanly into East Landing (z = -24.5)
-  box(g, panelClad, 10.95, -4.85 + 2.42, -24.5, 1.55, .28, 3.55)
-  box(g, panelClad, 10.95, -4.85 + 1.05, -26.18, 1.45, 2.45, .22)
-  box(g, panelClad, 10.95, -4.85 + 1.05, -22.82, 1.45, 2.45, .22)
-  box(g, bridgeFloor, 10.95, -4.85 - .04, -24.5, 1.5, .08, 3.1)
-  box(g, steelTruss, 10.95, -4.85 - .38, -24.5, 1.55, .62, 3.45)
+  box(g, panelClad, 11.35, -4.85 + 2.42, -24.2, 2.2, .28, 3.8)
+  box(g, panelClad, 11.35, -4.85 + 1.05, -26.18, 2.0, 2.45, .22)
+  box(g, panelClad, 11.35, -4.85 + 1.05, -22.82, 1.4, 2.45, .22)
+  box(g, bridgeFloor, 11.35, -4.85 - .04, -24.2, 2.3, .08, 3.6)
+  box(g, steelTruss, 11.35, -4.85 - .38, -24.2, 2.2, .62, 3.7)
 
   // Mid-span stepped metallic landing joint + heavy twin H-steel portal pier grounded on concrete plinth
   box(g, panelClad, mx, my + 2.48, mz, 3.85, .28, 3.85)

@@ -388,8 +388,8 @@ export async function streets(scene: Group, rand: Random) {
       if (Math.abs(z) < 36) {
         box(scene, roadSign, walkX + side * .64, ground + 4.35, z, 1.32, .34, .04)
       }
-      // Keep Exit 3/4/Musinsa sightline AND West Corridor/Exits 1-2 clear of clipping street trees
-      const clearSight = (side === 1 && z > -20 && z < 16) || (side === -1 && z > -46 && z < -10)
+      // Keep Exit 3/4/Musinsa Skybridge sightline AND West Corridor/Exits 1-2 clear of clipping street trees
+      const clearSight = (side === 1 && z > -38 && z < 16) || (side === -1 && z > -46 && z < -10)
       if (!clearSight) {
         tree(walkX + side * 1.6, ground + .12, z + 6.0, 6.4 + rand() * 2.4)
       }
