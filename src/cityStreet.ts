@@ -1,4 +1,4 @@
-import { DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Shape } from 'three'
+import { CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Shape, TorusGeometry } from 'three'
 import { box, label, paint, rod } from './parts'
 import { concrete, paving } from './surface'
 import { texture } from './cityAtlas'
@@ -524,21 +524,165 @@ export async function streets(scene: Group, rand: Random) {
     rod(scene, sigGreen, sx + .42, ground + 5.75, -10.83, sx + .42, ground + 5.75, -10.8, .12, 12)
   }
 
+  // High-poly 3D Bicycle Builder (shared for Seoul Bike 따릉이 & commuter shelter bikes)
+  const bikeGreen = paint(0x16ab56, .34, .32)
+  const bikeWhite = paint(0xf4f6f4, .32, .22)
+  const tireBlack = paint(0x1b1d1f, .84, .06)
+  const rimChrome = paint(0xd4dadf, .22, .86)
+  const darkMetal = paint(0x282c30, .42, .68)
+  const saddleMat = paint(0x1c1e20, .62, .12)
+  const headLightMat = new MeshStandardMaterial({ color: 0xfff8e0, emissive: 0xffe8a0, emissiveIntensity: 1.4, roughness: .2 })
+  const tailRefMat = new MeshStandardMaterial({ color: 0xcc2020, emissive: 0xff2820, emissiveIntensity: 1.1, roughness: .25 })
+
+  const wheelTireGeo = new TorusGeometry(.305, .032, 12, 32)
+  const wheelRimGeo = new TorusGeometry(.278, .012, 8, 28)
+  const fenderGeo = new TorusGeometry(.336, .015, 8, 18, Math.PI * .78)
+  const hubGeo = new CylinderGeometry(.028, .028, .075, 14)
+  hubGeo.rotateX(Math.PI / 2)
+  const chainringGeo = new CylinderGeometry(.088, .088, .014, 20)
+  chainringGeo.rotateX(Math.PI / 2)
+
+  const addDetailedBike = (
+    cx: number,
+    baseY: number,
+    cz: number,
+    frameMat: MeshStandardMaterial,
+    accentMat: MeshStandardMaterial,
+    isTtareungi: boolean,
+    facingDir = 1
+  ) => {
+    const g = new Group()
+    g.position.set(cx, baseY, cz)
+    if (facingDir < 0) g.rotation.y = Math.PI
+    scene.add(g)
+
+    const wy = .337 // wheel axle height above ground
+    // Front (+0.52) and Rear (-0.50) high-poly spoked wheels with hollow tires, rims, hubs & fenders
+    for (const wx of [-.50, .52]) {
+      const tire = new Mesh(wheelTireGeo, tireBlack)
+      tire.position.set(wx, wy, 0)
+      tire.castShadow = true
+      g.add(tire)
+
+      const rim = new Mesh(wheelRimGeo, rimChrome)
+      rim.position.set(wx, wy, 0)
+      g.add(rim)
+
+      const hub = new Mesh(hubGeo, rimChrome)
+      hub.position.set(wx, wy, 0)
+      g.add(hub)
+
+      // 8 radial stainless steel spokes per wheel
+      for (let s = 0; s < 8; s++) {
+        const ang = (s / 8) * Math.PI
+        const dx = Math.cos(ang) * .272
+        const dy = Math.sin(ang) * .272
+        rod(g, rimChrome, wx - dx, wy - dy, 0, wx + dx, wy + dy, 0, .0038, 6)
+      }
+
+      // Curved mudguard fender over wheel
+      const fender = new Mesh(fenderGeo, isTtareungi ? accentMat : darkMetal)
+      fender.position.set(wx, wy, 0)
+      fender.rotation.z = wx < 0 ? .28 : .42
+      g.add(fender)
+    }
+
+    // Step-through tubular frame (bottom bracket at -0.05, 0.30)
+    const bbX = -.05, bbY = .30
+    const headTopX = .36, headTopY = .78
+    const headBotX = .41, headBotY = .60
+    const seatTopX = -.18, seatTopY = .74
+    // Head tube
+    rod(g, frameMat, headBotX, headBotY, 0, headTopX, headTopY, 0, .022, 10)
+    // Down tube (curved two-segment step-through)
+    rod(g, frameMat, headBotX, headBotY, 0, .14, .41, 0, .021, 10)
+    rod(g, frameMat, .14, .41, 0, bbX, bbY, 0, .021, 10)
+    // Upper step-through brace (or top tube for commuter bike)
+    if (isTtareungi) {
+      rod(g, frameMat, headTopX + .02, headTopY - .08, 0, -.12, .50, 0, .016, 10)
+    } else {
+      rod(g, frameMat, headTopX + .01, headTopY - .04, 0, seatTopX, seatTopY - .03, 0, .017, 10)
+    }
+    // Seat tube
+    rod(g, frameMat, bbX, bbY, 0, seatTopX, seatTopY, 0, .020, 10)
+    // Twin rear chainstays & seatstays
+    for (const side of [-.048, .048]) {
+      rod(g, frameMat, bbX, bbY, side * .45, -.50, wy, side, .011, 8)
+      rod(g, frameMat, seatTopX, seatTopY - .05, side * .45, -.50, wy, side, .010, 8)
+      // Front fork twin blades
+      rod(g, accentMat, headBotX, headBotY, side * .55, .52, wy, side, .012, 8)
+    }
+
+    // Crankset, chainring & pedals
+    const cr = new Mesh(chainringGeo, darkMetal)
+    cr.position.set(bbX, bbY, .048)
+    g.add(cr)
+    rod(g, rimChrome, bbX, bbY, .055, bbX + .11, bbY - .11, .065, .009, 6)
+    rod(g, rimChrome, bbX, bbY, -.055, bbX - .11, bbY + .11, -.065, .009, 6)
+    box(g, saddleMat, bbX + .11, bbY - .11, .11, .085, .022, .075)
+    box(g, saddleMat, bbX - .11, bbY + .11, -.11, .085, .022, .075)
+
+    // Seatpost & ergonomic contoured saddle
+    rod(g, rimChrome, seatTopX, seatTopY, 0, seatTopX - .04, .91, 0, .014, 10)
+    box(g, saddleMat, seatTopX - .06, .935, 0, .24, .048, .135, 0, 0, .05)
+    box(g, saddleMat, seatTopX + .06, .942, 0, .10, .035, .075, 0, 0, -.04)
+
+    // Stem, swept-back commuter handlebars & grips
+    rod(g, rimChrome, headTopX, headTopY, 0, headTopX - .03, .97, 0, .014, 10)
+    rod(g, rimChrome, headTopX - .03, .97, 0, headTopX - .05, .99, -.23, .012, 8)
+    rod(g, rimChrome, headTopX - .03, .97, 0, headTopX - .05, .99, .23, .012, 8)
+    rod(g, saddleMat, headTopX - .05, .99, -.20, headTopX - .09, .98, -.28, .018, 10)
+    rod(g, saddleMat, headTopX - .05, .99, .20, headTopX - .09, .98, .28, .018, 10)
+
+    // Front open-wire basket (hollow lattice, not a solid cube!) + LED headlight & rear reflector
+    if (isTtareungi) {
+      const bx = .53, by = .78, bw = .28, bh = .22, bd = .32
+      // Basket support stay from fork crown
+      rod(g, darkMetal, .43, .60, 0, bx, by - bh * .5, 0, .010, 6)
+      // Bottom tray
+      box(g, accentMat, bx, by - bh * .5, 0, bw, .016, bd)
+      // 4 vertical corner posts
+      for (const sx of [-bw * .5, bw * .5]) {
+        for (const sz of [-bd * .5, bd * .5]) {
+          rod(g, accentMat, bx + sx, by - bh * .5, sz, bx + sx * 1.06, by + bh * .5, sz * 1.06, .010, 8)
+        }
+      }
+      // Horizontal wire rims (top, mid, lower) around all 4 sides
+      for (const frac of [.0, .48, 1.0]) {
+        const ry = by - bh * .5 + bh * frac
+        const sc = 1 + frac * .06
+        const x0 = bx - bw * .5 * sc, x1 = bx + bw * .5 * sc
+        const z0 = -bd * .5 * sc, z1 = bd * .5 * sc
+        const r = frac === 1.0 ? .012 : .007
+        rod(g, accentMat, x0, ry, z0, x1, ry, z0, r, 8)
+        rod(g, accentMat, x0, ry, z1, x1, ry, z1, r, 8)
+        rod(g, accentMat, x0, ry, z0, x0, ry, z1, r, 8)
+        rod(g, accentMat, x1, ry, z0, x1, ry, z1, r, 8)
+      }
+      // Front LED lamp & rear red reflector
+      box(g, headLightMat, bx + bw * .56, by - bh * .42, 0, .035, .038, .055)
+      box(g, tailRefMat, -.83, wy + .10, 0, .025, .045, .035)
+    } else {
+      // Rear luggage carrier rack on commuter bikes
+      rod(g, darkMetal, -.22, .68, -.08, -.78, .68, -.08, .009, 6)
+      rod(g, darkMetal, -.22, .68, .08, -.78, .68, .08, .009, 6)
+      rod(g, darkMetal, -.78, .68, -.08, -.78, .68, .08, .009, 6)
+      box(g, tailRefMat, -.79, .68, 0, .022, .035, .045)
+    }
+  }
+
   // Seoul Bike (따릉이) green-and-white public bicycle docking rack beside north viaduct pier (z = -2..+4)
-  const bikeGreen = paint(0x14a852, .38, .35)
-  const bikeWhite = paint(0xf2f4f2, .42, .25)
-  const tireBlack = paint(0x1e2022, .82, .05)
-  box(scene, paint(0x464a4c, .6, .4), 10.6, ground + .06, 1.0, .62, .12, 5.2)
+  const dockBase = paint(0x3a3f44, .52, .48)
+  const dockCap = new MeshStandardMaterial({ color: 0x162420, emissive: 0x10d868, emissiveIntensity: .6, roughness: .25 })
+  box(scene, dockBase, 10.6, ground + .05, 1.0, .64, .10, 5.4)
   for (let i = 0; i < 5; i++) {
     const bz = -1.0 + i * 1.0
-    box(scene, bikeGreen, 10.6, ground + .46, bz, .12, .72, .16)
-    // Parked Seoul Bike frame & wheels
-    for (const dx of [-.42, .42]) {
-      rod(scene, tireBlack, 10.6 + dx, ground + .32, bz + .22, 10.6 + dx, ground + .32, bz + .28, .28, 12)
-    }
-    rod(scene, bikeWhite, 10.18, ground + .34, bz + .25, 10.95, ground + .68, bz + .25, .024, 6)
-    rod(scene, bikeGreen, 10.52, ground + .34, bz + .25, 10.48, ground + .84, bz + .25, .024, 6)
-    box(scene, bikeGreen, 10.98, ground + .76, bz + .25, .28, .22, .30)
+    // Sleek beveled Seoul Bike QR docking bollard
+    box(scene, bikeGreen, 10.6, ground + .42, bz - .18, .11, .74, .13)
+    box(scene, darkMetal, 10.6, ground + .79, bz - .18, .12, .05, .14)
+    box(scene, dockCap, 10.64, ground + .68, bz - .18, .04, .10, .09)
+    // High-poly parked Seoul Bike (따릉이)
+    addDetailedBike(10.6, ground + .02, bz + .26, bikeWhite, bikeGreen, true, 1)
   }
   // Authentic Seongsu under-viaduct covered bicycle parking shelters (지붕형 자전거 거치대, matching Google Street View)
   const shelterCanopy = new MeshStandardMaterial({
@@ -566,16 +710,11 @@ export async function streets(scene: Group, rand: Random) {
     // Translucent teal-green arched polycarbonate roof panels (two sloped halves meeting at ridge)
     box(scene, shelterCanopy, sx - depth * .24, ground + 2.20, sz, depth * .54, .05, len + .25, 0, 0, .26)
     box(scene, shelterCanopy, sx + depth * .24, ground + 2.12, sz, depth * .54, .05, len + .25, 0, 0, -.36)
-    // Row of 7 parked commuter bicycles neatly docked inside the shelter
+    // Row of 7 high-poly parked commuter bicycles neatly docked inside the shelter
     for (let i = 0; i < 7; i++) {
       const bz = sz - 4.0 + i * 1.32
-      const fMat = paint(bikeColors[i % bikeColors.length], .34, .45)
-      for (const dx of [-.48, .48]) {
-        rod(scene, tireBlack, sx + dx, ground + .32, bz - .03, sx + dx, ground + .32, bz + .03, .29, 12)
-      }
-      rod(scene, fMat, sx - .46, ground + .34, bz, sx + .36, ground + .68, bz, .024, 6)
-      rod(scene, fMat, sx - .08, ground + .34, bz, sx - .14, ground + .82, bz, .024, 6)
-      rod(scene, shelterFrame, sx + .38, ground + .68, bz - .22, sx + .38, ground + .68, bz + .22, .018, 6)
+      const fMat = paint(bikeColors[i % bikeColors.length], .32, .45)
+      addDetailedBike(sx, ground + .02, bz, fMat, darkMetal, false, sideDir)
     }
   }
   // Place covered bicycle shelters cleanly inside viaduct pier bays (matching Street View)
