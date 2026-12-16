@@ -177,7 +177,7 @@ export function createTimeOfDay(
     }
     if (hudTimelapse) hudTimelapse.hidden = !timelapse
     if (loadingClock) loadingClock.textContent = str
-    const yr = transit.age.value > .5 ? 2126 : transit.era
+    const yr = (!transit.cross2000To2026 && transit.age.value > .5) ? 2126 : transit.era
     const nextTitle = `성수역 ${yr} · ${str} | Seongsu Station`
     if (document.title !== nextTitle) document.title = nextTitle
   }

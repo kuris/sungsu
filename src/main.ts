@@ -123,7 +123,13 @@ async function boot() {
   const lift=suspendedDebris(scene)
   ui.progress(88)
   await yieldPage()
-  const film=optics(renderer,camera,{scene,sun},{scene:later,sun:futureSun},weather)
+  const era2026Group=model.getObjectByName('era-2026-only')
+  const era2000Group=model.getObjectByName('era-2000-only')
+  const setPresentEra=(era:2000|2026)=>{
+    if(era2026Group) era2026Group.visible=era!==2000
+    if(era2000Group) era2000Group.visible=era===2000
+  }
+  const film=optics(renderer,camera,{scene,sun},{scene:later,sun:futureSun},weather,setPresentEra)
   const perf=perfMonitor(renderer,showPerf)
   ui.bindPerf(()=>perf.toggle())
   ui.syncPerf(showPerf)
@@ -133,19 +139,13 @@ async function boot() {
   window.addEventListener('seongsu-mute',e=>{
     weatherSys.setMuted(Boolean((e as CustomEvent<boolean>).detail))
   })
-  const era2026Group=model.getObjectByName('era-2026-only')
-  const era2000Group=model.getObjectByName('era-2000-only')
-  ;(window as unknown as {__setEra?:(y:2000|2026|2126)=>void}).__setEra=(y)=>{
-    transit.setEra(y)
-    if(y===2126) transit.age.value=1
-    else transit.age.value=0
+  ;(window as unknown as {__setEra?:(y:2000|2026|2126, instant?:boolean)=>void}).__setEra=(y, instant=true)=>{
+    transit.setEra(y, instant)
   }
   if(startInFuture){
-    transit.setEra(2126)
-    transit.age.value=1
+    transit.setEra(2126, true)
   } else if(startIn2000){
-    transit.setEra(2000)
-    transit.age.value=0
+    transit.setEra(2000, true)
   }
   function layout() {
     const vw=window.visualViewport?.width??innerWidth
@@ -184,8 +184,6 @@ async function boot() {
     }
     elapsed+=dt
     transit.advance(dt,camera.position.z)
-    if(era2026Group) era2026Group.visible=transit.era!==2000
-    if(era2000Group) era2000Group.visible=transit.era===2000
     breeze.value=elapsed
     ui.display(elapsed,transit.age.value,transit.future)
     dustTime+=dt*(transit.running?transit.velocity.value/trainSpeed:1)

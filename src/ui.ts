@@ -75,13 +75,22 @@ export function stationUI(startInFuture:boolean){
   setSSR(waterSSR.value)
 
   function updateTime(){
-    reflections.hidden=age===0
-    if(age===1)crossed=true
+    reflections.hidden=transit.cross2000To2026 || age===0
+    if(!transit.cross2000To2026 && age===1)crossed=true
     mobileCross.hidden=!crossed
     const curEra=transit.era
-    const dispYear=age>.02?2026+Math.round(age*100):curEra
+    let dispYear:number=curEra
+    if(transit.cross2000To2026){
+      dispYear=2000+Math.round(age*26)
+    } else if(age>.01 && age<.99){
+      const base=curEra===2000?2000:2026
+      dispYear=base+Math.round(age*(2126-base))
+    } else if(age>=.99){
+      dispYear=2126
+    }
     year.textContent=String(dispYear)
-    era.textContent=age===1?text.future:age===0?(curEra===2000?text.past:text.now):text.station
+    const crossingNow=transit.cross2000To2026 || (age>0 && age<1)
+    era.textContent=crossingNow?text.station:(!transit.cross2000To2026 && age===1)?text.future:(curEra===2000?text.past:text.now)
     const dest=curEra===2026?text.to2126:curEra===2126?text.to2000:text.to2026
     next.textContent=dest
     mobileCross.textContent=dest

@@ -18,14 +18,28 @@ export const transit={
   impactZ:0,
   future:false,
   era:2026 as 2000|2026|2126,
+  fromEra:2026 as 2000|2026|2126,
+  cross2000To2026:false,
   manual:true,
   age:uniform(0),
-  setEra(next:2000|2026|2126){
+  setEra(next:2000|2026|2126, instant=false){
+    const prev=this.era
+    this.fromEra=prev
     this.era=next
     this.future=next===2126
-    if(next!==2126 && this.age.value===0) this.age.value=0
     this.triggered=true
     this.manual=true
+    if(instant){
+      this.cross2000To2026=false
+      this.age.value=next===2126?1:0
+      return
+    }
+    if(prev===2000 && next===2026){
+      this.cross2000To2026=true
+      this.age.value=0.001
+    } else {
+      this.cross2000To2026=false
+    }
   },
   // 3-era circular loop: 2000 (Industrial) -> 2026 (Present) -> 2126 (Flooded Ruins) -> 2000
   travel(){
@@ -38,6 +52,8 @@ export const transit={
   velocity:uniform(trainSpeed),
   restart(){
     this.era=2026
+    this.fromEra=2026
+    this.cross2000To2026=false
     this.future=false
     this.manual=true
     this.age.value=0
@@ -56,7 +72,15 @@ export const transit={
       this.seconds+=dt
       if(this.seconds>duration)this.seconds=-1
     }
-    this.age.value=MathUtils.clamp(this.age.value+(this.future?1:-1)*dt/3.35,0,1)
+    if(this.cross2000To2026){
+      this.age.value=MathUtils.clamp(this.age.value+dt/3.35,0,1)
+      if(this.age.value>=1){
+        this.cross2000To2026=false
+        this.age.value=0
+      }
+    } else {
+      this.age.value=MathUtils.clamp(this.age.value+(this.future?1:-1)*dt/3.35,0,1)
+    }
     // When T is pressed under the dark sky, let the eclipse continue behind
     // the advancing ruins. Cancel it only when it has completely disappeared.
     if(this.age.value===1)this.seconds=-1

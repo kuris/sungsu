@@ -38,7 +38,14 @@ const HALTON:readonly [number,number][]=[
 ]
 
 type World={scene:T.Scene,sun:T.DirectionalLight}
-export function optics(renderer:WebGPURenderer, camera:T.PerspectiveCamera, current:World, future:World, weather:AgeMaps) {
+export function optics(
+  renderer:WebGPURenderer,
+  camera:T.PerspectiveCamera,
+  current:World,
+  future:World,
+  weather:AgeMaps,
+  setPresentEra?:(era:2000|2026)=>void
+) {
   const useRG11B10=renderer.hasFeature('rg11b10ufloat-renderable')
   const frame=makeTarget(useRG11B10,true,true)
   frame.depthTexture=new T.DepthTexture(1,1,T.FloatType)
@@ -653,8 +660,18 @@ export function optics(renderer:WebGPURenderer, camera:T.PerspectiveCamera, curr
       timeU.value=t
       motionU.value=motion
       const age=transit.age.value
-      if(age===0||age===1) renderWorld(age===0?current:future,null)
-      else{
+      if(transit.cross2000To2026 && age>0 && age<1){
+        setPresentEra?.(2000)
+        renderWorld(current,present)
+        setPresentEra?.(2026)
+        renderWorld(current,ruins)
+        renderer.setRenderTarget(null)
+        crossing.render(renderer)
+      } else if(age===0||age===1) {
+        if(age===0) setPresentEra?.(transit.era===2000?2000:2026)
+        renderWorld(age===0?current:future,null)
+      } else {
+        setPresentEra?.(transit.era===2000?2000:2026)
         renderWorld(current,present)
         renderWorld(future,ruins)
         renderer.setRenderTarget(null)
