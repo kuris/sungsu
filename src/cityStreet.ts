@@ -3,6 +3,7 @@ import { box, label, paint, rod } from './parts'
 import { concrete, paving } from './surface'
 import { texture } from './cityAtlas'
 import { buildAchasanVehicles } from './vehicles'
+import { buildStreetLife } from './streetLife'
 
 type Random = () => number
 
@@ -594,6 +595,8 @@ export function streets(scene: Group, rand: Random) {
 
   // Detailed Korean urban vehicles (Hyundai/Kia sedans, Seoul orange taxi, SUV, Seoul Blue/Green city buses)
   buildAchasanVehicles(scene, ground)
+  // Lived-in everyday Seongsu-dong street props (scooters, kickboards, A-frames, bins, cafes, planters, awnings, KEPCO boxes)
+  buildStreetLife(scene, ground)
 
   // Orange flexible delineator posts (주황색 시선유도봉/탄력봉) along the double yellow centerline
   for (let z = -72; z <= 72; z += 4.5) {

@@ -5,6 +5,7 @@ import {
 import { box, paint, random, rod } from './parts'
 import { woodland } from './wildTrees'
 import { ruinAchasanVehicles } from './vehicles'
+import { ruinStreetLife } from './streetLife'
 
 type Grove = ReturnType<typeof woodland>
 type Rng = () => number
@@ -202,4 +203,5 @@ export function afterCity(root: Group) {
   ]) grove.tree(x, -1.47, z, height)
   root.add(forest)
   ruinAchasanVehicles(root)
+  ruinStreetLife(root)
 }
