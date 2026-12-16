@@ -300,6 +300,38 @@ export function buildConcourse(root: T.Group) {
   })
   box(g, officeTag, 2.2, concourseY + 2.22, -29.04, .76, .18, .02)
 
+  // Seoul Metro Restroom Entrance ("화장실 · Restroom") & Glass Elevator Core ("엘리베이터 E/V 1F↔2F↔3F") per official Seongsu 211 floor plan
+  const restroomSign = label(512, 160, c => {
+    c.fillStyle = '#143866'; c.fillRect(0, 0, 256, 160)
+    c.fillStyle = '#a62432'; c.fillRect(256, 0, 256, 160)
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'
+    c.font = '900 44px ' + ko; c.fillText('화장실', 256, 72)
+    c.font = '700 24px Arial,sans-serif'; c.fillText('Restroom · 남 / 여 / 장애인', 256, 126)
+  }, .48)
+  box(g, darkMetal, -1.8, concourseY + 1.08, -29.05, 1.85, 2.16, .14)
+  box(g, paint(0x181c20, .85), -1.8, concourseY + 1.05, -29.02, 1.56, 2.04, .06)
+  box(g, darkMetal, -1.8, concourseY + 2.32, -28.98, 1.52, .44, .10)
+  box(g, restroomSign, -1.8, concourseY + 2.32, -28.92, 1.44, .38, .02)
+
+  // Glass Elevator Core (E/V) connecting 1F <-> 2F Concourse <-> 3F Platform
+  const evSign = label(384, 128, c => {
+    c.fillStyle = '#182420'; c.fillRect(0, 0, 384, 128)
+    c.fillStyle = '#00a84d'; c.fillRect(0, 0, 384, 14)
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'
+    c.font = '900 38px ' + ko; c.fillText('엘리베이터 E/V', 192, 66)
+    c.fillStyle = '#b8f5cf'; c.font = '700 22px Arial,sans-serif'; c.fillText('1F ↔ 2F ↔ 3F', 192, 106)
+  }, .45)
+  box(g, darkMetal, -4.3, concourseY + 1.15, -28.88, 1.62, 2.30, .24)
+  box(g, steel, -4.68, concourseY + 1.04, -28.75, .64, 2.06, .04)
+  box(g, steel, -3.92, concourseY + 1.04, -28.75, .64, 2.06, .04)
+  box(g, darkMetal, -4.3, concourseY + 2.36, -28.74, 1.48, .38, .08)
+  box(g, evSign, -4.3, concourseY + 2.36, -28.69, 1.40, .32, .02)
+  // Glass elevator shaft descending beneath concourse to 1F ground level
+  box(g, exitGlass, -4.3, (groundY + concourseY) * .5, -29.55, 1.85, concourseY - groundY, 1.55)
+  for (const sx of [-.92, .92]) for (const sz of [-.76, .76]) {
+    box(g, darkMetal, -4.3 + sx, (groundY + concourseY) * .5, -29.55 + sz, .12, concourseY - groundY, .12)
+  }
+
   // Seoul Metro community notice board beside staff door
   const noticeBoard = label(512, 256, c => {
     c.fillStyle = '#f2f4f0'; c.fillRect(0, 0, 512, 256)
@@ -491,8 +523,8 @@ export function buildConcourse(root: T.Group) {
     c.font = '900 46px ' + ko; c.fillText('↑ 3·4번 승강장 (반대편)', 384, 88)
     c.font = '700 28px ' + ko; c.fillText('성수지선 · 용답 · 신설동 방면', 384, 148)
   }, .45)
-  box(g, darkMetal, -12.075, ceilingY - .36, -21.85, 2.15, .44, .12)
-  box(g, oppPlatSign, -12.075, ceilingY - .36, -21.92, 2.08, .38, .02)
+  box(g, darkMetal, -12.075, ceilingY - .40, -22.25, 2.15, .44, .12)
+  box(g, oppPlatSign, -12.075, ceilingY - .40, -22.32, 2.08, .38, .02)
   // Overhead LED strip & yellow tactile path leading straight to Exits 1 & 2
   box(g, led, -11.8, ceilingY - .13, -24.0, 12.6, .028, .14)
   box(g, yellow, -8.5, concourseY + .006, -24.0, 17.2, .01, .32)

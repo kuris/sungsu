@@ -16,8 +16,7 @@
 - [Mount Fuji](https://commons.wikimedia.org/wiki/File:0_fuji.JPG) by Shellparakeet and [Spicy miso ramen](https://commons.wikimedia.org/wiki/File:Spicy_miso_ramen.jpg) by Douglas Perkins, both CC0 via Wikimedia Commons
 - [Puddle footsteps](https://freesound.org/people/j1987/sounds/106395/) by j1987, CC0 via [SFX Free](https://sfxfree.com/sound/fs-106395-wet-puddle-boot-footsteps), edited into nine steps
 
-## 3D vehicle & street prop models
+## High-poly PBR 3D vehicle & street prop models
 
-- [Kenney Car Kit](https://kenney.nl/assets/car-kit) (`sedan.glb`, `sedanSports.glb`, `taxi.glb`, `suvLuxury.glb`, `delivery.glb`, `van.glb`) by Kenney, CC0 1.0 Public Domain
-- [Kenney Starter Kit Racing](https://github.com/KenneyNL/Starter-Kit-Racing) (`motorcycle.glb`) by Kenney, MIT License
-- [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) (`bench.glb`), [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) (`fire_hydrant.glb`), and [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`crate.glb`) via [Poly Haven](https://polyhaven.com/license), CC0 1.0 Public Domain
+- [CarConcept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) (`car_concept.glb`) via Khronos Group glTF-Sample-Assets
+- [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) (`bench.glb`), [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) (`fire_hydrant.glb`), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`crate.glb`), and `car_hq.glb` via [Poly Haven](https://polyhaven.com/license) / CC0 1.0 Public Domain

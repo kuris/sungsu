@@ -50,11 +50,10 @@ export async function buildStreetLife(scene: Group, ground: number) {
       return null
     }
   }
-  const [glbBench, glbHydrant, glbCrate, glbMoto] = await Promise.all([
+  const [glbBench, glbHydrant, glbCrate] = await Promise.all([
     loadProp('bench.glb', .86),
     loadProp('fire_hydrant.glb', .84),
     loadProp('crate.glb', .52),
-    loadProp('motorcycle.glb', 1.08),
   ])
   const placeGlb = (proto: Object3D | null, x: number, z: number, yaw = 0, topple = false, yOff = 0) => {
     if (!proto) return false
@@ -151,31 +150,38 @@ export async function buildStreetLife(scene: Group, ground: number) {
   addAFrame(16.4, -29.5, .22, signCafe)
   addAFrame(16.6, -41.0, -.18, signFood)
 
-  // 4. Detailed Korean Delivery Motorcycles (Kenney MIT motorcycle.glb + Insulated Delivery Top-Box)
-  const addScooter = (x: number, z: number, yaw: number, _bodyCol: number, boxCol: number) => {
+  // 4. Sculpted Curved-Body Korean Delivery Scooters (LatheGeometry wheels + curved fairing + wing mirrors + top-box)
+  const scooterTireGeo = new LatheGeometry([
+    new Vector2(.14, -.06), new Vector2(.23, -.07), new Vector2(.25, 0), new Vector2(.23, .07), new Vector2(.14, .06),
+  ], 20)
+  scooterTireGeo.rotateZ(Math.PI / 2)
+  const addScooter = (x: number, z: number, yaw: number, bodyCol: number, boxCol: number) => {
     const g = new Group()
     g.position.set(x, ground + .06, z); g.rotation.y = yaw
     g.userData.topple = true
     root.add(g)
-    const dbox = paint(boxCol, .32, .38)
-    if (glbMoto) {
-      const m = glbMoto.clone(true)
-      g.add(m)
-      // Mount realistic Korean insulated delivery top-box & reflector strip on rear rack
-      box(g, darkMetal, 0, .74, -.58, .40, .05, .40)
-      box(g, dbox, 0, 1.00, -.60, .46, .44, .46)
-      box(g, whiteStripe, 0, 1.04, -.835, .36, .09, .01)
-      return
-    }
-    const body = paint(_bodyCol, .28, .52)
+    const body = paint(bodyCol, .20, .62)
+    const dbox = paint(boxCol, .28, .42)
     for (const wz of [-.62, .62]) {
-      rod(g, tireMat, -.07, .24, wz, .07, .24, wz, .24, 12)
-      rod(g, steel, -.08, .24, wz, .08, .24, wz, .13, 10)
+      const w = new Mesh(scooterTireGeo, tireMat)
+      w.position.set(0, .25, wz); w.castShadow = true; g.add(w)
+      rod(g, steel, -.075, .25, wz, .075, .25, wz, .14, 14)
     }
-    box(g, body, 0, .36, 0, .38, .18, 1.28)
-    box(g, body, 0, .68, .48, .42, .62, .22, -.22)
-    box(g, darkMetal, 0, .62, -.14, .34, .14, .62)
-    box(g, dbox, 0, .96, -.62, .48, .46, .48)
+    // Contoured front fender, curved leg shield, tapered seat & rear cowl
+    box(g, body, 0, .35, .02, .36, .14, 1.18)
+    box(g, body, 0, .66, .48, .38, .58, .20, -.24)
+    box(g, paint(0x1a1e22, .65, .15), 0, .60, -.12, .32, .12, .58)
+    rod(g, darkMetal, -.30, .96, .40, .30, .96, .40, .018, 8)
+    // Chrome wing mirrors on stalks + glowing headlight
+    for (const sx of [-.26, .26]) {
+      rod(g, steel, sx, .96, .40, sx * 1.15, 1.08, .42, .009, 6)
+      box(g, darkMetal, sx * 1.18, 1.09, .42, .10, .06, .04)
+    }
+    box(g, paint(0xfff4d0, .12, .1, 2.4), 0, .86, .58, .18, .10, .04)
+    // Korean insulated delivery top-box with reflective safety strip
+    box(g, darkMetal, 0, .72, -.58, .42, .05, .42)
+    box(g, dbox, 0, .98, -.60, .46, .44, .46)
+    box(g, whiteStripe, 0, 1.02, -.835, .36, .08, .01)
   }
   addScooter(-20.8, -32.2, 1.32, 0xe8ecee, 0xd8dce0)
   addScooter(-20.6, -45.2, 1.65, 0x26323a, 0x20b2aa)
@@ -344,11 +350,11 @@ export async function buildStreetLife(scene: Group, ground: number) {
     box(g, darkMetal, faceDir * .12, 3.24, 0, .20, .64, 5.5)
     box(g, fascia, faceDir * .23, 3.24, 0, .02, .56, 5.36)
   }
-  addShopfrontBay(-22.1, -39.5, 1, '성수 수제화 공방 · HANDMADE SHOES', '#24201c')
-  addShopfrontBay(-22.1, -28.0, 1, 'SEONGSU ROASTERY · COFFEE', '#28362e')
-  addShopfrontBay(-22.1, -14.5, 1, '성수동 베이커리 · BAKERY CAFE', '#4c2c22')
-  addShopfrontBay(18.1, -34.5, -1, '연무장길 팝업 · SELECT SHOP', '#1d242a')
-  addShopfrontBay(18.1, -22.5, -1, '성수 에스프레소 바 · ESPRESSO', '#362820')
+  addShopfrontBay(-25.8, -39.5, 1, '성수 수제화 공방 · HANDMADE SHOES', '#24201c')
+  addShopfrontBay(-25.8, -28.0, 1, 'SEONGSU ROASTERY · COFFEE', '#28362e')
+  addShopfrontBay(-25.8, -14.5, 1, '성수동 베이커리 · BAKERY CAFE', '#4c2c22')
+  addShopfrontBay(18.8, -34.5, -1, '연무장길 팝업 · SELECT SHOP', '#1d242a')
+  addShopfrontBay(18.8, -22.5, -1, '성수 에스프레소 바 · ESPRESSO', '#362820')
 
   // South sidewalk low red-brick planters & lush shrubs (matching north sidewalk Seongsu vibe)
   for (const pz of [-43.5, -31.0, -16.5, -3.5]) {

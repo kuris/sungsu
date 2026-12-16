@@ -439,6 +439,10 @@ export async function streets(scene: Group, rand: Random) {
   })
   sidewalkBlock.roughness = .84
   sidewalkBlock.metalness = .04
+  if (sidewalkBlock.map) {
+    sidewalkBlock.map.wrapS = sidewalkBlock.map.wrapT = 1000
+    sidewalkBlock.map.anisotropy = 8
+  }
   sidewalkBlock.bumpMap = sidewalkBlock.map
   sidewalkBlock.bumpScale = .042
   sidewalkBlock.roughnessMap = sidewalkBlock.map
