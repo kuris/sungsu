@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { transit } from './transit'
+import { timeAtmosphere } from './illumination'
 
 export type WeatherMode = 'clear' | 'overcast' | 'rain' | 'snow'
 
@@ -91,7 +92,8 @@ class RainAudio {
 export function createWeatherSystem(
   present: { scene: T.Scene; sun: T.DirectionalLight },
   future: { scene: T.Scene; sun: T.DirectionalLight },
-  camera: T.PerspectiveCamera
+  camera: T.PerspectiveCamera,
+  getNightFactor: () => number = () => 0
 ) {
   let mode: WeatherMode = 'clear'
   let autoCycle = false
@@ -106,9 +108,6 @@ export function createWeatherSystem(
   const hemiFuture = new T.HemisphereLight(0xb8c8d8, 0x444c54, 0)
   present.scene.add(hemiPresent)
   future.scene.add(hemiFuture)
-
-  const basePresentSun = present.sun.intensity
-  const baseFutureSun = future.sun.intensity
 
   // Collect 1F road/sidewalk materials for wet-pavement roughness modulation in Rain mode
   const wettable: { mat: T.MeshStandardMaterial; baseR: number; baseM: number }[] = []
@@ -369,14 +368,15 @@ export function createWeatherSystem(
       // Keep HUD year synced during 2026 <-> 2126 transition
       if (hudYear) hudYear.textContent = transit.age.value > .5 ? '2126' : '2026'
 
-      // Lighting & Fog modulation
+      // Lighting & Fog modulation (composes multiplicatively with timeOfDay)
+      const nightFactor = getNightFactor()
       const dim = Math.min(1, w.overcast * .55 + w.rain * .72 + w.snow * .50)
-      present.sun.intensity = basePresentSun * (1 - dim)
-      future.sun.intensity = baseFutureSun * (1 - dim * .85)
+      present.sun.intensity *= (1 - dim * (1 - nightFactor * .45))
+      future.sun.intensity *= (1 - dim * .85 * (1 - nightFactor * .45))
 
-      const fillAmt = w.overcast * .65 + w.rain * .55 + w.snow * .95
+      const fillAmt = (w.overcast * .65 + w.rain * .55 + w.snow * .95) * (1 - nightFactor * .68)
       hemiPresent.intensity = fillAmt
-      hemiFuture.intensity = fillAmt * .9
+      hemiFuture.intensity = fillAmt * .88
       if (w.snow > .2) {
         hemiPresent.color.setHex(0xbcd6f5)
         hemiPresent.groundColor.setHex(0x6c7c90)
@@ -387,27 +387,33 @@ export function createWeatherSystem(
       hemiFuture.color.copy(hemiPresent.color)
       hemiFuture.groundColor.copy(hemiPresent.groundColor)
 
-      for (const sc of [present.scene, future.scene]) {
-        if (sc.fog instanceof T.FogExp2) {
-          if (w.overcast > .02) {
-            sc.fog.color.lerp(coolMist, w.overcast * .75)
-            sc.fog.density = Math.max(sc.fog.density, .0078 + w.overcast * .0068)
-          }
-          if (w.rain > .02) {
-            sc.fog.color.lerp(rainMist, w.rain * .8)
-            sc.fog.density = Math.max(sc.fog.density, .0078 + w.rain * .0075)
-          }
-          if (w.snow > .02) {
-            sc.fog.color.lerp(snowMist, w.snow * .72)
-            sc.fog.density = Math.max(sc.fog.density, .0078 + w.snow * .0062)
-          }
-        }
+      // Coordinate weather fog with illumination.ts onBeforeRender
+      const weatherWeight = Math.min(1, w.overcast * .75 + w.rain * .82 + w.snow * .72)
+      timeAtmosphere.weatherFogBlend = weatherWeight
+      timeAtmosphere.weatherFogDensity = Math.max(
+        w.overcast > .02 ? .0078 + w.overcast * .0068 : 0,
+        w.rain > .02 ? .0078 + w.rain * .0075 : 0,
+        w.snow > .02 ? .0078 + w.snow * .0062 : 0
+      )
+      if (weatherWeight > .01) {
+        const total = w.overcast + w.rain + w.snow + 1e-5
+        timeAtmosphere.weatherFogColor.r = (coolMist.r * w.overcast + rainMist.r * w.rain + snowMist.r * w.snow) / total
+        timeAtmosphere.weatherFogColor.g = (coolMist.g * w.overcast + rainMist.g * w.rain + snowMist.g * w.snow) / total
+        timeAtmosphere.weatherFogColor.b = (coolMist.b * w.overcast + rainMist.b * w.rain + snowMist.b * w.snow) / total
+        // Keep night rain/mist dark and atmospheric
+        const nightScale = T.MathUtils.lerp(1.0, 0.24, nightFactor)
+        timeAtmosphere.weatherFogColor.multiplyScalar(nightScale)
       }
 
-      // Wet pavement specular reflection in Rain mode
+      // Wet pavement specular reflection in Rain mode (extra glossy at night for neon/streetlight reflections)
+      const wetRough = T.MathUtils.lerp(.16, .11, nightFactor)
+      const wetMetal = T.MathUtils.lerp(.34, .46, nightFactor)
       for (const item of wettable) {
-        item.mat.roughness = T.MathUtils.lerp(item.baseR, .16, w.rain)
-        item.mat.metalness = T.MathUtils.lerp(item.baseM, .34, w.rain)
+        item.mat.roughness = T.MathUtils.lerp(item.baseR, wetRough, w.rain)
+        item.mat.metalness = T.MathUtils.lerp(item.baseM, wetMetal, w.rain)
+      }
+      if (nightFactor > .2 && w.rain > .1) {
+        present.scene.environmentIntensity = Math.min(.52, present.scene.environmentIntensity + w.rain * nightFactor * .18)
       }
 
       rainAudio.setLevel(w.rain)

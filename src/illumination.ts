@@ -28,9 +28,26 @@ function depthOnlyShadowNode(light:T.DirectionalLight, lightShadow:T.Directional
   return node
 }
 
+export const timeAtmosphere = {
+  presentSunDir: uniform(sunDir.clone()),
+  futureSunDir: uniform(summerSun.clone()),
+  // (dayMix, sunsetMix, nightMix, sunElev)
+  skyMix: uniform(new T.Vector4(0, 1, 0, 0.195)),
+  giTint: uniform(new T.Vector3(1, 1, 1)),
+  sunFlareScale: uniform(1.0),
+  presentFogColor: new T.Color(.72, .52, .39),
+  presentFogDensity: .0076,
+  futureFogColor: new T.Color(.255, .529, .83),
+  futureFogDensity: .0079,
+  weatherFogColor: new T.Color(.42, .48, .54),
+  weatherFogBlend: 0,
+  weatherFogDensity: 0,
+}
+
 function skyDome(panorama:T.Texture,future:boolean) {
   const sunVec=future?summerSun:sunDir
-  const sunNode=uniform(sunVec)
+  const sunNode=future?timeAtmosphere.futureSunDir:timeAtmosphere.presentSunDir
+  const skyMix=timeAtmosphere.skyMix
   const transitNode=uniform(future?new T.Vector4(-1,0,0,0):transit.field.value)
   const dir=varying(positionGeometry,'vSkyDir')
   const material=new NodeMaterial()
@@ -47,24 +64,43 @@ function skyDome(panorama:T.Texture,future:boolean) {
     const ray=normalize(dir)
     const d=distance(ray,sunNode)
     const hdr=max(skyRadianceTSL(panorama,sunVec,ray,future),vec3(0))
+    const dayW=skyMix.x
+    const nightW=skyMix.z
+    const horizonGrad=smoothstep(-0.04,0.48,ray.y)
     if(future){
       // Separate the neutral scattering in cumulus clouds from blue sky.
       const clouds=smoothstep(.46,.93,hdr.r.div(max(.001,hdr.b)))
       const clear=mix(vec3(.097,.41,1.04),vec3(.012,.146,.69),smoothstep(.02,.75,ray.y))
       const blue=clear.mul(float(.67).add(min(2,hdr.b).mul(1.34)))
-      const sky=mix(blue,hdr.mul(vec3(1.83,2.02,2.26)),clouds).add(
-        vec3(1,.94,.82).mul(float(.006).div(d.mul(d).add(.002)).add(smoothstep(.005,.008,d).oneMinus().mul(35)))
-      )
+      const sunDisc=vec3(1,.94,.82).mul(float(.006).div(d.mul(d).add(.002)).add(smoothstep(.005,.008,d).oneMinus().mul(35)))
+      const daySky=mix(blue,hdr.mul(vec3(1.83,2.02,2.26)),clouds).add(sunDisc.mul(nightW.oneMinus()))
+      const nightHorizon=mix(vec3(.018,.032,.056),vec3(.005,.010,.024),horizonGrad)
+      const moonHalo=vec3(.55,.68,.92).mul(float(.004).div(d.mul(d).add(.003)).add(smoothstep(.010,.014,d).oneMinus().mul(4.5)))
+      const sky=mix(daySky,nightHorizon.add(moonHalo),nightW)
       return vec4(min(sky,vec3(42)),1)
     }
+    // 17:24 sunset baseline
     const zenith=vec3(.19,.4,.78)
     const high=mix(zenith,hdr.mul(vec3(.38,.46,.65)),.71)
     const horizon=mix(vec3(.89,.485,.232),vec3(.27,.51,.85),smoothstep(.015,.52,ray.y))
-    const base=mix(horizon,high,smoothstep(.23,.57,ray.y))
+    const baseSunset=mix(horizon,high,smoothstep(.23,.57,ray.y))
     const sunHalo=vec3(1,.465,.091).mul(float(.047).div(d.mul(d).add(.014)).add(smoothstep(.007,.009,d).oneMinus().mul(38)))
     const glow=vec3(1,.53,.19).mul(min(vec3(.53),hdr.mul(.049))).mul(exp(d.mul(-2.9)))
-    const sky=base.add(sunHalo).add(glow)
-    return vec4(eclipseSky!(ray,sky),1)
+    const sunsetSky=baseSunset.add(sunHalo).add(glow)
+
+    // Crisp daytime blue sky (08:30 ~ 15:30)
+    const dayHoriz=mix(vec3(.52,.72,.94),vec3(.09,.33,.82),smoothstep(0.0,.62,ray.y))
+    const dayCloud=hdr.mul(vec3(.42,.48,.58))
+    const daySun=vec3(1.0,.97,.88).mul(float(.012).div(d.mul(d).add(.004)).add(smoothstep(.006,.009,d).oneMinus().mul(34)))
+    const daySky=mix(dayHoriz,dayCloud,.22).add(daySun)
+
+    // Deep starry night sky + warm Seongsu city horizon glow (19:00 ~ 05:30)
+    const cityGlow=mix(vec3(.095,.072,.082),vec3(.007,.013,.036),smoothstep(-0.02,.42,ray.y))
+    const moonDisc=vec3(.65,.76,.96).mul(float(.004).div(d.mul(d).add(.003)).add(smoothstep(.010,.014,d).oneMinus().mul(5.0)))
+    const nightSky=cityGlow.add(moonDisc)
+
+    const blended=mix(mix(sunsetSky,daySky,dayW),nightSky,nightW)
+    return vec4(eclipseSky!(ray,blended),1)
   })()
   const sky=new T.Mesh(new T.SphereGeometry(1,48,24),material)
   sky.frustumCulled=false
@@ -100,8 +136,13 @@ export async function illuminate(scene:T.Scene, renderer:WebGPURenderer, panoram
   scene.onBeforeRender=(_renderer,_scene,camera)=>{
     if(captured)select(camera,renderer.getRenderTarget())
     const fade=future?0:transit.field.value.y
-    fog.color.lerpColors(dusk,night,fade)
-    fog.density=future?.0079:.0076+.003*fade
+    const baseCol=future?timeAtmosphere.futureFogColor:timeAtmosphere.presentFogColor
+    const baseDens=future?timeAtmosphere.futureFogDensity:timeAtmosphere.presentFogDensity
+    fog.color.lerpColors(baseCol,night,fade)
+    if(timeAtmosphere.weatherFogBlend>.005){
+      fog.color.lerp(timeAtmosphere.weatherFogColor,timeAtmosphere.weatherFogBlend)
+    }
+    fog.density=Math.max(baseDens+.003*fade,timeAtmosphere.weatherFogDensity)
   }
   const sun=new T.DirectionalLight(future?summerPower:solarPower,1)
   sun.position.copy(future?summerSun:sunDir).multiplyScalar(128)

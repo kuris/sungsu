@@ -15,6 +15,7 @@ import { leafDirectScatterTSL, leafOpticalTSL, leafThicknessTSL } from './foliag
 import { scuffMap, surface } from './surface'
 import { transit, reveal, collapse } from './transit'
 import { agedSurfaceTSL, applyReliefNormalTSL, flutterTSL, type AgeMaps } from './patina'
+import { timeAtmosphere } from './illumination'
 
 export async function loadProbes(future=false) {
   const response=await fetch(import.meta.env.BASE_URL+(future?'afterlight.bin':'daylight.bin'))
@@ -74,7 +75,7 @@ function stationLightPairTSL(field:T.Data3DTexture, p:any, n:any, needBack:boole
       back!.assign(mix(radB,extBack!,outdoors))
     }
   })
-  return {front:front.mul(Math.PI), back:needBack?back!.mul(Math.PI):null}
+  return {front:front.mul(Math.PI).mul(timeAtmosphere.giTint), back:needBack?back!.mul(Math.PI).mul(timeAtmosphere.giTint):null}
 }
 
 const eclipseElectricalTSL=Fn(([atStation]:[any])=>{

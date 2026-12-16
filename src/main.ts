@@ -25,6 +25,7 @@ import { transit } from './transit'
 import { suspendedDebris } from './lift'
 import { yieldPage } from './startup'
 import { createWeatherSystem } from './weather'
+import { createTimeOfDay } from './timeOfDay'
 
 const params=new URLSearchParams(location.search)
 const startInFuture=params.get('year')==='2126'
@@ -125,7 +126,8 @@ async function boot() {
   ui.bindPerf(()=>perf.toggle())
   ui.syncPerf(showPerf)
   const walk=walker(canvas,camera,ui)
-  const weatherSys=createWeatherSystem({scene,sun},{scene:later,sun:futureSun},camera)
+  const timeSys=createTimeOfDay({scene,sun},{scene:later,sun:futureSun})
+  const weatherSys=createWeatherSystem({scene,sun},{scene:later,sun:futureSun},camera,timeSys.getNightFactor)
   window.addEventListener('seongsu-mute',e=>{
     weatherSys.setMuted(Boolean((e as CustomEvent<boolean>).detail))
   })
@@ -184,6 +186,7 @@ async function boot() {
       fish(elapsed)
     }
     const speed=walk(dt,elapsed)
+    timeSys.update(dt)
     weatherSys.update(dt,elapsed)
     perf.setFuture(transit.age.value>=.5)
     perf.begin(now)

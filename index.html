@@ -68,12 +68,16 @@
     .methods button[aria-pressed=true]{color:#22170e;background:#ffce91;font-weight:600}
     @media(max-width:960px){#guide{gap:8px 12px;padding:8px 12px;font-size:11px}}
     #date{position:fixed;top:max(28px,calc(12px + env(safe-area-inset-top)));left:50%;display:flex;align-items:center;gap:15px;color:#fff9eb;filter:drop-shadow(0 2px 5px #000b);pointer-events:none;opacity:0;transform:translate(-50%,-5px);transition:opacity .62s,transform .75s}
-    #weatherHud{position:fixed;top:max(20px,calc(12px + env(safe-area-inset-top)));left:max(20px,calc(12px + env(safe-area-inset-left)));display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#101713cc;border:1px solid #ffffff30;backdrop-filter:blur(12px);box-shadow:0 2px 16px #0004;color:#f6f3ed;font-size:12px;font-weight:600;letter-spacing:.04em;cursor:pointer;opacity:0;visibility:hidden;transition:opacity .35s,border-color .15s;z-index:4}
-    .ready #weatherHud{opacity:1;visibility:visible;pointer-events:auto}
-    .ready.perf #weatherHud{top:max(198px,calc(190px + env(safe-area-inset-top)))}
-    #weatherHud:hover{border-color:#ffce91aa}
-    #weatherYear{font:700 13px Consolas,monospace;color:#ffce91;padding-right:7px;border-right:1px solid #ffffff30}
-    #weatherAuto{font-size:10px;padding:2px 6px;border-radius:4px;background:#00a84d38;border:1px solid #00a84d99;color:#a8f7ca}
+    #envHud{position:fixed;top:max(20px,calc(12px + env(safe-area-inset-top)));left:max(20px,calc(12px + env(safe-area-inset-left)));display:flex;flex-wrap:wrap;align-items:center;gap:8px;opacity:0;visibility:hidden;transition:opacity .35s;z-index:4}
+    .ready #envHud{opacity:1;visibility:visible;pointer-events:auto}
+    .ready.perf #envHud{top:max(198px,calc(190px + env(safe-area-inset-top)))}
+    #weatherHud,#timeHud{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#101713cc;border:1px solid #ffffff30;backdrop-filter:blur(12px);box-shadow:0 2px 16px #0004;color:#f6f3ed;font-size:12px;font-weight:600;letter-spacing:.04em;transition:border-color .15s}
+    #weatherHud{cursor:pointer}
+    #weatherHud:hover,#timeHud:hover{border-color:#ffce91aa}
+    #weatherYear,#timeClock{font:700 13px Consolas,monospace;color:#ffce91;padding-right:7px;border-right:1px solid #ffffff30}
+    #timeClock,#timePreset{cursor:pointer}
+    #timeSlider{width:76px;height:4px;accent-color:#ffce91;cursor:pointer;margin:0 2px}
+    #weatherAuto,#timeTimelapse{font-size:10px;padding:2px 6px;border-radius:4px;background:#00a84d38;border:1px solid #00a84d99;color:#a8f7ca}
     #year{font:500 28px Consolas,monospace;letter-spacing:.13em}
     #era{border-left:1px solid #fff9ebaa;padding:3px 0 3px 15px;font-size:13px;letter-spacing:.21em}
     .ready.travel #date{opacity:.94;transform:translate(-50%,0)}
@@ -150,11 +154,19 @@
     </dl>
   </div>
   <div id="date"><span id="year"></span><span id="era"></span></div>
-  <button id="weatherHud" type="button" title="클릭/G: 날씨 전환 · Shift+G: 자동순환">
-    <span id="weatherYear">2026</span>
-    <span id="weatherState">☀️ 맑음</span>
-    <span id="weatherAuto" hidden>자동순환 ON</span>
-  </button>
+  <div id="envHud">
+    <button id="weatherHud" type="button" title="클릭/G: 날씨 전환 · Shift+G: 자동순환">
+      <span id="weatherYear">2026</span>
+      <span id="weatherState">☀️ 맑음</span>
+      <span id="weatherAuto" hidden>자동순환 ON</span>
+    </button>
+    <div id="timeHud" title="H: 시간대 프리셋 · [ ]: 30분 조절 · Shift+H: 타임랩스">
+      <span id="timeClock">17:24</span>
+      <span id="timePreset">🌇 성수 노을</span>
+      <input id="timeSlider" type="range" min="0" max="24" step="0.1" value="17.4" aria-label="시간 조절">
+      <span id="timeTimelapse" hidden>타임랩스 ON</span>
+    </div>
+  </div>
   <div id="reflections" role="group" aria-labelledby="reflectionTitle" aria-keyshortcuts="F" hidden>
     <span><kbd>F</kbd><span id="reflectionTitle"></span></span>
     <div class="methods"><button id="ssr">SSR</button><button id="planar"></button></div>
@@ -178,9 +190,11 @@
     <span><kbd>C</kbd><span lang="ko">앉기</span><span lang="en">Crouch</span></span>
     <span><kbd>R</kbd><span lang="ko">초기화</span><span lang="en">Reset</span></span>
     <span><kbd>G</kbd><span lang="ko">날씨</span><span lang="en">Weather</span></span>
+    <span><kbd>H</kbd><span lang="ko">시간대</span><span lang="en">Time</span></span>
+    <span><kbd>[ ]</kbd><span lang="ko">시간 조절</span><span lang="en">±30m</span></span>
     <span><kbd>M</kbd><span lang="ko">음소거</span><span lang="en">Mute</span></span>
     <span><kbd>P</kbd><span lang="ko">성능</span><span lang="en">Stats</span></span>
-    <span><kbd>H</kbd><span lang="ko">도움말</span><span lang="en">Help</span></span>
+    <span><kbd>?</kbd><span lang="ko">도움말</span><span lang="en">Help</span></span>
   </div>
   <button id="returnHint" aria-keyshortcuts="T">
     <span lang="ko"><kbd>T</kbd>2026년 성수역으로 돌아가기</span>

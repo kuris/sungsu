@@ -378,7 +378,7 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
   window.addEventListener('keydown',e=>{
     if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||!document.body.classList.contains('ready'))return
     if(e.code==='KeyF'){ui.toggleReflections();return}
-    if(e.code==='KeyH'){document.body.classList.toggle('help'); return}
+    if(e.code==='Slash'){document.body.classList.toggle('help'); return}
     if(e.code==='KeyM'){const muted=audio.toggle();btnMute?.setAttribute('aria-pressed',String(muted));window.dispatchEvent(new CustomEvent('seongsu-mute',{detail:muted}));return}
     if(e.code==='KeyP'){ui.togglePerf();return}
     if(e.code==='KeyT'){e.preventDefault();cross();return}

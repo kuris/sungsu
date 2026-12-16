@@ -7,6 +7,7 @@ import {
   uv, vec2, vec3, vec4, viewportSize
 } from 'three/tsl'
 import { sunDir, summerSun, nose, trainLength } from './daylight'
+import { timeAtmosphere } from './illumination'
 import { transit, reveal, collapse } from './transit'
 import { createTimeFrontTSL } from './chronology'
 import { createShallowsTSL, reflectionView } from './water'
@@ -496,8 +497,8 @@ export function optics(renderer:WebGPURenderer, camera:T.PerspectiveCamera, curr
     })
     const bloomGain=float(.105).add(night.mul(.046)).sub(abandoned.mul(.042))
     const beamTint=mix(vec3(float(1).sub(abandoned.mul(.18))),vec3(.42,.17,.074).mul(transitU.z),night)
-    pixel.addAssign(float(1).sub(voidMask.mul(.94)).mul(flare.mul(bloomGain).add(beam.mul(beamTint))))
-    pixel.addAssign(night.oneMinus().mul(sunlight(u)).mul(mix(vec3(1),vec3(.71,1.26,2.1),abandoned)).add(vec3(.19,.154,.102).mul(pulse)))
+    pixel.addAssign(float(1).sub(voidMask.mul(.94)).mul(flare.mul(bloomGain).add(beam.mul(beamTint).mul(timeAtmosphere.sunFlareScale))))
+    pixel.addAssign(night.oneMinus().mul(sunlight(u)).mul(timeAtmosphere.sunFlareScale).mul(mix(vec3(1),vec3(.71,1.26,2.1),abandoned)).add(vec3(.19,.154,.102).mul(pulse)))
     pixel.mulAssign(float(1).sub(float(.204).sub(abandoned.mul(.095)).mul(r2)))
     const tone=shoulder(pixel.mul(exposureU)).toVar()
     const luma=dot(tone,vec3(.23,.69,.08))
@@ -524,7 +525,7 @@ export function optics(renderer:WebGPURenderer, camera:T.PerspectiveCamera, curr
     const singleEra=output===null
     const eraId=after?1:0
     const resetTAA=!singleEra || taaLastEra!==eraId
-    sunDirU.value.copy(after?summerSun:sunDir)
+    sunDirU.value.copy(after?timeAtmosphere.futureSunDir.value:timeAtmosphere.presentSunDir.value)
     shadowTex.value=world.sun.shadow.map!.depthTexture!
     worldToSun.value.copy(world.sun.shadow.matrix)
     transitU.value.copy(after?still:transit.field.value)
