@@ -448,12 +448,15 @@ export function buildConcourse(root: T.Group) {
     box(g, ad, px + .50, wallMid, pz, .02, wallH - .26, .82)
   }
 
-  // Row of 6 Seoul Metro Tripod Turnstile Gates along X = +3.6 with alternating green/red indicators
+  // Row of 6 Seoul Metro Tripod Turnstile Gates along X = +3.6 (hidden in 1980 manned paper-ticket era)
+  const turnstileG = new T.Group()
+  turnstileG.userData.eraTag = 'post1980'
+  g.add(turnstileG)
   for (const [gz, open, red] of [
     [-19.8, false, true], [-20.8, false, true], [-21.8, false, false],
     [-25.4, true, false], [-26.4, false, false], [-27.4, false, true],
   ] as const) {
-    flapGate(g, 3.6, gz, open, red)
+    flapGate(turnstileG, 3.6, gz, open, red)
   }
   // Brushed stainless steel tubular guard fences (구획 펜스) closing gaps on BOTH ends of the turnstile row & pillar
   for (const [zA, zB] of [[-29.05, -27.75], [-19.45, -18.88], [-23.4, -22.2]] as const) {

@@ -5,6 +5,7 @@ import { buildStation } from './station'
 import { buildRails } from './rails'
 import { buildCity } from './city'
 import { buildEra2000 } from './era2000'
+import { buildEra1980 } from './era1980'
 import { batchScene } from './batch'
 import { afterCity } from './afterCity'
 import { afterStation } from './afterStation'
@@ -25,13 +26,14 @@ export async function buildModel() {
   await buildCity(raw)
   await buildStation(raw,local)
   buildEra2000(raw)
+  buildEra1980(raw)
   return raw
 }
 
 // Freeze the present geometry first. The ruined version can then break and
 // reposition whole assemblies while retaining exactly the same walking space.
 export async function futureModel(raw:T.Group) {
-  raw.traverse(o=>{ if(o.userData?.eraTag==='2000') o.visible=false })
+  raw.traverse(o=>{ if(o.userData?.eraTag==='2000' || o.userData?.eraTag==='1980') o.visible=false })
   damageRoof(raw)
   afterStation(raw)
   await yieldPage()

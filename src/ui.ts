@@ -8,8 +8,8 @@ const messages={
     touch:{crouch:'앉기',mute:'음소거',restart:'초기화',perf:'성능'},
     canvas:'서울 2호선 성수역 고가 승강장. 클릭하여 시작하고 마우스로 둘러보세요. WASD 이동, Shift 빠르게 걷기, C 앉기, T 2026/2126 전환, R 초기화, M 음소거, P 성능 표시, H 조작 안내, Esc 마우스 해제. 2126년 모드에서는 F로 수면 반사를 전환할 수 있습니다.',
     nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126년 여름 | Seongsu Station 2126',
-    now:'2026 현재 · Present',past:'2000 공단 시절 · Industrial',future:'2126 침수 · 100 Years Later',station:'성수역 · Seongsu',
-    to2126:'2126년 폐허로 · Go to 2126',to2000:'2000년 공단 시절로 · Go to 2000',to2026:'2026년 현재로 · Back to 2026',
+    now:'2026 현재 · Present',past:'2000 공단 시절 · Industrial',opening:'1980 개통 초기 · Line 2 Opening',future:'2126 침수 · 100 Years Later',station:'성수역 · Seongsu',
+    to2126:'2126년 폐허로 · Go to 2126',to1980:'1980년 개통 초기로 · Go to 1980',to2000:'2000년 공단 시절로 · Go to 2000',to2026:'2026년 현재로 · Back to 2026',
     webgpu:'WebGPU를 시작할 수 없습니다. WebGPU 지원 브라우저와 하드웨어 가속을 활성화해 주세요.',
     hdr:'이 장면은 HDR 렌더링을 지원하는 GPU가 필요합니다.',
     lost:'초기화 중 GPU 연결이 끊어졌습니다. 페이지를 새로고침해 주세요.',
@@ -21,8 +21,8 @@ const messages={
     touch:{crouch:'Crouch',mute:'Mute',restart:'Restart',perf:'Stats'},
     canvas:'Seongsu Station Line 2 platform. Click to start. Look around with the mouse. Use WASD to move, Shift to walk faster, C to crouch, T to switch years, R to restart, M to mute, P to toggle stats, H to show controls, and Esc to release the mouse. In 2126, press F to switch water reflections.',
     nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126 | Seongsu Station 2126',
-    now:'Present day',past:'2000 Industrial',future:'100 years later',station:'Seongsu',
-    to2126:'Travel to 2126',to2000:'Travel to 2000',to2026:'Back to 2026',
+    now:'Present day',past:'2000 Industrial',opening:'1980 Opening',future:'100 years later',station:'Seongsu',
+    to2126:'Travel to 2126',to1980:'Travel to 1980',to2000:'Travel to 2000',to2026:'Back to 2026',
     webgpu:'WebGPU could not start. Use a WebGPU-capable browser with hardware acceleration enabled.',
     hdr:'This scene requires a GPU that supports HDR rendering.',
     lost:'The graphics context was lost during startup. Reload the page to try again.',
@@ -75,23 +75,23 @@ export function stationUI(startInFuture:boolean){
   setSSR(waterSSR.value)
 
   function updateTime(){
-    reflections.hidden=transit.cross2000To2026 || age===0
-    if(!transit.cross2000To2026 && age===1)crossed=true
+    reflections.hidden=transit.crossPresent || age===0
+    if(!transit.crossPresent && age===1)crossed=true
     mobileCross.hidden=!crossed
     const curEra=transit.era
     let dispYear:number=curEra
-    if(transit.cross2000To2026){
-      dispYear=2000+Math.round(age*26)
+    if(transit.crossPresent){
+      dispYear=Math.round(transit.fromEra+age*(curEra-transit.fromEra))
     } else if(age>.01 && age<.99){
-      const base=curEra===2000?2000:2026
+      const base=curEra===1980?1980:curEra===2000?2000:2026
       dispYear=base+Math.round(age*(2126-base))
     } else if(age>=.99){
       dispYear=2126
     }
     year.textContent=String(dispYear)
-    const crossingNow=transit.cross2000To2026 || (age>0 && age<1)
-    era.textContent=crossingNow?text.station:(!transit.cross2000To2026 && age===1)?text.future:(curEra===2000?text.past:text.now)
-    const dest=curEra===2026?text.to2126:curEra===2126?text.to2000:text.to2026
+    const crossingNow=transit.crossPresent || (age>0 && age<1)
+    era.textContent=crossingNow?text.station:(!transit.crossPresent && age===1)?text.future:(curEra===1980?text.opening:curEra===2000?text.past:text.now)
+    const dest=curEra===2026?text.to2126:curEra===2126?text.to1980:curEra===1980?text.to2000:text.to2026
     next.textContent=dest
     mobileCross.textContent=dest
   }

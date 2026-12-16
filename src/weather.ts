@@ -685,7 +685,7 @@ export function createWeatherSystem(
 
   function renderHud() {
     const m = META[mode]
-    if (hudYear) hudYear.textContent = (!transit.cross2000To2026 && transit.age.value > .5) ? '2126' : String(transit.era)
+    if (hudYear) hudYear.textContent = (!transit.crossPresent && transit.age.value > .5) ? '2126' : String(transit.era)
     if (hudState) hudState.textContent = `${m.icon} ${m.label}`
     if (hudAuto) {
       hudAuto.textContent = autoCycle ? '자동순환 ON' : ''
@@ -758,7 +758,7 @@ export function createWeatherSystem(
       w.storm += ((mode === 'storm' ? 1 : 0) - w.storm) * k
       w.snow += ((mode === 'snow' ? 1 : 0) - w.snow) * k
 
-      if (hudYear) hudYear.textContent = (!transit.cross2000To2026 && transit.age.value > .5) ? '2126' : String(transit.era)
+      if (hudYear) hudYear.textContent = (!transit.crossPresent && transit.age.value > .5) ? '2126' : String(transit.era)
 
       if (w.storm > .35) {
         nextBoltTimer -= dt

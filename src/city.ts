@@ -63,7 +63,11 @@ function airConGrille() {
   })
 }
 
-export async function buildCity(scene: Group) {
+export async function buildCity(rootScene: Group) {
+  const scene = new Group()
+  scene.name = '성수・현대고층도시'
+  scene.userData.eraTag = 'post1980'
+  rootScene.add(scene)
   const rand = random(8715)
   const range = (a: number, b: number) => a + (b - a) * rand()
   const sample = (n: number) => Math.floor(rand() * n)
@@ -446,5 +450,5 @@ export async function buildCity(scene: Group) {
   box(landmark, lmSign, 0, 23.6, .14, 10.8, 3.5, .14)
 
   await yieldPage()
-  await streets(scene, random(2966))
+  await streets(rootScene, random(2966))
 }
