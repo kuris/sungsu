@@ -324,9 +324,9 @@ function ruinConcourse(c:T.Group) {
     box(c,vineGreen,kx,-4.80,-28.22,.82,.08,.36)
     box(c,rubble,kx+.25,-4.82,-27.95,.18,.04,.16,0,.6,0)
   }
-  // 2126 weathered rear pillar ad (x = 7.2, z = -21.2) & west pillar (x = -2.2, z = -26.8): dark grime veil, peeling bars & vines
+  // 2126 weathered west pillar (x = -2.2, z = -26.8): dark grime veil, peeling bars & vines
   const grimeVeil=new T.MeshStandardMaterial({color:0x1b221a,roughness:.92,metalness:.04,transparent:true,opacity:.68})
-  for(const [px,pz] of [[7.2,-21.2],[-2.2,-26.8]] as const) {
+  for(const [px,pz] of [[-2.2,-26.8]] as const) {
     for(const sx of [-.515,.515]) {
       box(c,grimeVeil,px+sx,-3.55,pz,.015,2.36,.84)
       box(c,vineGreen,px+sx*1.02,-2.72,pz-.16,.04,.82,.42,.08,0,.04)

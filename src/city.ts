@@ -446,5 +446,5 @@ export async function buildCity(scene: Group) {
   box(landmark, lmSign, 0, 23.6, .14, 10.8, 3.5, .14)
 
   await yieldPage()
-  streets(scene, random(2966))
+  await streets(scene, random(2966))
 }

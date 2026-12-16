@@ -169,22 +169,37 @@ function stairwell(root:T.Group) {
   box(root,wall,0,-1.12,-20.9,2.1,2.2,.25)
   box(root,oxide,0,-.08,-20.674,1.99,.12,.22)
   box(root,paint(0xf3edc6,.5,0,3),0,-.15,-20.624,1.8,.06,.12)
+  // Solid sloped concrete stringer walls (ExtrudeGeometry) running seamlessly from 3F parapet down to 2F concourse floor (-4.85)
+  const stringerShape=new T.Shape()
+  stringerShape.moveTo(-11.9,.88)
+  stringerShape.lineTo(-21.05,.88)
+  stringerShape.lineTo(-21.05,-4.85)
+  stringerShape.lineTo(-19.5,-4.85)
+  stringerShape.lineTo(-11.9,-.55)
+  stringerShape.closePath()
+  const stringerGeo=new T.ExtrudeGeometry(stringerShape,{depth:.12,bevelEnabled:false})
+  // ExtrudeGeometry is in (X=Z_world, Y=Y_world, Z=thickness) -> rotate +90deg around Y so X_local -> -Z_world? Wait: rotateY(-PI/2) maps +X -> +Z, +Z -> -X
+  stringerGeo.translate(0,0,-.06)
+  stringerGeo.rotateY(-Math.PI/2)
   for(const s of [-1,1]) {
-    box(root,ledge,s*1,-1.55,-16.4,.1,4.85,9.0)
+    const sw=new T.Mesh(stringerGeo,ledge)
+    sw.position.set(s*1.0,0,0)
+    root.add(sw)
     for(let i=0;i<15;i++) {
       const z=-12.25-.596*i
-      box(root,offwhite,s*1.052,.501,z,.026,.815,.586)
-      box(root,steel,s*1.05,.075,z,.05,.15,.596)
+      box(root,offwhite,s*1.065,.501,z,.026,.815,.586)
+      box(root,steel,s*1.062,.075,z,.05,.15,.596)
     }
     for(const y of [.87,1.04]) rod(root,steel,s*1.02,y,-11.97,s*1.02,y,-21.0,.044,12)
-    rod(root,steel,s*.852,.91,-11.8,s*.852,-3.94,-21.0,.035,14)
-    rod(root,steel,s*.852,.91,-11.8,s*1.022,.91,-11.996,.035,14)
+    // Continuous sloped stainless handrail anchored directly into the solid stringer wall
+    rod(root,steel,s*.86,.91,-11.9,s*.86,-3.88,-20.85,.034,14)
+    rod(root,steel,s*.86,.91,-11.9,s*1.02,.91,-12.02,.034,14)
     for(let i=0;i<7;i++) {
-      const z=-12.03-i*1.48
+      const z=-12.05-i*1.44
       rod(root,steel,s*1.02,.04,z,s*1.02,1.04,z,.031)
-      const y=.91+(z+11.8)*.538
-      rod(root,steel,s*.852,y,z,s*.852,y-.104,z,.018)
-      rod(root,steel,s*.852,y-.104,z,s*.977,y-.104,z,.018)
+      const y=.91+(z+11.9)*(-4.79/8.95)
+      rod(root,steel,s*.86,y,z,s*.86,y-.09,z,.018)
+      rod(root,steel,s*.86,y-.09,z,s*.98,y-.09,z,.018)
     }
     // Side guardrail collision only (front entrance at z = -12 is completely open to walk down!)
     block(s*1.06,-16.5,.16,9.0)

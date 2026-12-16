@@ -1,7 +1,8 @@
 import {
-  BufferGeometry, Color, Float32BufferAttribute, Group, LatheGeometry,
-  Mesh, MeshStandardMaterial, Vector2,
+  Box3, BufferGeometry, Color, Float32BufferAttribute, Group, LatheGeometry,
+  Mesh, MeshStandardMaterial, Vector2, Vector3,
 } from 'three'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { box, label, paint, rod } from './parts'
 
 const ko = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif'
@@ -212,7 +213,7 @@ function addPrecisionWheel(
   rod(wg, alloyMat, spokeX + side * .03, 0, 0, spokeX + side * .05, 0, 0, r * .09, 10)
 }
 
-export function buildAchasanVehicles(scene: Group, ground: number) {
+export async function buildAchasanVehicles(scene: Group, ground: number) {
   const root = new Group()
   root.name = '성수역・도로차량'
   scene.add(root)
@@ -468,13 +469,67 @@ export function buildAchasanVehicles(scene: Group, ground: number) {
     box(g, plateMat, 0, .58, -5.32, .58, .14, .02)
   }
 
-  // Place precision Korean urban traffic along 4-lane Achasan-ro (roadCenter = -3.75)
-  buildCar(-5.55, 16.0, -1, 'sedan', 0x262c32, '128가 4920', 'white')       // Charcoal Hyundai sedan (-Z)
-  buildCar(-1.85, 8.5, 1, 'taxi', 0xe85a1c, '서울 31바 4821', 'yellow')      // Seoul Orange Taxi (+Z)
-  buildBus(-5.65, -2.5, -1, 'blue', '302', '성수역 · 강남', '서울 74사 2016') // Seoul Blue Bus 302 (-Z)
-  buildCar(-1.95, -23.0, 1, 'suv', 0xeaece8, '842다 1905', 'green')          // Pearl White SUV (+Z)
+  // Load CC0 Kenney Car Kit GLB models (public/models/*.glb) with automatic real-world scaling & grounding
+  const gltfLoader = new GLTFLoader()
+  const loadGlbVehicle = async (
+    file: string, cx: number, cz: number, dir: 1 | -1, targetLen: number,
+    plateText: string, plateStyle: 'white' | 'green' | 'yellow', fallback: () => void
+  ) => {
+    try {
+      const gltf = await gltfLoader.loadAsync(`/models/${file}`)
+      const wrap = new Group()
+      wrap.position.set(cx, ground, cz)
+      wrap.rotation.y = dir === 1 ? 0 : Math.PI
+      wrap.userData.vehicleKind = 'glb'
+      const model = gltf.scene
+      // Measure native bounds, scale to real-world Korean car length, and ground wheels exactly at y = 0
+      const b0 = new Box3().setFromObject(model)
+      const sz0 = b0.getSize(new Vector3())
+      const scale = targetLen / Math.max(sz0.z, sz0.x, .01)
+      model.scale.setScalar(scale)
+      // If model's longest axis is X, rotate 90deg so front aligns with +Z
+      if (sz0.x > sz0.z * 1.1) model.rotation.y = Math.PI / 2
+      model.updateMatrixWorld(true)
+      const b1 = new Box3().setFromObject(model)
+      const c1 = b1.getCenter(new Vector3())
+      model.position.set(-c1.x, -b1.min.y, -c1.z)
+      model.traverse(o => {
+        if (!(o instanceof Mesh)) return
+        o.castShadow = true
+        o.receiveShadow = true
+        const mat = o.material as MeshStandardMaterial
+        if (mat && mat.isMeshStandardMaterial) {
+          mat.roughness = Math.min(mat.roughness ?? .5, .42)
+          mat.metalness = Math.max(mat.metalness ?? .1, .28)
+        }
+      })
+      wrap.add(model)
+      // Add Korean front/rear license plates to the GLB vehicle
+      const plateMat = makePlate(plateText, plateStyle)
+      const halfZ = (b1.max.z - b1.min.z) * .5
+      box(wrap, plateMat, 0, .44, halfZ + .01, .50, .12, .02)
+      box(wrap, plateMat, 0, .48, -halfZ - .01, .50, .12, .02)
+      root.add(wrap)
+    } catch {
+      fallback()
+    }
+  }
+
+  // Place CC0 GLB cars + custom Seoul Blue/Green City Buses along 4-lane Achasan-ro (roadCenter = -3.75)
+  await Promise.all([
+    loadGlbVehicle('sedanSports.glb', -5.55, 16.0, -1, 4.72, '128가 4920', 'white',
+      () => buildCar(-5.55, 16.0, -1, 'sedan', 0x262c32, '128가 4920', 'white')),
+    loadGlbVehicle('taxi.glb', -1.85, 8.5, 1, 4.65, '서울 31바 4821', 'yellow',
+      () => buildCar(-1.85, 8.5, 1, 'taxi', 0xe85a1c, '서울 31바 4821', 'yellow')),
+    loadGlbVehicle('suvLuxury.glb', -1.95, -23.0, 1, 4.88, '842다 1905', 'green',
+      () => buildCar(-1.95, -23.0, 1, 'suv', 0xeaece8, '842다 1905', 'green')),
+    loadGlbVehicle('sedan.glb', -2.05, 34.0, 1, 4.68, '304나 7712', 'white',
+      () => buildCar(-2.05, 34.0, 1, 'sedan', 0x24364c, '304나 7712', 'white')),
+    loadGlbVehicle('delivery.glb', -1.90, -46.0, 1, 5.10, '88서 6204', 'white',
+      () => buildCar(-1.90, -46.0, 1, 'suv', 0xf0f2ee, '88서 6204', 'white')),
+  ])
+  buildBus(-5.65, -2.5, -1, 'blue', '302', '성수역 · 강남', '서울 74사 2016')   // Seoul Blue Bus 302 (-Z)
   buildBus(-5.65, -39.0, -1, 'green', '2016', '성수 · 왕십리', '서울 74사 8104') // Seoul Green Bus 2016 (-Z)
-  buildCar(-2.05, 34.0, 1, 'sedan', 0x24364c, '304나 7712', 'white')         // Deep Navy Sedan (+Z)
 }
 
 export function ruinAchasanVehicles(root: Group) {

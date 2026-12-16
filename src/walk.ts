@@ -24,7 +24,7 @@ function floorY(zone:Zone, x:number, z:number, flooded:boolean){
   if(zone==='concourse'||zone==='westCorridor') return -4.85
   if(zone==='exit4'||zone==='exit1') return -4.85+clamp((z+22.5)/11.5,0,1)*-6.35
   if(zone==='exit3'||zone==='exit2') return -4.85+clamp((-26.5-z)/11.5,0,1)*-6.35
-  if(zone==='skybridge') return -4.85+clamp((z+19.8)/14.0,0,1)*-.6
+  if(zone==='skybridge') return -4.85+clamp((z+24.5)/18.7,0,1)*-.6
   // On 1F street in 2126, raise eye baseline slightly above floodwater (-9.95) for clean wading view
   return flooded ? -10.65 : -11.2
 }
@@ -42,10 +42,9 @@ function pushBoxes(p:T.Vector2, r:number, boxes:readonly {x:number,z:number,w:nu
 }
 
 const concourseObstacles:{x:number,z:number,w:number,d:number}[]=[
-  // Three aluminum-clad ad pillars
+  // Aluminum-clad ad pillars
   {x:3.6,z:-24.0,w:.52,d:.52},
   {x:-2.2,z:-26.8,w:.52,d:.52},
-  {x:7.2,z:-21.2,w:.52,d:.52},
   // Guard fences at ends of turnstile row
   {x:3.6,z:-28.4,w:.18,d:.65},
   {x:3.6,z:-19.16,w:.18,d:.28},
@@ -85,12 +84,12 @@ function stepZone(p:T.Vector2, zone:Zone):Zone {
     if(x<-4.85 && z>-25.7 && z<-22.3) return 'westCorridor'
     if(x>8.55 && x<10.45 && z>-22.35 && z<-21.1) return 'exit4'
     if(x>8.55 && x<10.45 && z<-26.65 && z>-28.4) return 'exit3'
-    if(x>10.25 && z>-20.7 && z<-19.15){
-      p.x=Math.max(p.x,10.55)
+    if(x>10.3 && z>-25.8 && z<-23.2){
+      p.x=Math.max(p.x,10.6)
       return 'skybridge'
     }
     const minX=(z>-25.8 && z<-22.2)?-5.1:-4.7
-    const maxX=(z>-20.75 && z<-19.15)?10.6:10.35
+    const maxX=(z>-25.8 && z<-23.2)?10.65:10.35
     p.x=clamp(p.x,minX,maxX)
     p.y=clamp(p.y,-28.7,-19.2)
     pushBoxes(p,.26,concourseObstacles)
@@ -135,14 +134,14 @@ function stepZone(p:T.Vector2, zone:Zone):Zone {
     return 'exit3'
   }
   if(zone==='skybridge'){
-    if(x<10.2 && z<-18.8){
+    if(x<10.3 && z<-23.0){
       p.x=Math.min(p.x,10.0)
       return 'concourse'
     }
-    const t=clamp((z+19.8)/14.0,0,1)
-    const cx=10.6+t*11.2
+    const t=clamp((z+24.5)/18.7,0,1)
+    const cx=10.8+t*11.1
     p.x=clamp(p.x,cx-1.15,cx+1.15)
-    p.y=clamp(p.y,-20.1,-5.8)
+    p.y=clamp(p.y,-24.8,-5.8)
     return 'skybridge'
   }
   // 1F street: can walk straight into Exits 1~4 to climb back up!

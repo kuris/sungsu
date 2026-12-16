@@ -15,3 +15,7 @@
 
 - [Mount Fuji](https://commons.wikimedia.org/wiki/File:0_fuji.JPG) by Shellparakeet and [Spicy miso ramen](https://commons.wikimedia.org/wiki/File:Spicy_miso_ramen.jpg) by Douglas Perkins, both CC0 via Wikimedia Commons
 - [Puddle footsteps](https://freesound.org/people/j1987/sounds/106395/) by j1987, CC0 via [SFX Free](https://sfxfree.com/sound/fs-106395-wet-puddle-boot-footsteps), edited into nine steps
+
+## 3D vehicle models
+
+- [Kenney Car Kit](https://kenney.nl/assets/car-kit) (`sedan.glb`, `sedanSports.glb`, `taxi.glb`, `suvLuxury.glb`, `delivery.glb`) by Kenney, CC0 1.0 Public Domain

@@ -130,17 +130,21 @@ function exitStair(root: T.Group, cx: number, zTop: number, zBot: number, exitLa
   const pitch = Math.atan2(spanY, spanZ) * (zBot > zTop ? 1 : -1)
   box(root, paint(0xa6aaa8, .8), cx, (concourseY + groundY) * .5 - .22, (zTop + zBot) * .5,
     width + .18, .26, diag, pitch)
-  // Stainless handrails & dark-green glass side walls framing the Exit staircase
+  // Stainless handrails, solid sloped concrete stringer curbs & dark-green glass side walls (2.75m clear headroom!)
+  const midY = (concourseY + groundY) * .5
+  const midZ = (zTop + zBot) * .5
   for (const s of [-1, 1]) {
     const rx = cx + s * (width * .5 - .08)
     rod(root, steel, rx, concourseY + .92, zTop, rx, groundY + .92, zBot, .032, 10)
     const wx = cx + s * (width * .5 + .08)
-    box(root, exitGlass, wx, (concourseY + groundY) * .5 + 1.15, (zTop + zBot) * .5, .06, 2.55, diag, pitch)
-    box(root, darkMetal, wx, (concourseY + groundY) * .5 + 2.42, (zTop + zBot) * .5, .10, .12, diag, pitch)
+    // Solid concrete side stringer curb below the glass wall (no hollow gaps)
+    box(root, paint(0x9a9e9c, .82), wx, midY + .18, midZ, .14, .68, diag + .15, pitch)
+    box(root, exitGlass, wx, midY + 1.48, midZ, .06, 2.25, diag, pitch)
+    box(root, darkMetal, wx, midY + 2.66, midZ, .10, .12, diag + .2, pitch)
   }
-  // Sloped canopy roof over the Exit staircase
-  box(root, exitGlass, cx, (concourseY + groundY) * .5 + 2.45, (zTop + zBot) * .5,
-    width + .28, .08, diag + .6, pitch)
+  // Clean sloped canopy roof & smooth underside ceiling soffit with >= 2.75m clear headroom
+  box(root, exitGlass, cx, midY + 2.74, midZ, width + .32, .08, diag + .5, pitch)
+  box(root, paint(0xdce0de, .62, .18), cx, midY + 2.66, midZ, width + .14, .05, diag + .2, pitch)
 
   // Ground-level Seoul Metro Line 2 Exit Canopy Header ("성수역 3번 출구" / "성수역 4번 출구")
   const sign = label(512, 160, c => {
@@ -174,23 +178,25 @@ export function buildConcourse(root: T.Group) {
   g.name = '성수역・2층대합실'
   root.add(g)
 
-  // AAA Polished Warm Granite Concourse Floor + Dark-Grey Terrazzo Border Bands (matching real Seongsu 2F photo)
-  const granite = concrete('concrete_floor_worn_001', 0xcbc8be, .92, .30, 'floor')
-  granite.metalness = .16
-  paving(g, granite, 2.8, -24.0, 16.0, 10.4, 2.8, concourseY)
-  const darkGranite = concrete('concrete_floor_worn_001', 0x6c7072, .92, .26, 'floor')
-  darkGranite.metalness = .20
+  // AAA Warm Granite Concourse Floor split cleanly around Exit 3 & Exit 4 stairwells (zero floor-slab clipping!)
+  const granite = concrete('concrete_floor_worn_001', 0xcbc8be, .92, .54, 'floor')
+  granite.metalness = .08
+  paving(g, granite, 1.575, -24.0, 13.55, 10.4, 2.8, concourseY)
+  paving(g, granite, 9.575, -24.5, 2.45, 4.0, 2.4, concourseY)
+  const darkGranite = concrete('concrete_floor_worn_001', 0x6c7072, .92, .48, 'floor')
+  darkGranite.metalness = .12
   box(g, darkGranite, 3.6, concourseY + .003, -24.0, 1.85, .006, 10.2)
   box(g, darkGranite, -2.2, concourseY + .003, -24.0, 1.35, .006, 10.2)
   box(g, darkGranite, 7.2, concourseY + .003, -24.0, 1.35, .006, 10.2)
-  box(g, paint(0x787c7a, .85), 2.8, concourseY - .16, -24.0, 16.2, .3, 10.6)
+  box(g, paint(0x787c7a, .85), 1.575, concourseY - .16, -24.0, 13.65, .3, 10.6)
+  box(g, paint(0x787c7a, .85), 9.575, concourseY - .16, -24.5, 2.55, .3, 4.0)
   // Dark contact-shadow AO plinths & granite baseboards (걸레받이) along all concourse walls
   const baseboard = paint(0x2e3234, .42, .25)
   box(g, baseboard, -5.06, concourseY + .07, -27.55, .06, .14, 3.3)
   box(g, baseboard, -5.06, concourseY + .07, -20.45, .06, .14, 3.3)
-  box(g, baseboard, 1.6, concourseY + .07, -29.06, 13.6, .14, .06)
+  box(g, baseboard, 1.55, concourseY + .07, -29.06, 13.4, .14, .06)
   box(g, baseboard, -3.2, concourseY + .07, -18.94, 4.2, .14, .06)
-  box(g, baseboard, 4.8, concourseY + .07, -18.94, 7.2, .14, .06)
+  box(g, baseboard, 4.75, concourseY + .07, -18.94, 7.1, .14, .06)
 
   // Bright light-grey slatted aluminum louver ceiling + long continuous fluorescent LED lines (auto-dark in 2126)
   const louverCeiling = label(512, 512, c => {
@@ -207,10 +213,12 @@ export function buildConcourse(root: T.Group) {
   louverCeiling.metalness = .34
   louverCeiling.bumpMap = louverCeiling.map
   louverCeiling.bumpScale = .018
-  box(g, louverCeiling, 2.8, ceilingY, -25.1, 16.2, .16, 8.2)
+  // Louver ceiling stopped cleanly at X = +8.35 over Exit 3/4 stairwells so stair canopies stay 100% clear
+  box(g, louverCeiling, 1.575, ceilingY, -25.1, 13.6, .16, 8.2)
   box(g, louverCeiling, -3.2, ceilingY, -19.9, 4.2, .16, 2.2)
-  box(g, louverCeiling, 5.9, ceilingY, -19.9, 9.8, .16, 2.2)
-  for (const bx of [-3.6, .6, 4.8, 9.0]) {
+  box(g, louverCeiling, 4.75, ceilingY, -19.9, 7.2, .16, 2.2)
+  box(g, louverCeiling, 9.575, ceilingY, -24.5, 2.5, .16, 4.0)
+  for (const bx of [-3.6, .6, 4.8, 8.1]) {
     box(g, darkMetal, bx, ceilingY - .12, -25.1, .28, .18, 8.0)
     // Ceiling CCTV dome cameras & fire sprinkler heads
     rod(g, darkMetal, bx, ceilingY - .22, -23.2, bx, ceilingY - .30, -23.2, .08, 12)
@@ -218,22 +226,22 @@ export function buildConcourse(root: T.Group) {
   }
   // Exposed overhead silver HVAC ducts with flange joints & threaded hanger rods
   for (const dz of [-21.8, -24.6, -27.4]) {
-    box(g, ductMetal, 2.8, ceilingY - .16, dz, 14.6, .18, .38)
-    for (let dx = -3.6; dx <= 9.0; dx += 3.15) {
+    box(g, ductMetal, 1.7, ceilingY - .16, dz, 12.6, .18, .38)
+    for (let dx = -3.6; dx <= 7.8; dx += 3.15) {
       box(g, darkMetal, dx, ceilingY - .16, dz, .04, .21, .42)
       rod(g, steel, dx, ceilingY, dz - .22, dx, ceilingY - .26, dz - .22, .012, 6)
       rod(g, steel, dx, ceilingY, dz + .22, dx, ceilingY - .26, dz + .22, .012, 6)
     }
-    rod(g, steel, -4.4, ceilingY - .22, dz + .32, 9.6, ceilingY - .22, dz + .32, .032, 8)
+    rod(g, steel, -4.4, ceilingY - .22, dz + .32, 8.0, ceilingY - .22, dz + .32, .032, 8)
   }
   // Long continuous twin-tube LED fluorescent light strips running between louver bays (both X and Z axes)
-  for (const x of [-3.8, -1.6, .6, 2.8, 5.0, 7.2, 9.2]) {
+  for (const x of [-3.8, -1.6, .6, 2.8, 5.0, 7.2]) {
     box(g, darkMetal, x, ceilingY - .10, -25.1, .28, .06, 7.8)
     box(g, led, x - .06, ceilingY - .14, -25.1, .06, .028, 7.6)
     box(g, led, x + .06, ceilingY - .14, -25.1, .06, .028, 7.6)
   }
   for (const lz of [-20.4, -23.2, -26.0, -28.2]) {
-    box(g, led, 2.8, ceilingY - .13, lz, 14.2, .028, .12)
+    box(g, led, 1.7, ceilingY - .13, lz, 12.2, .028, .12)
   }
 
   // Yellow tactile guidance path with crisp T-junction branching in front of central pillar toward left/right gates
@@ -275,10 +283,12 @@ export function buildConcourse(root: T.Group) {
   // West wall split to create a 3.8m open portal into the 2F West Corridor (to Exits 1 & 2)
   box(g, gridTile, -5.2, wallMid, -27.55, .24, wallH, 3.3)
   box(g, gridTile, -5.2, wallMid, -20.45, .24, wallH, 3.3)
-  box(g, gridTile, 1.6, wallMid, -29.2, 13.8, wallH, .24)
+  box(g, gridTile, 1.55, wallMid, -29.2, 13.6, wallH, .24)
   box(g, gridTile, -3.2, wallMid, -18.8, 4.2, wallH, .24)
-  box(g, gridTile, 4.8, wallMid, -18.8, 7.2, wallH, .24)
-  box(g, exitGlass, 10.8, wallMid, -24.6, .12, wallH, 8.8)
+  box(g, gridTile, 4.75, wallMid, -18.8, 7.1, wallH, .24)
+  // East glass walls frame the skybridge opening cleanly without blocking Exit 3 or Exit 4 stair entries!
+  box(g, exitGlass, 10.8, wallMid, -26.2, .12, wallH, .6)
+  box(g, exitGlass, 10.8, wallMid, -22.8, .12, wallH, .6)
   // Blue steel staff door ("역무실") with stainless handle & nameplate + Seoul Metro notice board
   box(g, paint(0x285680, .52, .35), 2.2, concourseY + 1.05, -29.04, 1.02, 2.1, .08)
   box(g, steel, 2.2, concourseY + 1.05, -29.06, 1.12, 2.18, .05)
@@ -391,8 +401,8 @@ export function buildConcourse(root: T.Group) {
     c.font = '700 18px ' + ko; c.fillText('노란 안전선 안쪽 대기', 128, 355)
   }, .9)
 
-  // Pillar base kickplates & stainless corner trim
-  for (const [px, pz, ad] of [[3.6, -24.0, adRed], [-2.2, -26.8, adGreen], [7.2, -21.2, adRed]] as const) {
+  // Pillar base kickplates & stainless corner trim (keep Exit 4 sightline wide open!)
+  for (const [px, pz, ad] of [[3.6, -24.0, adRed], [-2.2, -26.8, adGreen]] as const) {
     box(g, alumTex, px, wallMid, pz, .96, wallH, .96)
     box(g, baseboard, px, concourseY + .07, pz, 1.0, .14, 1.0)
     for (const sx of [-.48, .48]) for (const sz of [-.48, .48]) {
@@ -458,11 +468,11 @@ export function buildConcourse(root: T.Group) {
   paving(g, granite, -11.8, -24.0, 13.6, 4.4, 2.8, concourseY)
   box(g, paint(0x787c7a, .85), -11.8, concourseY - .16, -24.0, 13.8, .3, 4.6)
   box(g, louverCeiling, -11.8, ceilingY, -24.0, 13.8, .16, 4.6)
-  // West end landing box around Exits 1 & 2 top entries (x = -18.4 .. -15.6, z = -27.2 .. -21.2)
-  paving(g, granite, -17.0, -24.2, 3.0, 6.4, 2.4, concourseY)
-  box(g, paint(0x787c7a, .85), -17.0, concourseY - .16, -24.2, 3.2, .3, 6.6)
-  box(g, louverCeiling, -17.0, ceilingY, -24.2, 3.2, .16, 6.6)
-  box(g, exitGlass, -18.4, wallMid, -24.2, .12, wallH, 6.2)
+  // West end landing box strictly between Exit 1 (z > -22.5) and Exit 2 (z < -26.5) so stairs stay 100% clear!
+  paving(g, granite, -17.0, -24.5, 3.0, 4.0, 2.4, concourseY)
+  box(g, paint(0x787c7a, .85), -17.0, concourseY - .16, -24.5, 3.2, .3, 4.0)
+  box(g, louverCeiling, -17.0, ceilingY, -24.5, 3.2, .16, 4.0)
+  box(g, exitGlass, -18.4, wallMid, -24.5, .12, wallH, 4.0)
   // Glazed north/south bridge walls overlooking Achasan-ro below + dark metal mullions
   for (const wz of [-21.9, -26.1]) {
     box(g, gridTile, -10.4, concourseY + .55, wz, 10.6, 1.1, .16)
@@ -568,17 +578,18 @@ export function buildConcourse(root: T.Group) {
     }
   }
 
-  // Span A (Seongsu Station 2F Concourse -> Mid-span kinked landing) & Span B (Mid-landing -> Musinsa Terrace 2F deck)
-  const mx = 16.4, my = -5.08, mz = -12.6
-  buildBridgeSpan(10.8, -4.85, -19.8, mx, my, mz, .06)
+  // Span A (East Landing between Exit 3 & 4 -> Mid-span kink) & Span B (Mid-landing -> Musinsa Terrace 2F deck)
+  // Positioned cleanly off z = -24.5 so ZERO skybridge structure ever overlaps the Exit 4 stairwell!
+  const mx = 16.4, my = -5.08, mz = -14.8
+  buildBridgeSpan(10.8, -4.85, -24.5, mx, my, mz, .06)
   buildBridgeSpan(mx, my, mz, 21.9, -5.45, -5.8, .22)
 
-  // Seongsu Station-side hollow sealed connection vestibule tube docking cleanly into 2F east wall (x = 10.6..11.6)
-  box(g, panelClad, 10.85, -4.85 + 2.40, -19.8, 1.65, .30, 3.65)
-  box(g, panelClad, 10.85, -4.85 + 1.05, -21.52, 1.55, 2.45, .24)
-  box(g, panelClad, 10.85, -4.85 + 1.05, -18.08, 1.55, 2.45, .24)
-  box(g, bridgeFloor, 10.85, -4.85 - .04, -19.8, 1.6, .08, 3.2)
-  box(g, steelTruss, 10.85, -4.85 - .38, -19.8, 1.65, .62, 3.55)
+  // Seongsu Station-side hollow sealed connection vestibule tube docking cleanly into East Landing (z = -24.5)
+  box(g, panelClad, 10.95, -4.85 + 2.42, -24.5, 1.55, .28, 3.55)
+  box(g, panelClad, 10.95, -4.85 + 1.05, -26.18, 1.45, 2.45, .22)
+  box(g, panelClad, 10.95, -4.85 + 1.05, -22.82, 1.45, 2.45, .22)
+  box(g, bridgeFloor, 10.95, -4.85 - .04, -24.5, 1.5, .08, 3.1)
+  box(g, steelTruss, 10.95, -4.85 - .38, -24.5, 1.55, .62, 3.45)
 
   // Mid-span stepped metallic landing joint + heavy twin H-steel portal pier grounded on concrete plinth
   box(g, panelClad, mx, my + 2.48, mz, 3.85, .28, 3.85)

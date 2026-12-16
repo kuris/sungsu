@@ -300,7 +300,7 @@ function shoppingStreet(scene: Group) {
   letters('연무장 카페거리', '#00a84d', 4.65, .78, .82)
 }
 
-export function streets(scene: Group, rand: Random) {
+export async function streets(scene: Group, rand: Random) {
   const asphalt = concrete('asphalt_02', 0x7e7d7a, .86, .38)
   const curb = paint(0xc4c6c4, .78)
   const ivory = paint(0xe8e6dc, .76)
@@ -593,8 +593,8 @@ export function streets(scene: Group, rand: Random) {
   box(scene, sigPole, -12.1, ground + 1.32, -21.95, .86, 1.85, .18)
   box(scene, busRoute, -12.1, ground + 1.32, -21.84, .74, 1.65, .02)
 
-  // Detailed Korean urban vehicles (Hyundai/Kia sedans, Seoul orange taxi, SUV, Seoul Blue/Green city buses)
-  buildAchasanVehicles(scene, ground)
+  // Detailed Korean urban vehicles (CC0 GLB cars + Seoul Blue/Green city buses)
+  await buildAchasanVehicles(scene, ground)
   // Lived-in everyday Seongsu-dong street props (scooters, kickboards, A-frames, bins, cafes, planters, awnings, KEPCO boxes)
   buildStreetLife(scene, ground)
 
