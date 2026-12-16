@@ -24,6 +24,7 @@ import { shoals } from './fish'
 import { transit } from './transit'
 import { suspendedDebris } from './lift'
 import { yieldPage } from './startup'
+import { createWeatherSystem } from './weather'
 
 const params=new URLSearchParams(location.search)
 const startInFuture=params.get('year')==='2126'
@@ -124,6 +125,10 @@ async function boot() {
   ui.bindPerf(()=>perf.toggle())
   ui.syncPerf(showPerf)
   const walk=walker(canvas,camera,ui)
+  const weatherSys=createWeatherSystem({scene,sun},{scene:later,sun:futureSun},camera)
+  window.addEventListener('seongsu-mute',e=>{
+    weatherSys.setMuted(Boolean((e as CustomEvent<boolean>).detail))
+  })
   if(startInFuture){
     transit.travel()
     transit.age.value=1
@@ -179,6 +184,7 @@ async function boot() {
       fish(elapsed)
     }
     const speed=walk(dt,elapsed)
+    weatherSys.update(dt,elapsed)
     perf.setFuture(transit.age.value>=.5)
     perf.begin(now)
     film.draw(elapsed,speed)

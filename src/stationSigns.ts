@@ -230,16 +230,16 @@ export function installSigns(g: Group) {
     txt(c, 'SEOUL METRO', 0, -100, 18)
   }, .47)
   dial.alphaTest = .5
-  for (const z of [-37.7, -21.7, -5.7, 5.7, 21.7, 37.7]) {
+  // Space station name signs at least 9-17m away from stairwell exit sign (z = -11.79) to eliminate overlap
+  for (const z of [-37.7, -28.0, 5.7, 21.7, 37.7]) {
     suspendName(g, z, 3.96, west, east)
   }
   for (const sign of [-1,1]) {
     const destinationBoard = destination(sign > 0)
     const led = departure(sign > 0)
-    for (const z of [-26.4, 13.7, 45.7]) suspend(g, sign*1.83, z, 2.19, .655, destinationBoard)
-    for (const z of [-9.3, 25.9]) suspend(g, sign*1.66, z, 2.34, .70, led)
+    for (const z of [-32.5, 14.5, 45.7]) suspend(g, sign*1.83, z, 2.19, .655, destinationBoard)
+    for (const z of [-2.5, 25.9]) suspend(g, sign*1.66, z, 2.34, .70, led)
   }
-  suspend(g,0,-19.82,1.78,.54,exit)
-  for (const z of [-9.3, 25.9]) clock(g, z, dial)
+  for (const z of [-2.5, 25.9]) clock(g, z, dial)
   columns(g)
 }
