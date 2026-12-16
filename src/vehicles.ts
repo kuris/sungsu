@@ -216,7 +216,6 @@ function addPrecisionWheel(
 export async function buildAchasanVehicles(scene: Group, ground: number) {
   const root = new Group()
   root.name = '성수역・도로차량'
-  root.userData.eraTag = 'post1980'
   scene.add(root)
 
   const tireMat = paint(0x16181a, .86, .05)

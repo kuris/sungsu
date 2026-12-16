@@ -391,12 +391,7 @@ export async function streets(scene: Group, rand: Random) {
       // Keep Exit 3/4/Musinsa Skybridge sightline AND West Corridor/Exits 1-2 clear of clipping street trees
       const clearSight = (side === 1 && z > -38 && z < 16) || (side === -1 && z > -46 && z < -10)
       if (!clearSight) {
-        const tg = new Group()
-        tg.userData.eraTag = 'post1980'
-        scene.add(tg)
-        const prevLen = scene.children.length
         tree(walkX + side * 1.6, ground + .12, z + 6.0, 6.4 + rand() * 2.4)
-        while (scene.children.length > prevLen) tg.add(scene.children[prevLen])
       }
     }
   }

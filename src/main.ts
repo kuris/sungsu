@@ -31,7 +31,6 @@ const params=new URLSearchParams(location.search)
 const startYear=params.get('year')
 const startInFuture=startYear==='2126'
 const startIn2000=startYear==='2000'
-const startIn1980=startYear==='1980'
 const showPerf=params.get('perf')==='1'
 const ui=stationUI(startInFuture)
 
@@ -126,13 +125,9 @@ async function boot() {
   await yieldPage()
   const era2026Group=model.getObjectByName('era-2026-only')
   const era2000Group=model.getObjectByName('era-2000-only')
-  const era1980Group=model.getObjectByName('era-1980-only')
-  const eraPost1980Group=model.getObjectByName('era-post1980-only')
-  const setPresentEra=(era:1980|2000|2026)=>{
-    if(era2026Group) era2026Group.visible=era===2026
+  const setPresentEra=(era:2000|2026)=>{
+    if(era2026Group) era2026Group.visible=era!==2000
     if(era2000Group) era2000Group.visible=era===2000
-    if(era1980Group) era1980Group.visible=era===1980
-    if(eraPost1980Group) eraPost1980Group.visible=era!==1980
   }
   const film=optics(renderer,camera,{scene,sun},{scene:later,sun:futureSun},weather,setPresentEra)
   const perf=perfMonitor(renderer,showPerf)
@@ -144,15 +139,13 @@ async function boot() {
   window.addEventListener('seongsu-mute',e=>{
     weatherSys.setMuted(Boolean((e as CustomEvent<boolean>).detail))
   })
-  ;(window as unknown as {__setEra?:(y:1980|2000|2026|2126, instant?:boolean)=>void}).__setEra=(y, instant=true)=>{
+  ;(window as unknown as {__setEra?:(y:2000|2026|2126, instant?:boolean)=>void}).__setEra=(y, instant=true)=>{
     transit.setEra(y, instant)
   }
   if(startInFuture){
     transit.setEra(2126, true)
   } else if(startIn2000){
     transit.setEra(2000, true)
-  } else if(startIn1980){
-    transit.setEra(1980, true)
   }
   function layout() {
     const vw=window.visualViewport?.width??innerWidth

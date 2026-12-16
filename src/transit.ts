@@ -9,8 +9,6 @@ export const reveal=2.05
 export const collapse=12.25
 export const duration=14.65
 
-export type EraYear = 1980 | 2000 | 2026 | 2126
-
 export const transit={
   running:false,
   // Auto-disaster eclipse disabled by default; switch eras manually with T key.
@@ -19,12 +17,12 @@ export const transit={
   seconds:-1,
   impactZ:0,
   future:false,
-  era:2026 as EraYear,
-  fromEra:2026 as EraYear,
-  crossPresent:false,
+  era:2026 as 2000|2026|2126,
+  fromEra:2026 as 2000|2026|2126,
+  cross2000To2026:false,
   manual:true,
   age:uniform(0),
-  setEra(next:EraYear, instant=false){
+  setEra(next:2000|2026|2126, instant=false){
     const prev=this.era
     this.fromEra=prev
     this.era=next
@@ -32,20 +30,20 @@ export const transit={
     this.triggered=true
     this.manual=true
     if(instant){
-      this.crossPresent=false
+      this.cross2000To2026=false
       this.age.value=next===2126?1:0
       return
     }
-    if(prev!==2126 && next!==2126 && prev!==next){
-      this.crossPresent=true
+    if(prev===2000 && next===2026){
+      this.cross2000To2026=true
       this.age.value=0.001
     } else {
-      this.crossPresent=false
+      this.cross2000To2026=false
     }
   },
-  // 4-era circular loop: 1980 (Opening) -> 2000 (Industrial) -> 2026 (Present) -> 2126 (Ruins) -> 1980
+  // 3-era circular loop: 2000 (Industrial) -> 2026 (Present) -> 2126 (Flooded Ruins) -> 2000
   travel(){
-    const next:EraYear=this.era===2026?2126:this.era===2126?1980:this.era===1980?2000:2026
+    const next:2000|2026|2126=this.era===2026?2126:this.era===2126?2000:2026
     this.setEra(next)
   },
   // Uniform shared by the station, sky, particles and lens.
@@ -55,7 +53,7 @@ export const transit={
   restart(){
     this.era=2026
     this.fromEra=2026
-    this.crossPresent=false
+    this.cross2000To2026=false
     this.future=false
     this.manual=true
     this.age.value=0
@@ -74,10 +72,10 @@ export const transit={
       this.seconds+=dt
       if(this.seconds>duration)this.seconds=-1
     }
-    if(this.crossPresent){
+    if(this.cross2000To2026){
       this.age.value=MathUtils.clamp(this.age.value+dt/3.35,0,1)
       if(this.age.value>=1){
-        this.crossPresent=false
+        this.cross2000To2026=false
         this.age.value=0
       }
     } else {

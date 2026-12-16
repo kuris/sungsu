@@ -177,7 +177,7 @@ export function createTimeOfDay(
     }
     if (hudTimelapse) hudTimelapse.hidden = !timelapse
     if (loadingClock) loadingClock.textContent = str
-    const yr = (!transit.crossPresent && transit.age.value > .5) ? 2126 : transit.era
+    const yr = (!transit.cross2000To2026 && transit.age.value > .5) ? 2126 : transit.era
     const nextTitle = `성수역 ${yr} · ${str} | Seongsu Station`
     if (document.title !== nextTitle) document.title = nextTitle
   }
@@ -381,12 +381,12 @@ export function createTimeOfDay(
         futureStars.mat.opacity = op
       }
 
-      // 2026/2000/1980 Automatic Night Lighting (19:00 ~ 05:30): 1980/2000 shift 1F streetlights to retro orange sodium!
-      const isRetro = transit.era === 2000 || transit.era === 1980
+      // 2026/2000 Automatic Night Lighting (19:00 ~ 05:30): 2000 shifts 1F streetlights to retro orange sodium vapor!
+      const is2000 = transit.era === 2000
       for (const item of nightLights) {
-        item.light.intensity = item.base * nightFactor * (transit.era === 1980 && item.street ? .78 : 1)
+        item.light.intensity = item.base * nightFactor
         if (item.street) {
-          if (isRetro) item.light.color.setHex(0xff8e2c)
+          if (is2000) item.light.color.setHex(0xff8e2c)
           else item.light.color.copy(item.baseColor)
         }
       }

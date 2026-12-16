@@ -257,7 +257,7 @@ export async function batchScene(root:T.Group) {
     if(!g){
       g=new T.Group()
       g.name=`era-${tag}-only`
-      if(tag==='2000' || tag==='1980') g.visible=false
+      if(tag==='2000') g.visible=false
       eraGroups.set(tag,g)
       world.add(g)
     }
