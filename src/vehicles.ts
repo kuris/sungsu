@@ -494,9 +494,10 @@ export async function buildAchasanVehicles(scene: Group, ground: number) {
       return null
     }
   }
-  const [protoConcept, protoHq] = await Promise.all([
+  const [protoConcept, protoHq, protoBus] = await Promise.all([
     loadProto('car_concept.glb', 4.78),
     loadProto('car_hq.glb', 4.72),
+    loadProto('bus_hq.glb', 10.8),
   ])
   const placeGlbCar = (
     proto: { model: Group, halfZ: number } | null,
@@ -515,7 +516,49 @@ export async function buildAchasanVehicles(scene: Group, ground: number) {
     root.add(wrap)
   }
 
-  // Place HIGH-POLY PBR GLB cars + sculpted Seoul Taxi & Seoul Blue/Green City Buses along Achasan-ro
+  const placeGlbBus = (
+    proto: { model: Group, halfZ: number } | null,
+    cx: number, cz: number, dir: 1 | -1, scheme: 'blue' | 'green',
+    plateText: string, fallback: () => void
+  ) => {
+    if (!proto) { fallback(); return }
+    const wrap = new Group()
+    wrap.position.set(cx, ground, cz)
+    wrap.rotation.y = dir === 1 ? 0 : Math.PI
+    wrap.userData.vehicleKind = 'bus'
+    const busClone = proto.model.clone(true)
+    const liveryHex = scheme === 'blue' ? 0x1852a4 : 0x1b8a48
+    busClone.traverse(o => {
+      if (!(o instanceof Mesh) || !(o.material instanceof MeshStandardMaterial)) return
+      const name = (o.material.name || '').toLowerCase()
+      // Tint main bus body panels into Seoul Blue (간선) or Seoul Green (지선) livery
+      if (name.includes('putih') || name.includes('krem') || name.includes('coklat') || name.includes('abu') || name.includes('material.002')) {
+        const m = o.material.clone()
+        m.color.setHex(liveryHex)
+        m.roughness = .30
+        m.metalness = .32
+        m.userData.vehiclePaint = true
+        o.material = m
+      } else if (name.includes('lampu nyala') || name.includes('lampu kuning')) {
+        const m = o.material.clone()
+        m.emissive.setHex(0xfff4d0)
+        m.emissiveIntensity = 2.4
+        o.material = m
+      } else if (name.includes('lampu merah')) {
+        const m = o.material.clone()
+        m.emissive.setHex(0xff1e1e)
+        m.emissiveIntensity = 2.4
+        o.material = m
+      }
+    })
+    wrap.add(busClone)
+    const plateMat = makePlate(plateText, 'yellow')
+    box(wrap, plateMat, 0, .52, proto.halfZ + .02, .56, .14, .02)
+    box(wrap, plateMat, 0, .54, -proto.halfZ - .02, .56, .14, .02)
+    root.add(wrap)
+  }
+
+  // Place HIGH-POLY PBR GLB cars + HIGH-POLY GLB Seoul Blue/Green City Buses + sculpted Seoul Taxi along Achasan-ro
   placeGlbCar(protoConcept, -5.55, 16.0, -1, '128가 4920', 'white',
     () => buildCar(-5.55, 16.0, -1, 'sedan', 0x262c32, '128가 4920', 'white'))
   buildCar(-1.85, 8.5, 1, 'taxi', 0xe85a1c, '서울 31바 4821', 'yellow')       // Sculpted Seoul Orange Taxi (+Z)
@@ -525,8 +568,10 @@ export async function buildAchasanVehicles(scene: Group, ground: number) {
     () => buildCar(-2.05, 34.0, 1, 'sedan', 0x24364c, '304나 7712', 'white'))
   placeGlbCar(protoHq, -5.55, 29.0, -1, '72노 3180', 'white',
     () => buildCar(-5.55, 29.0, -1, 'sedan', 0xd8dce0, '72노 3180', 'white'))
-  buildBus(-5.65, -2.5, -1, 'blue', '302', '성수역 · 강남', '서울 74사 2016')   // Seoul Blue Bus 302 (-Z)
-  buildBus(-5.65, -39.0, -1, 'green', '2016', '성수 · 왕십리', '서울 74사 8104') // Seoul Green Bus 2016 (-Z)
+  placeGlbBus(protoBus, -5.65, -2.5, -1, 'blue', '서울 74사 2016',
+    () => buildBus(-5.65, -2.5, -1, 'blue', '302', '성수역 · 강남', '서울 74사 2016'))
+  placeGlbBus(protoBus, -5.65, -39.0, -1, 'green', '서울 74사 8104',
+    () => buildBus(-5.65, -39.0, -1, 'green', '2016', '성수 · 왕십리', '서울 74사 8104'))
 }
 
 export function ruinAchasanVehicles(root: Group) {
