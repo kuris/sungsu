@@ -251,9 +251,9 @@ export function buildConcourse(root: T.Group) {
   box(g, yellow, 2.65, concourseY + .008, -24.0, .42, .012, .42)
   // Left/right T-branch tactile runs parallel to the turnstile row leading to north & south gates
   box(g, yellow, 2.65, concourseY + .006, -23.6, .32, .01, 7.8)
-  // Post-gate continuation toward Exit 3 & Exit 4
+  // Post-gate continuation toward Exit 3 & Exit 4 (kept strictly within the 4.0m landing slab)
   box(g, yellow, 6.9, concourseY + .006, -25.4, 5.2, .01, .32)
-  box(g, yellow, 9.4, concourseY + .006, -24.5, .32, .01, 5.4)
+  box(g, yellow, 9.4, concourseY + .006, -24.5, .32, .01, 3.85)
   for (const off of [-.09, 0, .09]) {
     box(g, paint(0xffd21c, .38, .1), 1.35, concourseY + .013, -24.0 + off, 2.5, .005, .024)
     box(g, paint(0xffd21c, .38, .1), 2.65 + off, concourseY + .013, -23.6, .024, .005, 7.6)
@@ -528,7 +528,7 @@ export function buildConcourse(root: T.Group) {
   // Overhead LED strip & yellow tactile path leading straight to Exits 1 & 2
   box(g, led, -11.8, ceilingY - .13, -24.0, 12.6, .028, .14)
   box(g, yellow, -8.5, concourseY + .006, -24.0, 17.2, .01, .32)
-  box(g, yellow, -17.2, concourseY + .006, -24.4, .32, .01, 4.6)
+  box(g, yellow, -17.2, concourseY + .006, -24.5, .32, .01, 3.85)
   // Hanging yellow sign for Exits 1 & 2
   const westExitSign = label(1024, 240, c => {
     c.fillStyle = '#ffcf10'; c.fillRect(0, 0, 1024, 240)
