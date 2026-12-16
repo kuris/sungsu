@@ -25,22 +25,23 @@ function print() {
       c.stroke()
     }
   }
-  c.fillStyle='#bb5839'
+  c.fillStyle='#00a84d'
   c.fillRect(0,0,640,27)
   c.fillStyle='#23222b'
-  c.font='bold 41px "Yu Gothic", sans-serif'
-  c.fillText('乗 車 券',30,80)
-  c.font='bold 55px "Yu Gothic", sans-serif'
-  c.fillText('高円寺　→　高円寺',30,164)
-  c.font='28px monospace'
-  c.fillText('当日限り有効　　下車前途無効',30,226)
-  c.fillText('17:24:46     0427－00　 高円寺駅発行',30,286)
+  c.font='bold 40px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+  c.fillText('1 회 용  교 통 카 드',30,80)
+  c.font='bold 54px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+  c.fillText('성수  →  성수',30,164)
+  c.font='26px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+  c.fillText('당일 1회 사용 · 보증금 500원',30,226)
+  c.fillText('17:24:46     SM-211   서울교통공사 2호선',30,286)
   c.beginPath()
   c.arc(544,79,32,0,Math.PI*2)
   c.lineWidth=5
-  c.strokeStyle=c.fillStyle='#b63e27'
+  c.strokeStyle=c.fillStyle='#00a84d'
   c.stroke()
-  c.fillText('済',530,88)
+  c.font='bold 28px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+  c.fillText('완료',518,88)
   const texture=new T.CanvasTexture(sheet)
   texture.colorSpace=T.SRGBColorSpace
   texture.anisotropy=4

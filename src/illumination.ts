@@ -93,7 +93,7 @@ function reflectionTarget() {
 export async function illuminate(scene:T.Scene, renderer:WebGPURenderer, panorama:T.Texture,
                            select:(camera:T.Camera,target:T.RenderTarget|null)=>void,
                            filter:PMREMGenerator,progress:(step:number)=>void,future=false) {
-  const dusk=new T.Color(.65,.556,.46), night=new T.Color(.037,.082,.106)
+  const dusk=new T.Color(.72,.52,.39), night=new T.Color(.037,.082,.106)
   if(future)dusk.setRGB(.255,.529,.83)
   const fog=scene.fog=new T.FogExp2(dusk,.0076)
   let captured=false
@@ -123,6 +123,27 @@ export async function illuminate(scene:T.Scene, renderer:WebGPURenderer, panoram
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFShadowMap
   scene.add(sun,sun.target,skyDome(panorama,future))
+  // Real 2026 indoor architectural lighting for the 2F Concourse (below the 3F GI probe volume)
+  // — omitted in 2126 (`future = true`) so the ruined concourse stays realistically unpowered.
+  if(!future){
+    const cLight1=new T.PointLight(0xf6faff,15,18,1.45)
+    cLight1.position.set(-0.6,-2.55,-24.0)
+    const cLight2=new T.PointLight(0xf6faff,15,18,1.45)
+    cLight2.position.set(5.8,-2.55,-24.0)
+    const cLight3=new T.PointLight(0xf8fbff,12,16,1.5)
+    cLight3.position.set(2.4,-2.50,-23.8)
+    const adGlow=new T.PointLight(0xff384c,2.4,8.5,1.8)
+    adGlow.position.set(2.8,-3.55,-24.0)
+    const exitLight=new T.PointLight(0xfff4e0,9.5,15,1.6)
+    exitLight.position.set(9.5,-5.8,-17.0)
+    const westLight=new T.PointLight(0xf6faff,13,16,1.5)
+    westLight.position.set(-11.5,-2.55,-24.0)
+    const exit1Light=new T.PointLight(0xfff4e0,9.0,15,1.6)
+    exit1Light.position.set(-17.2,-5.8,-17.0)
+    const bridgeLight=new T.PointLight(0xfff2dc,11,15,1.5)
+    bridgeLight.position.set(16.4,-3.1,-12.6)
+    scene.add(cLight1,cLight2,cLight3,adGlow,exitLight,westLight,exit1Light,bridgeLight)
+  }
 
   // Pre-filter the sunlit station itself, including emission and baked bounce,
   // for the view-dependent reflections in glass and brushed metal.

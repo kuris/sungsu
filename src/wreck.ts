@@ -53,8 +53,8 @@ function plate(g: Group, dice: Dice, x: number, y: number, z: number,
     const jitter = border ? .009 : .051
     pos.setXYZ(i, px + (dice() - .5) * jitter, py + (dice() - .5) * jitter,
       depth + (dice() - .52) * curl)
-    const stripe = !roof && (Math.abs(y + py - .445) < .13 || Math.abs(y + py - 2.323) < .039)
-    col.set(stripe ? 0xe78728 : roof ? 0xb5b8ab : 0xede6c9)
+    const stripe = !roof && (Math.abs(y + py - .445) < .15 || Math.abs(y + py - 2.31) < .07)
+    col.set(stripe ? 0x009946 : roof ? 0xb5b8ab : 0xdcded8)
     col.lerp(rust.color, Math.min(1, oxide ** 2.2 * 1.29))
     col.lerp(iron.color, Math.min(1, Math.max(0, oxide - .71) * 2.25))
     col.multiplyScalar(.74 + dice() * .36).toArray(rgb, i * 3)
@@ -318,7 +318,7 @@ function cab(g: Group, dice: Dice) {
   const badge = label(640, 118, ctx => {
     ctx.fillStyle = '#242320'
     ctx.fillRect(0, 0, 640, 118)
-    txt(ctx, 'クハ E233 - 27', 320, 58, 78, '#c3b692')
+    txt(ctx, '2011 · 서울교통공사', 320, 58, 62, '#a8d8b8', 800, '"Apple SD Gothic Neo","Malgun Gothic",sans-serif')
     for (let i = 0; i < 1772; i++) {
       ctx.fillStyle = i % 2 ? '#271d1b98' : '#73402279'
       ctx.fillRect(dice() * 640, dice() * 118, dice() ** 4 * 18, dice() * 9)

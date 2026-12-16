@@ -11,12 +11,13 @@ export const duration=14.65
 
 export const transit={
   running:false,
-  triggered:false,
+  // Auto-disaster eclipse disabled by default; switch eras manually with T key.
+  triggered:true,
   railSeconds:0,
   seconds:-1,
   impactZ:0,
   future:false,
-  manual:false,
+  manual:true,
   age:uniform(0),
   // Manual travel takes priority, including during a crossing. Travelling
   // back leaves the train timetable running without rearming the event.
@@ -31,10 +32,10 @@ export const transit={
   velocity:uniform(trainSpeed),
   restart(){
     this.future=false
-    this.manual=false
+    this.manual=true
     this.age.value=0
     this.railSeconds=0
-    this.triggered=false
+    this.triggered=true
     this.seconds=-1
     this.running=true
   },

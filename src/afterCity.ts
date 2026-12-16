@@ -4,6 +4,7 @@ import {
 } from 'three'
 import { box, paint, random, rod } from './parts'
 import { woodland } from './wildTrees'
+import { ruinAchasanVehicles } from './vehicles'
 
 type Grove = ReturnType<typeof woodland>
 type Rng = () => number
@@ -156,9 +157,11 @@ function concreteGarden(grove: Grove, rand: Rng) {
     for (let j = 0; j < 2; j++) {
       for (let z = -86; z < 92; z += 4.3 + rand() * 6.7) {
         const offset = 1.57 + j * 3.95 + rand() * 1.93
+        // Keep Exit 3/4 stairs & Musinsa Terrace skybridge sightline clear of obstructing trunks
+        if (side > 0 && ((z > -22 && z < -4) || (z > -41 && z < -34))) continue
         const gap = side > 0 && z < 3.5 && z > -13
-        const height = gap ? 9.82 + rand() * 2.93 : 11.75 + rand() * 7.53
-        grove.tree(x + side * offset, -7.5, z, height, j > 0 || Math.abs(z) > 56)
+        const height = (gap ? 9.82 + rand() * 2.93 : 11.75 + rand() * 7.53) + 3.7
+        grove.tree(x + side * offset, -11.2, z, height, j > 0 || Math.abs(z) > 56)
       }
     }
     // Small colonies along the expansion joints in the viaduct. Low plants
@@ -186,7 +189,7 @@ export function afterCity(root: Group) {
   grove.trackTree(7.84, -.85, 1, 1)
   grove.trackTree(7.91, -12.84, 1.15, -1)
   for (const item of root.children) {
-    if (item instanceof Group && item.position.y === -7.5 && Math.abs(item.position.x) > 17) {
+    if (item instanceof Group && item.position.y === -11.2 && Math.abs(item.position.x) > 17) {
       reclaim(item, grove, rand)
     }
   }
@@ -198,4 +201,5 @@ export function afterCity(root: Group) {
     [3.87, 58, 9.58], [-4.63, 63.2, 11.32], [.08, 70.1, 14.5],
   ]) grove.tree(x, -1.47, z, height)
   root.add(forest)
+  ruinAchasanVehicles(root)
 }

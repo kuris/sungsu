@@ -6,6 +6,8 @@ import { yieldPage } from './startup'
 // from the flooded right of way by the concrete curb.
 export const trackLevel=-.5
 export const puddleLevel=.008
+// Flooded Achasan-ro road & lower 1st-floor red-brick shops below the viaduct (ground = -11.2)
+export const streetLevel=-9.95
 export const waterExtinction=new T.Vector3(.66,.28,.19)
 export const reflectionFloor=uniform(-1000).setGroup(renderGroup)
 export const waterSSR=uniform(true)

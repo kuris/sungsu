@@ -7,7 +7,7 @@ import {
 } from 'three/tsl'
 import { createRippleTSL } from './ripples'
 import { reflectionBounds } from './reflectionBounds'
-import { trackLevel, puddleLevel, waterExtinction, reflectionFloor, waterSSR, waterMarginTSL } from './waterline'
+import { trackLevel, puddleLevel, streetLevel, waterExtinction, reflectionFloor, waterSSR, waterMarginTSL } from './waterline'
 import { StationNodeMaterial } from './materials'
 
 // Each mirror has its own parallax and clipping height. The lower one can
@@ -179,18 +179,30 @@ export function createShallowsTSL(inp:WaterPassInputs){
     const delta:any=vec3(camRot.mul(p)).toVar()
     const eye:any=cameraWorld.mul(vec4(0,0,0,1)).xyz
     const bottom:any=eye.add(delta)
-    const flooded=bottom.y.lessThan(trackLevel)
-    const level=select(flooded,float(trackLevel),float(puddleLevel))
+    // Three 2126 water planes: flooded tracks (-0.5), platform puddles (+0.008),
+    // and flooded Achasan-ro street & 1st-floor shopfronts (-5.35) outside the viaduct.
+    const dTrack=float(trackLevel).sub(eye.y).div(min(delta.y,-.0001))
+    const hitTrack:any=eye.add(delta.mul(dTrack))
+    const locTrack:any=abs(hitTrack.xz)
+    const inChannel=eye.y.greaterThan(trackLevel).and(bottom.y.lessThan(trackLevel)).and(locTrack.x.lessThan(8.35)).and(locTrack.y.lessThan(177))
+      .and(locTrack.x.greaterThan(4.25).or(locTrack.y.greaterThan(54)))
+
+    const dStreet=float(streetLevel).sub(eye.y).div(min(delta.y,-.0001))
+    const hitStreet:any=eye.add(delta.mul(dStreet))
+    const locStreet:any=abs(hitStreet.xz)
+    const inStreet=inChannel.not().and(eye.y.greaterThan(streetLevel)).and(bottom.y.lessThan(streetLevel))
+      .and(locStreet.x.lessThan(220)).and(locStreet.y.lessThan(220))
+
+    const flooded=inChannel.or(inStreet)
+    const level=select(inChannel,float(trackLevel),select(inStreet,float(streetLevel),float(puddleLevel)))
     const d=level.sub(eye.y).div(min(delta.y,-.0001))
     const hit:any=eye.add(delta.mul(d))
     const xz:any=hit.xz
     const loc:any=abs(xz)
     // Sample bank texture outside non-uniform branch for WGSL uniformity.
     const puddleMargin=waterMarginTSL(bank,xz)
-    const stairs=loc.x.lessThan(.96).and(hit.z.lessThan(-12)).and(hit.z.greaterThan(-19.5))
-    const inChannel=loc.x.lessThan(8.35).and(loc.y.lessThan(177)).and(loc.x.greaterThan(4.25).or(loc.y.greaterThan(54)).or(stairs))
-    const inPuddle=bottom.y.lessThan(level).and(bottom.y.greaterThan(-.014)).and(loc.x.lessThan(4.25)).and(loc.y.lessThan(54))
-    const wet=select(flooded,select(inChannel,float(1),float(0)),select(inPuddle,smoothstep(-.018,.026,puddleMargin),float(0))).toVar()
+    const inPuddle=flooded.not().and(bottom.y.lessThan(puddleLevel)).and(bottom.y.greaterThan(-.014)).and(loc.x.lessThan(4.25)).and(loc.y.lessThan(54))
+    const wet=select(flooded,float(1),select(inPuddle,smoothstep(-.018,.026,puddleMargin),float(0))).toVar()
 
     // Compute refracted UV before contact AO so every pixel runs contact() once
     // in a unified, non-divergent path instead of three separate branch copies.
@@ -215,7 +227,8 @@ export function createShallowsTSL(inp:WaterPassInputs){
         const candidate:any=point(bent)
         const candWorld:any=eye.add(vec3(camRot.mul(candidate)))
         const inside=min(bent.x,bent.y).greaterThan(.001).and(max(bent.x,bent.y).lessThan(.999))
-        If(inside.and(candWorld.y.lessThan(level)).and(abs(candWorld.x).lessThanEqual(8.36)),()=>{
+        const validZone=select(inStreet,bool(true),abs(candWorld.x).lessThanEqual(8.36))
+        If(inside.and(candWorld.y.lessThan(level)).and(validZone),()=>{
           aoUV.assign(bent)
           aoP.assign(candidate)
           wetPoint.assign(candWorld)
@@ -229,7 +242,7 @@ export function createShallowsTSL(inp:WaterPassInputs){
     If(wet.greaterThan(0),()=>{
       const reflected:any=reflect(ray,n)
       const reflection=vec3(0).toVar()
-      If(waterSSR,()=>{
+      If(waterSSR.or(inStreet),()=>{
         reflection.assign(screenReflection(p.mul(d),reflected))
       }).Else(()=>{
         const ruv0=projectView(vec3(camRotInv.mul(reflected.mul(vec3(1,-1,1)))))
@@ -253,8 +266,9 @@ export function createShallowsTSL(inp:WaterPassInputs){
         const scatter=mix(vec3(.009,.153,.205),vec3(.016,.47,.54),sun)
           .mul(mix(vec3(.86,1.17,.83),vec3(.81,.82,1.17),tint))
         const transmitted=bed.mul(trans).add(scatter.mul(trans.oneMinus()).mul(float(.74).add(shimmer.mul(.49))))
-        const amount=min(.94,float(.047).add(fresnel.mul(.86)))
-        water.assign(mix(transmitted,reflection.mul(vec3(.88,.99,1.04)),amount))
+        const baseReflect=select(inStreet,float(.16),float(.047))
+        const amount=min(.96,baseReflect.add(fresnel.mul(.86)))
+        water.assign(mix(transmitted,reflection.mul(vec3(.92,1.0,1.04)),amount))
       }).Else(()=>{
         // Shallow runoff has essentially no optical path through coloured water.
         const film=mix(baseColor.mul(vec3(.53,.59,.61)),reflection,min(.96,float(.25).add(fresnel.mul(.95))))

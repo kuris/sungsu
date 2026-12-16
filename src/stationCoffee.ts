@@ -31,19 +31,20 @@ export function coffee() {
     cylinder(-207,274,439,['#100e14','#3c3936','#211e1f','#11101a','#0b0b0d','#2b2825','#111015'])
     cylinder(-221,262,27,gold)
     cylinder(202,264,24,gold)
-    txt(c,'珈 琲',0,-89,82,'#eae4d3',900,mincho)
-    txt(c,'東   京   焙   煎',0,-13,31,'#f3ba65')
+    const ko='"Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    txt(c,'커 피',0,-89,78,'#eae4d3',900,ko)
+    txt(c,'성 수 로 스 팅',0,-13,30,'#f3ba65',700,ko)
     txt(c,'BLACK',0,60,66,white,900,'Georgia')
-    txt(c,'無  糖',0,132,44,'#ead39c')
+    txt(c,'무  당',0,132,44,'#ead39c',700,ko)
     for(let i=0;i<430;i++){
       const x=rand()*250-125,y=rand()*402-200,r=rand()**3*6+.6
       rect(c,'#00000073',x,y,r,r,r*.5)
       rect(c,'#ffffff92',x+1,y-.5,r*.6,r*.4,r*.2)
     }
     c.restore()
-    Array.from('一息、つこう。').forEach((s,i)=>txt(c,s,108,78+i*88,83,white,700,mincho))
+    Array.from('잠시, 쉬어가다.').forEach((s,i)=>txt(c,s,108,72+i*82,74,white,700,ko))
     rect(c,'#110e11',0,698,680,118)
-    txt(c,'KŌENJI  COFFEE',340,763,62,'#e9d8ba',700,'Georgia')
+    txt(c,'SEONGSU  COFFEE',340,763,58,'#e9d8ba',700,'Georgia')
   },.063)
 }
 
@@ -51,7 +52,7 @@ export function recyclingMark(){
   return label(400,410,c=>{
     rect(c,'#f3f5e9',0,0,400,410)
     rect(c,'#226854',10,10,380,390)
-    txt(c,'リサイクル',200,72,58,white)
+    txt(c,'재 활 용',200,72,56,white,800,'"Apple SD Gothic Neo","Malgun Gothic",sans-serif')
     for(let i=0;i<3;i++){
       c.save()
       c.translate(200,205)
@@ -63,6 +64,6 @@ export function recyclingMark(){
       c.fill()
       c.restore()
     }
-    txt(c,'飲料容器専用',200,349,48,white)
+    txt(c,'캔 · 페트병 전용',200,349,44,white,800,'"Apple SD Gothic Neo","Malgun Gothic",sans-serif')
   },.058)
 }

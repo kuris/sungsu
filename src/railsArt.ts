@@ -5,7 +5,7 @@ import { label, random } from './parts'
 type Ink = CanvasRenderingContext2D
 
 function print(ctx: Ink, str: string, px: number, x: number, y: number, color = '#202528') {
-  ctx.font = 'bold ' + px + 'px Arial, "Yu Gothic", Meiryo, sans-serif'
+  ctx.font = 'bold ' + px + 'px "Apple SD Gothic Neo", "Malgun Gothic", Arial, sans-serif'
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
   ctx.fillStyle = color
@@ -47,68 +47,143 @@ function weather(ctx: Ink, w: number, h: number, seed: number) {
 }
 
 export function doorArt() {
-  const glass = label(768, 576, ctx => {
-    ctx.fillStyle = 'rgba(97,159,152,.105)'
-    ctx.fillRect(0, 0, 768, 576)
-    ctx.fillStyle = '#b7c7c6ce'
-    for (const y of [102, 115, 128]) {
-      for (let x = 0; x < 768; x += 16) {
-        ctx.beginPath()
-        ctx.arc(x + 8, y, y === 115 ? 3 : 1.5, 0, 2 * Math.PI)
-        ctx.fill()
-      }
-    }
-    print(ctx, 'TEMPERED   JIS   R3206    ●    12', 8, 104, 556, '#9daba9cf')
-    weather(ctx, 768, 576, 56)
+  const glass = label(768, 1024, ctx => {
+    ctx.fillStyle = 'rgba(92,158,150,.15)'
+    ctx.fillRect(0, 0, 768, 1024)
+    // Korean PSD horizontal safety band & Line 2 green stripe at eye/waist height
+    ctx.fillStyle = 'rgba(0,168,77,.82)'
+    ctx.fillRect(0, 498, 768, 30)
+    ctx.fillStyle = 'rgba(255,255,255,.85)'
+    ctx.fillRect(0, 528, 768, 10)
+    // Clean translucent glass + iconic Seoul Metro "발빠짐 주의! Watch your step!" oval decal
+    // (No red '안전문' center box — matches real Seongsu PSD 1:1)
+    ctx.fillStyle = '#3c3a37'
+    ctx.beginPath()
+    ctx.roundRect(108, 495, 552, 224, 108)
+    ctx.fill()
+    ctx.strokeStyle = '#d4d6d2'
+    ctx.lineWidth = 6
+    ctx.stroke()
+    // Warning triangle icon on left
+    ctx.fillStyle = '#ffcf10'
+    ctx.beginPath()
+    ctx.moveTo(214, 548)
+    ctx.lineTo(270, 658)
+    ctx.lineTo(158, 658)
+    ctx.closePath()
+    ctx.fill()
+    print(ctx, '!', 64, 214, 622, '#1c2022')
+    print(ctx, '발빠짐 주의!', 50, 444, 570, '#ffcf10')
+    print(ctx, 'Watch your step!', 26, 444, 618, '#e6ece8')
+    print(ctx, '열차와 승강장 사이가 넓습니다.', 22, 444, 662, '#ffffff')
+    // Lower translucent grey guidance strip with door number "5-4"
+    ctx.fillStyle = 'rgba(42,46,50,0.68)'
+    ctx.fillRect(0, 886, 768, 92)
+    print(ctx, '5-4', 44, 108, 932, '#e4e8e6')
+    print(ctx, '기대거나 밀지 마세요 · Do not lean on the doors', 24, 464, 932, '#d8dedc')
+    print(ctx, 'TEMPERED   KS L 2002   SEOUL METRO', 12, 168, 1004, '#9daba9cf')
+    weather(ctx, 768, 1024, 56)
   })
   glass.transparent = true
   glass.depthWrite = false
   glass.side = DoubleSide
   glass.forceSinglePass = true
-  glass.roughness = .17
-  glass.metalness = .24
+  glass.roughness = .16
+  glass.metalness = .25
+
+  const fixedGlass = label(512, 1024, ctx => {
+    ctx.fillStyle = 'rgba(84,142,140,.13)'
+    ctx.fillRect(0, 0, 512, 1024)
+    ctx.fillStyle = 'rgba(0,168,77,.78)'
+    ctx.fillRect(0, 498, 512, 30)
+    ctx.fillStyle = 'rgba(255,255,255,.78)'
+    ctx.fillRect(0, 528, 512, 10)
+    weather(ctx, 512, 1024, 91)
+  })
+  fixedGlass.transparent = true
+  fixedGlass.depthWrite = false
+  fixedGlass.side = DoubleSide
+  fixedGlass.forceSinglePass = true
+  fixedGlass.roughness = .17
+  fixedGlass.metalness = .24
+
+  const topBar = label(1536, 192, ctx => {
+    // Authentic modern Seongsu Station PSD dark-grey (#2B2E33) header + centered red LED bar
+    ctx.fillStyle = '#d2d6d4'
+    ctx.fillRect(0, 0, 1536, 192)
+    ctx.fillStyle = '#2b2e33'
+    ctx.fillRect(14, 12, 1508, 132)
+    const badge = (cx: number, cy: number, r: number, num: string) => {
+      ctx.fillStyle = '#00a84d'
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, 0, Math.PI * 2)
+      ctx.fill()
+      print(ctx, num, Math.round(r * .82), cx, cy + 2, '#ffffff')
+    }
+    // Left: 212 건대입구 ←
+    badge(128, 76, 30, '212')
+    print(ctx, '건대입구', 36, 242, 64, '#eef2ef')
+    print(ctx, 'Konkuk Univ.', 20, 242, 100, '#aeb6b2')
+    print(ctx, '←', 54, 424, 76, '#c6ceca')
+    // Center: 211 성수 Seongsu (무신사)
+    badge(556, 76, 36, '211')
+    print(ctx, '성수', 56, 668, 60, '#ffffff')
+    print(ctx, 'Seongsu (MUSINSA)', 30, 892, 58, '#ffffff')
+    print(ctx, '(무신사)   圣水   ソンス', 24, 774, 108, '#cfd6d2')
+    // Right: 210 뚝섬
+    badge(1210, 76, 30, '210')
+    print(ctx, '뚝섬', 36, 1304, 64, '#eef2ef')
+    print(ctx, 'Ttukseom', 20, 1304, 100, '#aeb6b2')
+    // Centered glowing red horizontal LED door-status bar right below dark header
+    ctx.fillStyle = '#1e2024'
+    ctx.fillRect(674, 152, 188, 30)
+    ctx.fillStyle = '#ff2820'
+    ctx.beginPath()
+    ctx.roundRect(682, 156, 172, 22, 11)
+    ctx.fill()
+    weather(ctx, 1536, 192, 311)
+  })
+  topBar.roughness = .42
+  topBar.metalness = .18
 
   const boards = label(1536, 1344, ctx => {
     for (let i = 0; i < 21; i++) {
       const x = i % 3 * 512, y = Math.floor(i / 3) * 192
       ctx.save()
       ctx.translate(x, y)
-      ctx.fillStyle = '#332e29'
+      ctx.fillStyle = '#242b27'
       ctx.fillRect(0, 0, 512, 192)
-      ctx.fillStyle = '#f6f5ed'
+      ctx.fillStyle = '#f6f7f5'
       ctx.fillRect(4, 4, 504, 184)
-      ctx.fillStyle = '#e6580a'
-      ctx.fillRect(4, 4, 504, 12)
-      print(ctx, String(3 + Math.floor(i / 4)), 132, 78, 92)
-      print(ctx, '号車', 46, 191, 103)
-      print(ctx, String(i % 4 + 1), 124, 329, 96)
-      print(ctx, '番ドア', 39, 432, 106)
-      print(ctx, 'Car No.', 24, 184, 153)
-      print(ctx, 'Door', 24, 420, 153)
-      ctx.fillStyle = '#585955'
-      ctx.fillRect(255, 29, 2, 142)
+      ctx.fillStyle = '#00a84d'
+      ctx.fillRect(4, 4, 504, 24)
+      print(ctx, `${3 + Math.floor(i / 4)}-${i % 4 + 1}`, 114, 140, 102, '#007a38')
+      print(ctx, '승차위치', 46, 376, 86, '#1d2320')
+      print(ctx, 'Car - Door', 28, 376, 146, '#4a524d')
+      ctx.fillStyle = '#00a84d'
+      ctx.fillRect(262, 40, 4, 126)
       ctx.restore()
     }
   })
   const notice = label(768, 200, ctx => {
-    ctx.fillStyle = '#eee9db'
+    ctx.fillStyle = '#f4f4ee'
     ctx.fillRect(0, 0, 768, 200)
-    ctx.fillStyle = '#fac500'
+    ctx.fillStyle = '#cc1f1a'
     ctx.fillRect(3, 3, 762, 72)
-    ctx.fillStyle = '#1f2426'
+    ctx.fillStyle = '#ffcf10'
     ctx.beginPath()
     ctx.moveTo(94, 14)
     ctx.lineTo(177, 159)
     ctx.lineTo(11, 159)
     ctx.fill()
-    print(ctx, '!', 100, 94, 112, '#ffce24')
-    print(ctx, 'ホームドアにご注意ください', 41, 470, 41)
-    print(ctx, 'ドアから離れてお待ちください', 34, 469, 113)
-    print(ctx, 'Please stand clear of the platform doors.', 24, 466, 166)
+    print(ctx, '!', 100, 94, 114, '#1a1d1f')
+    print(ctx, '안 전 문  주 의', 44, 470, 41, '#ffffff')
+    print(ctx, '안전문에 기대거나 충격을 주지 마세요', 32, 469, 114, '#1e2224')
+    print(ctx, 'Do not lean on the platform screen doors.', 23, 466, 166, '#424846')
     weather(ctx, 768, 200, 82)
   })
   const red = label(384, 432, ctx => {
-    ctx.fillStyle = '#c22518'
+    ctx.fillStyle = '#c81e1e'
     ctx.fillRect(0, 0, 384, 432)
     ctx.fillStyle = '#fffefa'
     ctx.fillRect(7, 7, 370, 321)
@@ -117,29 +192,29 @@ export function doorArt() {
     ctx.fillRect(116, 143, 42, 77)
     ctx.fillRect(153, 147, 116, 24)
     for (let i = 0; i < 4; i++) ctx.fillRect(118 + i * 20, 170, 15, 49 - i * 3)
-    ctx.strokeStyle = '#d12317'
+    ctx.strokeStyle = '#c81e1e'
     ctx.lineWidth = 24
     ctx.beginPath()
     ctx.arc(192, 168, 132, 0, Math.PI * 2)
     ctx.moveTo(92, 75)
     ctx.lineTo(280, 264)
     ctx.stroke()
-    print(ctx, 'さわらないで', 49, 192, 367, '#fffcf5')
+    print(ctx, '손대지 마세요', 46, 192, 366, '#fffcf5')
     print(ctx, 'Keep hands clear', 24, 192, 409, '#fffcf5')
   })
 
   const panels = [24, 573, 4612].map(seed => {
     const art = label(320, 640, ctx => {
-      ctx.fillStyle = '#dbdcd5'
+      ctx.fillStyle = '#e0e2dc'
       ctx.fillRect(0, 0, 320, 640)
-      ctx.fillStyle = '#ec600d'
-      ctx.fillRect(0, 62, 320, 52)
-      ctx.fillStyle = '#d34009'
-      ctx.fillRect(0, 119, 320, 9)
+      ctx.fillStyle = '#00a84d'
+      ctx.fillRect(0, 62, 320, 56)
+      ctx.fillStyle = '#007a38'
+      ctx.fillRect(0, 122, 320, 10)
       ctx.fillStyle = '#232426'
-      ctx.fillRect(19, 510, 65, 31)
-      print(ctx, '製造番号', 8, 52, 518, '#bdbdb1')
-      print(ctx, 'FD-21-' + (7000 + seed), 8, 52, 530, '#bdbdb1')
+      ctx.fillRect(19, 510, 74, 31)
+      print(ctx, '안전문 설비', 8, 56, 518, '#bdbdb1')
+      print(ctx, 'SM-211-' + (100 + seed % 900), 8, 56, 530, '#bdbdb1')
       for (let i = 0; i < 10; i++) {
         ctx.fillStyle = '#a3a29a'
         ctx.fillRect(168, 481 + i * 9, 120, 5)
@@ -156,7 +231,7 @@ export function doorArt() {
   const stop = label(320, 304, ctx => {
     ctx.fillStyle = '#b61a12'
     ctx.fillRect(0, 0, 320, 304)
-    print(ctx, '非 常 開 放', 40, 160, 43, '#fffaec')
+    print(ctx, '비 상 개 방', 44, 160, 44, '#fffaec')
     print(ctx, 'EMERGENCY', 24, 160, 272, '#fffaec')
   })
 
@@ -189,7 +264,7 @@ export function doorArt() {
   brushed.roughness = .35
   brushed.bumpMap = brushed.map
   brushed.bumpScale = .00035
-  return { glass, boards, notice, red, panels, stop, brushed }
+  return { glass, fixedGlass, topBar, boards, notice, red, panels, stop, brushed }
 }
 
 // Each panel on the front of the equipment faces local +z.

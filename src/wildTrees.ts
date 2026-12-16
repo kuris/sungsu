@@ -265,8 +265,8 @@ export function woodland(group: Group) {
     const path = points.map(v => new Vector3(...v))
     limb(path, radius, .025, 8)
     const tip = path[path.length - 1]
-    cluster(tip, size, true, 7)
-    for (let i = 0; i < 8; i++) {
+    cluster(tip, size * .72, true, 4)
+    for (let i = 0; i < 5; i++) {
       const az = i * 2.4 + rand() * .48
       const start = path[1 + i % (path.length - 1)]
       const reach = range(.35, .96) * size
@@ -274,13 +274,14 @@ export function woodland(group: Group) {
         .51 * reach * Math.cos(az)))
       const end = start.clone().add(new Vector3(reach * Math.sin(az), reach * range(.19, .78), reach * Math.cos(az)))
       limb([start, middle, end], radius * .285, .008, 5)
-      if (rand() < .94) cluster(end, size * range(.53, .9), true, 4)
+      if (rand() < .72) cluster(end, size * range(.42, .68), true, 2)
     }
   }
 
   // A trunk bends toward the vacant track and splits where the messenger
   // wires pass through the fork. Fine lower branches frame the solar gap.
-  function trackTree(x: number, z: number, scale: number, dir: number) {
+  function trackTree(x: number, z: number, rawScale: number, dir: number) {
+    const scale = rawScale * .72
     const pt = (dx: number, h: number, dz: number): Point =>
       [x + dx * scale, -1.52 + h * scale, z + dz * scale * dir]
     const stem = [
@@ -310,11 +311,12 @@ export function woodland(group: Group) {
       const tip = start.clone().addScaledVector(arm, 2.69).addScaledVector(axis, scale)
       branch([start.toArray(), j.toArray(), tip.toArray()], .14 * scale, 1.85 * scale)
     }
-    cluster(path[12], 1.91 * scale, true, 11)
-    for (let i = 1; i < 5; i++) cluster(path[i], .56 * scale, true, 5)
+    cluster(path[12], 1.35 * scale, true, 6)
+    for (let i = 1; i < 4; i++) cluster(path[i], .42 * scale, true, 3)
   }
 
-  function tree(x: number, y: number, z: number, height: number, sparse = false) {
+  function tree(x: number, y: number, z: number, rawHeight: number, sparse = false) {
+    const height = rawHeight * .74
     const stem: Vector3[] = []
     const slope = range(-.133, .133), wave = rand() * tau
     const radius = height * range(.017, .041)
@@ -324,7 +326,7 @@ export function woodland(group: Group) {
         y + height * t * .86, z + t * height * .079 * Math.cos(wave + i)))
     }
     limb(stem, radius, radius * .115, sparse ? 5 : 8)
-    const boughs = sparse ? 7 : 13
+    const boughs = sparse ? 5 : 8
     const w = range(.18, .33) * height
     for (let i = 0; i < boughs; i++) {
       const t = i / boughs
@@ -335,10 +337,10 @@ export function woodland(group: Group) {
       const bend = start.clone().lerp(end, .55)
       bend.y -= .065 * height
       limb([start, bend, end], radius * (.51 - t * .23), radius * .053, sparse ? 4 : 5)
-      cluster(end, height * range(.19, .29), false, sparse ? 5 : 7)
-      if (!sparse && i % 2 === 0) cluster(bend, height * .19, false, 4)
+      cluster(end, height * range(.15, .22), false, sparse ? 3 : 4)
+      if (!sparse && i % 3 === 0) cluster(bend, height * .15, false, 2)
     }
-    cluster(stem[6], height * .257, false, 7)
+    cluster(stem[6], height * .2, false, 4)
   }
 
   function vine(points: Vector3[]) {

@@ -4,7 +4,7 @@ import { cityAtlas, texture, walls } from './cityAtlas'
 import { streets } from './cityStreet'
 import { yieldPage } from './startup'
 
-const ground = -7.5
+const ground = -11.2
 const halfTurn = Math.PI * .5
 
 // A whole building per box beyond the first two blocks. This keeps the
@@ -73,6 +73,8 @@ export async function buildCity(scene: Group) {
   const shade = paint(0x47423d, .82)
   const silver = paint(0xb8b8b0, .35, .67)
   const roof = paint(0x8c9190, .73, .15)
+  const urethane = paint(0x3a7450, .68, .08)
+  const blueTank = paint(0x1b66a8, .38, .12)
   const glass = paint(0x41505b, .3, .42)
   const railing = paint(0x555758, .47, .47)
   const wall = walls.map(tint => paint(tint, .85, .04))
@@ -101,17 +103,25 @@ export async function buildCity(scene: Group) {
       box(g, wall[style], x, h + top / 2, -.62 * d, w * .32, top, 3.25)
       box(g, roof, x, h + top, -.62 * d, w * .32 + .22, .12, 3.46)
       box(g, metal, x, h + .93, -.62 * d + 1.67, .88, 1.86, .09)
-      if (rand() < .44) {
-        // Stack the water tank and its steel bands without intersecting shells.
+      if (rand() < .72) {
+        // Korean rooftop blue PE/FRP or stainless cylindrical water tank on steel stand
         const base = h + top
         const z = -.62 * d
-        let bottom = .2
-        for (const t of [.25, 1.05, 1.85]) {
-          rod(g, buff, x, base + bottom, z, x, base + t, z, .93, 12)
-          bottom = t + .08
-          rod(g, silver, x, base + t, z, x, base + bottom, z, .97, 12)
+        const tankMat = rand() < .68 ? blueTank : silver
+        for (const sx of [-.62, .62]) {
+          for (const sz of [-.62, .62]) {
+            rod(g, metal, x + sx, base, z + sz, x + sx, base + .48, z + sz, .045, 6)
+          }
         }
-        rod(g, buff, x, base + bottom, z, x, base + 2, z, .93, 12)
+        box(g, metal, x, base + .48, z, 1.48, .07, 1.48)
+        let bottom = .52
+        for (const t of [.6, 1.32, 2.02]) {
+          rod(g, tankMat, x, base + bottom, z, x, base + t, z, .88, 12)
+          bottom = t + .07
+          rod(g, silver, x, base + t, z, x, base + bottom, z, .91, 12)
+        }
+        rod(g, tankMat, x, base + bottom, z, x, base + 2.22, z, .88, 12)
+        rod(g, tankMat, x, base + 2.22, z, x, base + 2.38, z, .34, 10)
       }
     }
     if (rand() < .65) {
@@ -173,7 +183,7 @@ export async function buildCity(scene: Group) {
     // panels as the building envelope, with a blind panel closing the rear.
     // A second wall behind the glazing consumes the same depth values at range.
     facade(g, style * 8 + 7, 0, h / 2, -d, w, h, Math.PI)
-    box(g, roof, 0, h + .045, -.5 * d, w + .45, .21, d + .38)
+    box(g, detailed && rand() < .72 ? urethane : roof, 0, h + .045, -.5 * d, w + .45, .21, d + .38)
     if (detailed) {
       box(g, wall[style], 0, h + .33, .02, w + .1, .54, .17)
       box(g, metal, 0, h + .59, .02, w + .17, .079, .22)
@@ -196,11 +206,17 @@ export async function buildCity(scene: Group) {
         const cx = w * ((col + .5) / bays - .5)
         const variant = !office && rand() < .12 ? 5 : sample(5)
         facade(g, style * 8 + variant, cx, cy, 0, w / bays, story)
-        if (detailed && !terrace && floor > 0 && !office && rand() < .27) {
+        if (detailed && !terrace && floor > 0 && rand() < .44) {
           const ax = cx + w / bays * .2
-          box(g, buff, ax, y + .39, .21, .83, .58, .41)
-          box(g, fan, ax, y + .39, .421, .78, .54, .02)
+          // Korean exterior AC outdoor unit on steel L-angle bracket (실외기 앵글)
+          box(g, metal, ax, y + .09, .24, .9, .05, .48)
+          box(g, buff, ax, y + .4, .22, .83, .58, .41)
+          box(g, fan, ax, y + .4, .431, .78, .54, .02)
           rod(g, buff, ax + .4, y + .36, .22, ax + .62, y + 1.55, .08, .047)
+          if (rand() < .45) {
+            box(g, buff, ax, y + 1.02, .22, .8, .54, .39)
+            box(g, fan, ax, y + 1.02, .421, .75, .5, .02)
+          }
         }
       }
       for (const edge of [-1, 1]) {
@@ -252,8 +268,8 @@ export async function buildCity(scene: Group) {
         if (!plaza) {
           const x = (side > 0 ? 19 : 26.3) + range(.2, 3.6) + row * 23
           const northRise = side > 0 && z < 6 && z > -122
-          const floors = northRise ? (row ? 4 + sample(3) : 3 + sample(2))
-            : (row ? 4 + sample(6) : 3 + sample(side > 0 ? 4 : 5))
+          const floors = northRise ? (row ? 5 + sample(4) : 4 + sample(3))
+            : (row ? 5 + sample(6) : 4 + sample(side > 0 ? 4 : 5))
           building(side, x, z + w / 2, w, floors, !row && Math.abs(z) < 85)
         }
         z += w + (rand() < .31 ? range(5.35, 9.62) : range(.36, 1.65))
@@ -353,6 +369,82 @@ export async function buildCity(scene: Group) {
       rod(house, metal, -2.43 + i * .24, 9.91, -3.74, -2.43 + i * .24, 9.91, -2.76, .017, 5)
     }
   }
+  // Iconic tall Seongsu red-brick landmark tower (Musinsa Terrace) with real brick masonry + bump,
+  // vertical terrace void opening, 3D raised signage & diagonal stepped metallic skybridge
+  const brickTex = label(512, 512, c => {
+    const r = random(7712)
+    c.fillStyle = '#c8bfb5'
+    c.fillRect(0, 0, 512, 512)
+    const palette = ['#a34332', '#943a2b', '#b04e39', '#8a3528', '#ba5841', '#9c402e']
+    const bh = 16, bw = 42
+    for (let row = 0, y = 0; y < 512; row++, y += bh) {
+      const off = (row % 2) * (bw / 2)
+      for (let x = -bw; x < 512 + bw; x += bw) {
+        c.fillStyle = palette[Math.floor(r() * palette.length)]
+        c.fillRect(x + off + 1.5, y + 1.5, bw - 3, bh - 3)
+        c.fillStyle = r() < .5 ? 'rgba(255,220,190,0.08)' : 'rgba(30,10,8,0.12)'
+        c.fillRect(x + off + 1.5, y + 1.5, bw - 3, 3)
+      }
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = r() * 512, h = 40 + r() * 200
+      const g = c.createLinearGradient(x, 0, x, h)
+      g.addColorStop(0, 'rgba(35,18,14,0.16)')
+      g.addColorStop(1, 'rgba(35,18,14,0)')
+      c.fillStyle = g
+      c.fillRect(x, r() * 200, 4 + r() * 14, h)
+    }
+  })
+  brickTex.roughness = .82
+  brickTex.metalness = .04
+  brickTex.bumpMap = brickTex.map
+  brickTex.bumpScale = .038
+  if (brickTex.map) {
+    brickTex.map.repeat.set(3, 7)
+    brickTex.map.wrapS = brickTex.map.wrapT = 1000
+  }
+
+  const landmark = new Group()
+  scene.add(landmark)
+  landmark.position.set(22.2, ground, -3.2)
+  landmark.rotation.y = -halfTurn
+  const lmDark = paint(0x42474b, .42, .56)
+  const lmGlass = new MeshStandardMaterial({
+    color: 0x263842, roughness: .14, metalness: .35, transparent: true, opacity: .62,
+  })
+  const lmWood = paint(0x7c5c42, .78, .04)
+  const lmW = 12.6, lmD = 11.4
+  // Build tower around a REAL recessed vertical terrace void (y = 11.5..20.0) so crown & logo frame cleanly from street!
+  box(landmark, brickTex, 0, 5.75, -lmD * .5, lmW, 11.5, lmD)          // Lower brick block
+  box(landmark, brickTex, 0, 24.5, -lmD * .5, lmW, 9.0, lmD)           // Upper crown brick block
+  box(landmark, brickTex, -4.45, 15.75, -lmD * .5, 3.7, 8.5, lmD)      // Left brick pier framing void
+  box(landmark, brickTex, 4.45, 15.75, -lmD * .5, 3.7, 8.5, lmD)       // Right brick pier framing void
+  box(landmark, brickTex, 0, 15.75, -lmD + 2.4, 5.2, 8.5, 4.8)         // Recessed back wall inside void
+  // Slatted warm wood soffit & glass terrace balustrade inside the vertical void
+  box(landmark, lmWood, 0, 19.8, -3.2, 5.2, .35, 6.2)
+  box(landmark, lmGlass, 0, 12.2, -.4, 5.2, 1.35, .14)
+  box(landmark, lmDark, 0, 11.55, -.4, 5.4, .22, .35)
+  // Ground-floor glass lobby & dark metallic canopy
+  box(landmark, lmGlass, 0, 2.5, -.15, 9.8, 4.8, .3)
+  box(landmark, lmDark, 0, 5.15, .45, lmW + .3, .42, 1.25)
+
+  // Raised 3D-effect 'musinsa terrace' white logo + tenant stack clearly visible above the vertical void
+  const lmSign = label(1024, 340, c => {
+    c.clearRect(0, 0, 1024, 340)
+    c.textAlign = 'center'
+    c.fillStyle = 'rgba(20,10,8,0.55)'
+    c.font = '800 88px Arial,sans-serif'
+    c.fillText('musinsa terrace', 518, 102)
+    c.fillStyle = '#ffffff'
+    c.fillText('musinsa terrace', 512, 96)
+    c.font = '700 42px Arial,sans-serif'
+    c.fillText('STARBUCKS  ·  MONAMI  ·  ADER', 512, 184)
+    c.font = '700 38px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('성수 테라스  ·  복합문화공간', 512, 260)
+  }, .52)
+  lmSign.transparent = true
+  box(landmark, lmSign, 0, 23.6, .14, 10.8, 3.5, .14)
+
   await yieldPage()
   streets(scene, random(2966))
 }

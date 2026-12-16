@@ -6,52 +6,65 @@ const silver = paint(0xa9aeab, .41, .65)
 const trim = paint(0x494d4e, .49, .46)
 const seal = paint(0x191e1e, .47)
 const frame = paint(0xe0ddd2, .44, .28)
+const line2 = '#00a84d'
+const koFont = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif'
 
 function number(c: Page, no: string, x: number, y: number, s: number) {
-  const a = s / 2
-  rect(c, orange, x - a, y - a, s, s, .15*s)
-  rect(c, white, x - .78*a, y - .78*a, s*.78, s*.78, .06*s)
-  txt(c, 'JC', x, y - .175*s, s*.26)
-  txt(c, no, x, y + .155*s, s*.405)
+  const r = s * .5
+  c.fillStyle = line2
+  c.beginPath()
+  c.arc(x, y, r, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = white
+  c.beginPath()
+  c.arc(x, y, r * .82, 0, Math.PI * 2)
+  c.fill()
+  c.fillStyle = line2
+  c.beginPath()
+  c.arc(x, y, r * .72, 0, Math.PI * 2)
+  c.fill()
+  txt(c, no, x, y + s * .03, s * .38, white, 800, 'Arial,sans-serif')
 }
 
 function stationName(west: boolean) {
   const enamel = label(1840, 572, c => {
-    rect(c, '#f0f4ef', 0, 0, 1840, 572)
-    const green = '#208238'
-    number(c, '07', 466, 149, 173)
-    txt(c, '高 円 寺', 913, 129, 174)
-    txt(c, 'こうえんじ', 915, 252, 61)
-    txt(c, '高圆寺', 1326, 119, 44, ink, 400)
-    txt(c, '고엔지', 1325, 179, 40, ink, 400, '"Malgun Gothic",sans-serif')
+    rect(c, '#f4f6f4', 0, 0, 1840, 572)
+    // Seoul Metro Line 2 green horizontal band with direction chevron
     c.save()
     if (!west) {
       c.translate(1840, 0)
       c.scale(-1, 1)
     }
-    c.fillStyle = green
+    c.fillStyle = line2
     c.beginPath()
-    c.moveTo(0, 310)
-    c.lineTo(1717, 310)
-    c.lineTo(1835, 354)
-    c.lineTo(1717, 398)
-    c.lineTo(0, 398)
+    c.moveTo(0, 306)
+    c.lineTo(1717, 306)
+    c.lineTo(1835, 350)
+    c.lineTo(1717, 394)
+    c.lineTo(0, 394)
     c.fill()
     c.restore()
-    rect(c, orange, 874, 310, 92, 88)
-    txt(c, 'Kōenji', 920, 476, 102)
+    // Central white-bordered green pill for current station 211 Seongsu
+    rect(c, line2, 576, 36, 688, 250, 44)
+    rect(c, white, 590, 50, 660, 222, 34)
+    number(c, '211', 694, 161, 146)
+    txt(c, '성 수', 964, 134, 152, ink, 800, koFont)
+    txt(c, 'Seongsu', 964, 228, 56, '#2e3532', 700, 'Arial,sans-serif')
+    txt(c, '聖水', 1170, 128, 44, '#4c5450', 600, koFont)
+    txt(c, '2호선 · 성수지선 환승', 920, 352, 42, white, 700, koFont)
+    // Adjacent stations: Ttukseom (210) <-> Konkuk Univ. (212)
     for (const right of [false, true]) {
       const next = west === right
-      const x = right ? 1477 : 363
-      number(c, next ? '08' : '06', right ? 1712 : 128, 477, 113)
-      txt(c, next ? 'あさがや' : 'なかの', x, 447, 63)
-      txt(c, next ? 'Asagaya' : 'Nakano', x, 521, 52)
+      const x = right ? 1455 : 385
+      number(c, next ? '212' : '210', right ? 1712 : 128, 478, 110)
+      txt(c, next ? '건대입구' : '뚝 섬', x, 452, 68, ink, 800, koFont)
+      txt(c, next ? 'Konkuk Univ.' : 'Ttukseom', x, 520, 44, '#39403c', 600, 'Arial,sans-serif')
     }
     const shade = c.createLinearGradient(0, 0, 0, 572)
-    shade.addColorStop(0, '#4c534f58')
+    shade.addColorStop(0, '#4c534f48')
     shade.addColorStop(.08, '#ffffff00')
     shade.addColorStop(.85, '#ffffff00')
-    shade.addColorStop(1, '#63604d42')
+    shade.addColorStop(1, '#52575238')
     c.fillStyle = shade
     c.fillRect(0, 0, 1840, 572)
   }, .9)
@@ -62,34 +75,34 @@ function stationName(west: boolean) {
 function destination(out: boolean) {
   return label(1536, 430, c => {
     rect(c, white, 0, 0, 1536, 430)
-    rect(c, ink, 0, 0, 354, 430)
-    rect(c, orange, 354, 0, 57, 430)
-    txt(c, out ? '4' : '3', 176, 238, 396, white)
-    txt(c, '中央線（快速）', 795, 97, 85)
-    txt(c, 'Chūō Line (Rapid)', 796, 177, 46)
-    number(c, '07', 1376, 110, 152)
+    rect(c, ink, 0, 0, 340, 430)
+    rect(c, line2, 340, 0, 62, 430)
+    txt(c, out ? '2' : '3', 170, 232, 360, white, 800, 'Arial,sans-serif')
+    txt(c, '2호선  을지로순환선', 805, 97, 82, ink, 800, koFont)
+    txt(c, 'Seoul Metro Line 2 (Circle Line)', 805, 174, 42, '#3a423e', 600, 'Arial,sans-serif')
+    number(c, '211', 1384, 114, 148)
     rect(c, '#acb0b2', 452, 216, 1036, 3)
-    txt(c, out ? '立川・八王子・高尾 方面' : '中野・新宿・東京 方面', 964, 293, 82)
-    txt(c, out ? 'for Tachikawa, Hachiōji & Takao' : 'for Nakano, Shinjuku & Tōkyō', 968, 383, 49)
+    txt(c, out ? '건대입구 · 잠실 · 강남 방면' : '뚝섬 · 왕십리 · 을지로입구 방면', 964, 294, 72, ink, 800, koFont)
+    txt(c, out ? 'for Konkuk Univ., Jamsil & Gangnam' : 'for Ttukseom, Wangsimni & Euljiro 1-ga', 968, 378, 42, '#3a423e', 600, 'Arial,sans-serif')
   }, .65)
 }
 
 function departure(out: boolean) {
   return label(1536, 428, c => {
-    rect(c, '#12171a', 0, 0, 1536, 428)
-    rect(c, orange, 4, 4, 1528, 10)
-    txt(c, out ? '４   中央線   立川・高尾方面' : '３   中央線   新宿・東京方面', 412, 61, 47, white)
-    txt(c, '次の電車  NEXT TRAINS', 1211, 63, 38, white)
+    rect(c, '#111618', 0, 0, 1536, 428)
+    rect(c, line2, 4, 4, 1528, 12)
+    txt(c, out ? '이번 열차: 건대입구·잠실 방면 (외선)' : '이번 열차: 뚝섬·을지로입구 방면 (내선)', 540, 62, 42, white, 800, koFont)
+    txt(c, '열차 안내  NEXT TRAINS', 1290, 63, 32, '#b8f5cf', 700, koFont)
     for (const i of [0, 1]) {
       const y = 178 + 152 * i
-      const green = '#87ff80'
-      const amber = '#ff8c24'
+      const green = '#6dff9e'
+      const amber = '#ffbe42'
       rect(c, '#050807', 12, y - 64, 1512, 141)
-      rect(c, '#ff661e', 36, y - 50, 254, 111)
-      txt(c, '快 速', 163, y + 7, 88, ink)
-      txt(c, out ? ['17:26','17:32'][i] : ['17:25','17:30'][i], 485, y + 12, 115, amber)
-      txt(c, out ? ['高　尾','青　梅'][i] : '東　京', 925, y + 8, 108, amber)
-      txt(c, '12 両', 1343, y + 9, 89, green)
+      rect(c, line2, 36, y - 50, 266, 111, 10)
+      txt(c, out ? '외선순환' : '내선순환', 169, y + 6, 56, white, 800, koFont)
+      txt(c, out ? ['잠실·강남', '신도림행'][i] : ['을지로·시청', '홍대입구'][i], 610, y + 8, 86, amber, 800, koFont)
+      txt(c, i === 0 ? '2분 후' : '6분 후', 1055, y + 10, 84, green, 800, koFont)
+      txt(c, '10량', 1365, y + 10, 74, '#d8f8e4', 700, koFont)
     }
     for (let x = 0; x < 1536; x += 6) rect(c, '#00000077', x, 103, 1.8, 325)
     for (let y = 104; y < 428; y += 6) rect(c, '#00000088', 0, y, 1536, 2)
@@ -98,15 +111,15 @@ function departure(out: boolean) {
 
 function exitSign() {
   return label(1280, 357, c => {
-    rect(c, '#ffda13', 0, 0, 1280, 357)
+    rect(c, '#ffcf10', 0, 0, 1280, 357)
     rect(c, ink, 37, 37, 275, 275, 24)
-    txt(c, '↓', 174, 152, 249, '#ffda13')
-    txt(c, '出口', 563, 116, 134)
-    txt(c, 'Exit', 562, 253, 83)
+    txt(c, '↓', 174, 152, 249, '#ffcf10')
+    txt(c, '나가는 곳', 562, 120, 102, ink, 800, koFont)
+    txt(c, 'Exit', 562, 250, 78, ink, 700, 'Arial,sans-serif')
     rect(c, ink, 786, 38, 5, 277)
-    txt(c, '北口 ・ 南口', 1028, 124, 61)
-    txt(c, 'North / South', 1028, 226, 52)
-    txt(c, '改札・のりかえ', 1028, 291, 38)
+    txt(c, '1 · 2 · 3 · 4번 출구', 1032, 116, 56, ink, 800, koFont)
+    txt(c, '아차산로 · 연무장길', 1032, 212, 46, ink, 700, koFont)
+    txt(c, 'Achasan-ro / Yeonmujang-gil', 1032, 286, 30, '#2a2e2c', 600, 'Arial,sans-serif')
   }, .81)
 }
 
@@ -164,19 +177,19 @@ function clock(g: Group, z: number, dial: Material) {
 function columns(g: Group) {
   const plate = label(192, 1024, c => {
     rect(c, white, 0, 0, 192, 1024)
-    rect(c, orange, 0, 0, 192, 84)
-    number(c, '07', 96, 189, 153)
-    ;[...'こうえんじ'].forEach((char,i) => txt(c, char, 96, 358+118*i, 112))
-    rect(c, '#43972c', 0, 901, 192, 123)
-    txt(c, '高円寺', 96, 941, 47, white)
-    txt(c, 'Kōenji', 96, 992, 35, white)
+    rect(c, line2, 0, 0, 192, 84)
+    number(c, '211', 96, 189, 146)
+    ;[...'성수역'].forEach((char,i) => txt(c, char, 96, 400+155*i, 122, ink, 800, koFont))
+    rect(c, line2, 0, 888, 192, 136)
+    txt(c, '2호선', 96, 932, 42, white, 800, koFont)
+    txt(c, 'Seongsu', 96, 984, 34, white, 700, 'Arial,sans-serif')
   }, .08)
   const warning = label(400, 257, c => {
     rect(c, white, 0, 0, 400, 257)
     rect(c, '#d4060b', 8, 8, 384, 156)
-    txt(c, 'ＳＴＯＰ', 200, 86, 85, white)
-    txt(c, '非常停止ボタン', 200, 197, 45)
-    txt(c, 'EMERGENCY STOP BUTTON', 200, 237, 23)
+    txt(c, 'S T O P', 200, 86, 82, white)
+    txt(c, '비상정지버튼', 200, 197, 44, ink, 800, koFont)
+    txt(c, 'EMERGENCY STOP BUTTON', 200, 237, 22)
   })
   for (let i = -6; i <= 6; i++) {
     if (i === -2) continue
@@ -214,7 +227,7 @@ export function installSigns(g: Group) {
     for (let i = 1; i <= 12; i++) {
       txt(c,String(i), 175*Math.sin(i*Math.PI/6), -175*Math.cos(i*Math.PI/6), 54)
     }
-    txt(c, 'TOKYO', 0, -100, 20)
+    txt(c, 'SEOUL METRO', 0, -100, 18)
   }, .47)
   dial.alphaTest = .5
   for (const z of [-37.7, -21.7, -5.7, 5.7, 21.7, 37.7]) {

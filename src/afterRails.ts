@@ -32,7 +32,10 @@ function gates(g: Group, dice: () => number) {
       if (door && shattered && (o.material.transparent || o.geometry.type === 'PlaneGeometry')) {
         o.visible = false
       }
-      if (!door && stripped && o.position.y > .092) o.visible = false
+      if (!door && o.position.y > 1.25 && o.material.transparent && dice() < .58) {
+        o.visible = false
+      }
+      if (!door && stripped && o.position.y > .092 && o.position.y < 2.12) o.visible = false
       const sub = door ? leaf : post
       o.position.sub(sub.position)
       sub.add(o)
@@ -49,11 +52,14 @@ function gates(g: Group, dice: () => number) {
         rod(g, oxide, d * 1.1, .171, 0, x, .046 + .173 * dice(), -.157 * dice(), .013, 5)
       }
     } else {
-      const fall = loose ? dice() * (besideCar ? .22 : 1.32) : 0
+      // Jammed half-open sliding PSD door in 2126 ruins
+      const jammedOpen = dice() < .62
+      if (jammedOpen) leaf.position.x += d * (.24 + .38 * dice())
+      const fall = loose ? dice() * (besideCar ? .18 : .42) : 0
       leaf.position.y += rise - .083 * (1 - Math.cos(lean))
       leaf.position.z -= Math.sin(lean) * .083
-      leaf.rotation.set(-lean - fall, -d * (loose ? .12 * dice() : 0),
-        d * (.007 + (loose ? .093 : .008) * dice()), 'YXZ')
+      leaf.rotation.set(-lean - fall, -d * (loose ? .1 * dice() : 0),
+        d * (.007 + (loose ? .075 : .012) * dice()), 'YXZ')
     }
     if (stripped) {
       for (let i = 0; i < 5; i++) {
@@ -73,14 +79,11 @@ function gates(g: Group, dice: () => number) {
   const truss = group(g, 2.5, .085, 0)
   for (const o of original) {
     if (o.position.x <= 1.69 || o.parent !== g) continue
+    if (o instanceof Mesh && o.material.transparent && dice() < .58) o.visible = false
     o.position.sub(truss.position)
     truss.add(o)
-    if (o.scale.y === .69 && o.scale.x < .05 && dice() < .32) {
-      o.visible = dice() > .52
-      o.rotation.z = (dice() - .5) * .58
-    }
   }
-  truss.rotation.x = -Math.min(1.5, lean + dice() ** 3 * (besideCar ? .094 : .56))
+  truss.rotation.x = -Math.min(.65, lean * .6 + dice() ** 3 * (besideCar ? .08 : .32))
   if (collapse) truss.position.y += .06
   if (failure > .91) truss.visible = false
 }
@@ -141,7 +144,8 @@ export function afterRails(root: Group) {
       gates(o, dice)
       // Entire runs have washed away. Bolt plates still mark the edge
       // of the island, leaving a long view down the submerged rails.
-      const washedOut=x>0 ? [-40,-35,-20,0,5,10,25,30,35] : [-35,-15,0,5,10,25,30,45]
+      // Keep z = 0, 5 on +X standing (shattered/rusted) so Angle C 2126 clearly shows the dark-grey '211 성수' PSD frame
+      const washedOut=x>0 ? [-40,-35,-20,15,25,30,35] : [-35,-15,0,5,10,25,30,45]
       if(washedOut.includes(z)){
         o.visible=false
         for(const d of [-1,1]){

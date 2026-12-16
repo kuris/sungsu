@@ -276,9 +276,77 @@ function island(g:T.Group,opposite:boolean) {
   }
 }
 
+function ruinConcourse(c:T.Group) {
+  const rustPipe=paint(0x6e3a22,.84,.32)
+  const vineGreen=paint(0x2d5e28,.86,.02)
+  const rubble=paint(0x5d5e58,.9,.05)
+  // 2126 Total Power Outage inside 2F Concourse: kill ALL emissive lighting (digital ads, kiosks, signs, LEDs)
+  c.traverse(o=>{
+    if(!(o instanceof T.Mesh)) return
+    const mat=o.material as T.MeshStandardMaterial
+    if(mat && mat.emissiveIntensity && mat.emissiveIntensity > 0) {
+      const dead=mat.clone()
+      dead.emissiveIntensity=0
+      dead.color.multiplyScalar(.42)
+      dead.roughness=Math.min(1,(dead.roughness??.5)+.38)
+      o.material=dead
+    }
+    if(mat && mat.transparent && o.position.y>-4.6 && o.position.y<-4.0 && o.position.x>3.0 && o.position.x<4.2) {
+      o.rotation.z=.38
+      o.rotation.x=.22
+    }
+  })
+  // Exposed rusted ceiling conduits & sagging ventilation pipes
+  for(const z of [-21.5,-24.0,-26.8]) {
+    rod(c,rustPipe,-4.6,-2.48,z,9.2,-2.62,z,.055,8)
+    rod(c,rustPipe,-4.6,-2.66,z+.25,8.4,-2.45,z+.25,.038,8)
+  }
+  // Hanging vines cascading down the central stairwell & concourse ceiling
+  for(const [vx,vz,len] of [[.75,-20.6,2.1],[-.78,-20.8,1.9],[2.4,-22.2,1.6],[4.1,-25.4,1.8],[7.8,-22.8,2.0],[9.4,-16.5,2.4]] as const) {
+    rod(c,vineGreen,vx,-2.28,vz,vx+.12,-2.28-len,vz-.15,.035,6)
+    rod(c,vineGreen,vx-.08,-2.28,vz+.1,vx-.18,-2.28-len*.82,vz+.22,.026,6)
+  }
+  // Fallen ceiling concrete chunks & moss patches across the 2F granite floor (main concourse + west corridor)
+  for(const [rx,rz] of [[-1.2,-23.2],[1.8,-25.5],[5.2,-22.4],[7.4,-26.1],[-3.1,-26.8],[-8.6,-24.4],[-14.2,-23.6]] as const) {
+    box(c,rubble,rx,-4.78,rz,.42,.12,.36,.08,.4,.05)
+    box(c,vineGreen,rx+.3,-4.83,rz+.25,.85,.03,.72)
+  }
+  // 2126 shattered & dead ticket kiosk screens (x = 6.2, 7.3, z = -28.6) with cracked dark glass, hanging cables & shards
+  const deadGlass=paint(0x121617,.22,.48)
+  for(const kx of [6.2,7.3]) {
+    box(c,deadGlass,kx,-3.71,-28.28,.72,.94,.025)
+    // Diagonal crack fractures & dangling internal ribbon wire
+    rod(c,iron,kx-.32,-3.35,-28.26,kx+.24,-4.08,-28.26,.009,5)
+    rod(c,black,kx+.18,-3.32,-28.26,kx-.26,-3.88,-28.26,.007,5)
+    rod(c,rustPipe,kx-.22,-3.55,-28.26,kx+.28,-3.62,-28.26,.008,5)
+    wire(c,black,.012,[kx-.12,-3.62,-28.25],[kx-.05,-3.95,-28.14],[kx+.08,-4.32,-28.18],[kx+.16,-4.58,-28.22])
+    // Moss creeping up kiosk base & shattered glass/frame debris on the floor
+    box(c,vineGreen,kx,-4.80,-28.22,.82,.08,.36)
+    box(c,rubble,kx+.25,-4.82,-27.95,.18,.04,.16,0,.6,0)
+  }
+  // 2126 weathered rear pillar ad (x = 7.2, z = -21.2) & west pillar (x = -2.2, z = -26.8): dark grime veil, peeling bars & vines
+  const grimeVeil=new T.MeshStandardMaterial({color:0x1b221a,roughness:.92,metalness:.04,transparent:true,opacity:.68})
+  for(const [px,pz] of [[7.2,-21.2],[-2.2,-26.8]] as const) {
+    for(const sx of [-.515,.515]) {
+      box(c,grimeVeil,px+sx,-3.55,pz,.015,2.36,.84)
+      box(c,vineGreen,px+sx*1.02,-2.72,pz-.16,.04,.82,.42,.08,0,.04)
+      box(c,vineGreen,px+sx*1.02,-4.35,pz+.18,.05,.68,.52)
+      rod(c,rustPipe,px+sx*1.03,-2.52,pz-.38,px+sx*1.03,-3.28,pz+.32,.018,6)
+      wire(c,vineGreen,.028,[px+sx*1.04,-2.28,pz-.25],[px+sx*1.08,-3.05,pz-.12],[px+sx*1.05,-3.85,pz+.08],[px+sx*1.04,-4.65,pz+.2])
+    }
+  }
+  // Hanging rusted conduit & vines inside the 2F West Corridor (Exits 1 & 2)
+  rod(c,rustPipe,-16.5,-2.52,-24.0,-5.4,-2.66,-24.0,.048,8)
+  for(const [vx,vz] of [[-7.5,-22.6],[-11.2,-25.1],[-15.4,-23.2]] as const) {
+    rod(c,vineGreen,vx,-2.28,vz,vx+.1,-4.2,vz+.14,.032,6)
+  }
+}
+
 export function afterStation(root:T.Group) {
-  const station=root.getObjectByName('高円寺・駅設備')
+  const station=root.getObjectByName('성수역・승강장설비')
   if(station instanceof T.Group) island(station,false)
+  const concourse=root.getObjectByName('성수역・2층대합실')
+  if(concourse instanceof T.Group) ruinConcourse(concourse)
   for(const part of root.children) {
     if(part instanceof T.Group && part.position.x===-12.075) island(part,true)
     if(!(part instanceof T.Mesh)) continue

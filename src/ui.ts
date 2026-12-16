@@ -2,29 +2,30 @@ import { waterSSR } from './waterline'
 import { isMobile } from './device'
 
 const messages={
-  ja:{
-    controls:{reflectionTitle:'水面反射',planar:'平面反射'},
-    touch:{crouch:'かがむ',mute:'消音',restart:'最初から',perf:'負荷表示'},
-    canvas:'高円寺駅のホーム。クリックして開始。マウスで見回す。WASD で移動、Shift で早歩き、C でかがむ、T で時代を切り替え、R で最初から、M で消音、P で負荷表示、H で操作表示、Esc でマウスを解放。2126年は F で水面反射を切り替え。',
-    nowTitle:'高円寺　17時24分 ｜ Kōenji, Tokyo',futureTitle:'高円寺　2126年の夏 ｜ Kōenji, Tokyo',
-    now:'現代',future:'100年後',station:'高円寺',forward:'100年後へ',back:'現代に戻る',
-    webgpu:'WebGPU を起動できません。WebGPU 対応ブラウザとハードウェア アクセラレーションを有効にしてください。',
-    hdr:'HDR 描画に対応した GPU が必要です。',
-    lost:'描画の準備中に GPU との接続が切れました。ページを再読み込みしてください。',
-    compression:'圧縮テクスチャの表示には次の機能が必要です。',
-    load:'駅のデータを読み込めませんでした。ページを再読み込みしてください。'
+  ko:{
+    controls:{reflectionTitle:'수면 반사 · Reflections',planar:'평면 반사'},
+    touch:{crouch:'앉기',mute:'음소거',restart:'초기화',perf:'성능'},
+    canvas:'서울 2호선 성수역 고가 승강장. 클릭하여 시작하고 마우스로 둘러보세요. WASD 이동, Shift 빠르게 걷기, C 앉기, T 2026/2126 전환, R 초기화, M 음소거, P 성능 표시, H 조작 안내, Esc 마우스 해제. 2126년 모드에서는 F로 수면 반사를 전환할 수 있습니다.',
+    nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126년 여름 | Seongsu Station 2126',
+    now:'2026 현재 · Present',future:'2126 침수 · 100 Years Later',station:'성수역 · Seongsu',
+    forward:'2126년으로 전환 · Go to 2126',back:'2026년 현재로 · Back to 2026',
+    webgpu:'WebGPU를 시작할 수 없습니다. WebGPU 지원 브라우저와 하드웨어 가속을 활성화해 주세요.',
+    hdr:'이 장면은 HDR 렌더링을 지원하는 GPU가 필요합니다.',
+    lost:'초기화 중 GPU 연결이 끊어졌습니다. 페이지를 새로고침해 주세요.',
+    compression:'압축 텍스처를 표시하려면 다음 GPU 기능이 필요합니다.',
+    load:'성수역 데이터를 불러오지 못했습니다. 페이지를 새로고침해 주세요.'
   },
   en:{
     controls:{reflectionTitle:'Water reflections',planar:'Planar'},
     touch:{crouch:'Crouch',mute:'Mute',restart:'Restart',perf:'Stats'},
-    canvas:'Kōenji Station platform. Click to start. Look around with the mouse. Use WASD to move, Shift to walk faster, C to crouch, T to switch years, R to restart, M to mute, P to toggle stats, H to show controls, and Esc to release the mouse. In 2126, press F to switch water reflections.',
-    nowTitle:'Kōenji Station at 17:24 | Tokyo',futureTitle:'Kōenji Station in Summer 2126 | Tokyo',
-    now:'Present day',future:'100 years later',station:'Kōenji',forward:'Travel to 2126',back:'Back to 2026',
+    canvas:'Seongsu Station Line 2 platform. Click to start. Look around with the mouse. Use WASD to move, Shift to walk faster, C to crouch, T to switch years, R to restart, M to mute, P to toggle stats, H to show controls, and Esc to release the mouse. In 2126, press F to switch water reflections.',
+    nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126 | Seongsu Station 2126',
+    now:'Present day',future:'100 years later',station:'Seongsu',forward:'Travel to 2126',back:'Back to 2026',
     webgpu:'WebGPU could not start. Use a WebGPU-capable browser with hardware acceleration enabled.',
     hdr:'This scene requires a GPU that supports HDR rendering.',
     lost:'The graphics context was lost during startup. Reload the page to try again.',
     compression:'Your GPU needs this feature to display compressed textures.',
-    load:'Could not load the station. Reload the page to try again.'
+    load:'Could not load Seongsu Station. Reload the page to try again.'
   }
 }
 
@@ -52,13 +53,13 @@ export function stationUI(startInFuture:boolean){
   const returnHint=document.getElementById('returnHint')!
   const loading=document.getElementById('loading')!
   const line=loading.querySelector<HTMLElement>('.line')!
-  let text=messages.en
+  let text=messages.ko
   let age=startInFuture?1:0, future=startInFuture, finish=0
   let crossed=startInFuture
   let failure:StartupError | 'load' | undefined
   let peekTimer=0
   let onPerfToggle:(()=>boolean)|undefined
-  const travelKey='koenji.travelUsed'
+  const travelKey='seongsu.travelUsed'
   let travelUsed=false
   try { travelUsed=localStorage.getItem(travelKey)==='1' } catch { /* Storage may be blocked. */ }
 
@@ -85,7 +86,7 @@ export function stationUI(startInFuture:boolean){
   }
 
   function localize(){
-    text=document.documentElement.lang==='ja'?messages.ja:messages.en
+    text=document.documentElement.lang==='ko'?messages.ko:messages.en
     for(const [id,label] of Object.entries(text.controls))document.getElementById(id)!.textContent=label
     btnCrouch.setAttribute('aria-label',text.touch.crouch)
     btnMute.setAttribute('aria-label',text.touch.mute)

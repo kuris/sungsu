@@ -133,8 +133,8 @@ async function boot() {
     const vh=window.visualViewport?.height??innerHeight
     camera.aspect=vw/vh
     camera.fov=camera.aspect<1
-      ? T.MathUtils.clamp(68+(1-camera.aspect)*28,67,84)
-      : T.MathUtils.clamp(68-(camera.aspect-1)*9,52,67)
+      ? T.MathUtils.clamp(64+(1-camera.aspect)*26,63,80)
+      : T.MathUtils.clamp(60-(camera.aspect-1)*8,48,59)
     camera.updateProjectionMatrix()
     film.resize(vw,vh)
   }

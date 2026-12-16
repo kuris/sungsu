@@ -2,6 +2,7 @@ import { DoubleSide, ExtrudeGeometry, Group, Mesh, MeshStandardMaterial, PlaneGe
 import { box, label, paint, rod } from './parts'
 import { concrete, paving } from './surface'
 import { texture } from './cityAtlas'
+import { buildAchasanVehicles } from './vehicles'
 
 type Random = () => number
 
@@ -69,23 +70,96 @@ function avenue(scene: Group, rand: Random) {
   }
 }
 
+const ground = -11.2
+
+function weatheredConcrete() {
+  const mat = label(512, 512, c => {
+    const rnd = (s => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646 })(9021)
+    c.fillStyle = '#b4b8ba'
+    c.fillRect(0, 0, 512, 512)
+    // Concrete formwork panel grid & tie-rod holes
+    for (let y = 0; y < 512; y += 128) {
+      c.fillStyle = '#8b909466'
+      c.fillRect(0, y, 512, 3)
+      c.fillStyle = '#d6dadc44'
+      c.fillRect(0, y + 3, 512, 2)
+      for (let x = 0; x < 512; x += 128) {
+        c.fillStyle = '#8b909455'
+        c.fillRect(x, y, 2, 128)
+        for (const [dx, dy] of [[32, 32], [96, 32], [32, 96], [96, 96]]) {
+          c.fillStyle = '#6f7478aa'
+          c.beginPath()
+          c.arc(x + dx, y + dy, 4, 0, Math.PI * 2)
+          c.fill()
+        }
+      }
+    }
+    // Subtle vertical rain weathering streaks & concrete mottling
+    for (let i = 0; i < 65; i++) {
+      const x = rnd() * 512, w = 2 + rnd() * 14, h = 60 + rnd() * 340
+      const g = c.createLinearGradient(x, 0, x, h)
+      g.addColorStop(0, 'rgba(85,90,92,0.16)')
+      g.addColorStop(1, 'rgba(85,90,92,0)')
+      c.fillStyle = g
+      c.fillRect(x, rnd() * 140, w, h)
+    }
+    for (let i = 0; i < 1600; i++) {
+      c.fillStyle = i % 2 ? 'rgba(255,255,255,0.06)' : 'rgba(60,64,66,0.06)'
+      c.fillRect(rnd() * 512, rnd() * 512, 2 + rnd() * 6, 2 + rnd() * 6)
+    }
+  }, .04)
+  mat.roughness = .76
+  mat.metalness = .04
+  return mat
+}
+
+function hazardStripe() {
+  return label(256, 256, c => {
+    c.fillStyle = '#f2c200'
+    c.fillRect(0, 0, 256, 256)
+    c.fillStyle = '#1b1d1c'
+    c.transform(1, 0, -.75, 1, 0, 0)
+    for (let x = -256; x < 512; x += 64) c.fillRect(x, 0, 32, 256)
+  })
+}
+
 function distribution(scene: Group, x: number, rand: Random) {
   const pole = paint(0x958f81, .89)
   const insulator = paint(0xc1c2af, .4)
   const arm = paint(0x767775, .45, .45)
   const line = paint(0x222425, .55)
   const transformer = paint(0x848888, .56, .5)
+  const stripe = hazardStripe()
+  const roadSign = label(384, 112, c => {
+    c.fillStyle = '#144c8c'
+    c.fillRect(0, 0, 384, 112)
+    c.strokeStyle = '#ffffff'
+    c.lineWidth = 6
+    c.strokeRect(5, 5, 374, 102)
+    c.fillStyle = '#ffffff'
+    c.textAlign = 'center'
+    c.font = '800 44px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('아차산로 · 연무장길', 192, 54)
+    c.font = '600 22px Arial,sans-serif'
+    c.fillText('Achasan-ro / Yeonmujang-gil', 192, 92)
+  })
   const rungs = [.1, -.1]
   const circuits = [
     [-1.24, .19, .014], [.12, .19, .013], [1.24, .19, .014],
     [-.82, -2.49, .035], [-.54, -2.5, .019], [.92, -2.53, .025],
     [.52, -3.58, .029], [.32, -4.18, .031], [.48, -4.46, .017],
+    [-.35, -3.85, .024], [.05, -4.02, .022],
   ]
   let last: { z: number, h: number } | undefined
   for (let z = -108; z < 130; z += 22 + rand() * 6) {
     const h = 5.4 + rand() * 1.7
     const near = Math.abs(z) < 82
     rod(scene, pole, x, -7.5, z, x, h + .4, z, .148, 9)
+    // Korean black-and-yellow diagonal safety wrap at lower pole base
+    rod(scene, stripe, x, -7.2, z, x, -5.55, z, .156, 9)
+    if (near && Math.abs(z) < 42) {
+      box(scene, roadSign, x, -3.4, z + .18, 1.05, .31, .03)
+    }
     box(scene, arm, x, h, z + .16, 2.84, .12, .09)
     box(scene, arm, x, h - 2.69, z + .17, 2.17, .1, .1)
     box(scene, arm, x + .29, h - 4.18, z + .19, 1.15, .1, .09)
@@ -165,7 +239,7 @@ function viaduct(scene: Group, x: number) {
 function shoppingStreet(scene: Group) {
   const g = new Group()
   scene.add(g)
-  g.position.set(29, .12, -3.18)
+  g.position.set(29, ground + 7.62, -3.18)
   g.rotation.y = -Math.PI / 2
   const rust = paint(0xb54b28, .63, .23)
   const steel = paint(0x563a32, .61, .45)
@@ -205,7 +279,7 @@ function shoppingStreet(scene: Group) {
   rod(g, steel, -3.92, -.74, .28, 3.92, -.74, .28, .041)
   function letters(text: string, color: string, width: number, height: number, y: number) {
     const material = label(1024, 224, c => {
-      c.font = '900 200px "Yu Mincho", "Meiryo", serif'
+      c.font = '900 184px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'
       c.textAlign = 'center'
       c.textBaseline = 'middle'
       const dx = 1024 / text.length
@@ -221,44 +295,443 @@ function shoppingStreet(scene: Group) {
     mesh.position.set(0, y, .62)
     g.add(mesh)
   }
-  letters('高円寺', '#cb501f', 2.14, .76, 1.67)
-  letters('純情商店街', '#0085a8', 4.57, .82, .82)
+  letters('성수동', '#a63f2c', 2.24, .76, 1.67)
+  letters('연무장 카페거리', '#00a84d', 4.65, .78, .82)
 }
 
 export function streets(scene: Group, rand: Random) {
-  const asphalt = concrete('asphalt_02', 0x8b8884, .86, .4)
-  const curb = paint(0xb7b4ae, .81)
-  const ivory = paint(0xd8d5c3, .8)
+  const asphalt = concrete('asphalt_02', 0x7e7d7a, .86, .38)
+  const curb = paint(0xc4c6c4, .78)
+  const ivory = paint(0xe8e6dc, .76)
+  const yellowLine = paint(0xf4c400, .68)
   const chrome = paint(0x9c9e9d, .45, .52)
   const lamp = paint(0xffecd5, .47, 0, 1.21)
+  const greenRail = paint(0x1f6b43, .46, .48)
+  const bollardGrey = paint(0x8c9194, .42, .52)
+  const orangePost = paint(0xff6210, .42, .12)
+  const ledLight = paint(0xf0fff8, .18, .08, 4.4)
   const tree = avenue(scene, rand)
-  paving(scene, asphalt, 0, 0, 516, 530, 5, -7.5)
+  const roadSign = label(512, 128, c => {
+    c.fillStyle = '#144c8c'
+    c.fillRect(0, 0, 512, 128)
+    c.strokeStyle = '#ffffff'
+    c.lineWidth = 6
+    c.strokeRect(6, 6, 500, 116)
+    c.fillStyle = '#ffffff'
+    c.textAlign = 'center'
+    c.font = '800 46px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('← 24  연무장7길', 256, 62)
+    c.font = '600 26px Arial,sans-serif'
+    c.fillText('Yeonmujang 7-gil', 256, 102)
+  })
+  const seongsuBeamSign = label(512, 160, c => {
+    c.fillStyle = '#ffcf10'
+    c.fillRect(0, 0, 512, 160)
+    c.fillStyle = '#182420'
+    c.fillRect(10, 10, 492, 140)
+    c.fillStyle = '#00a84d'
+    c.fillRect(10, 118, 492, 32)
+    c.fillStyle = '#ffffff'
+    c.textAlign = 'center'
+    c.font = '900 72px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('성 수 역', 256, 86)
+    c.font = '700 24px Arial,sans-serif'
+    c.fillText('211  SEONGSU STATION', 256, 142)
+  }, .35)
+  const heightLimit = label(256, 256, c => {
+    c.clearRect(0, 0, 256, 256)
+    c.fillStyle = '#ffffff'
+    c.beginPath()
+    c.arc(128, 128, 120, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = '#d41b1b'
+    c.lineWidth = 22
+    c.beginPath()
+    c.arc(128, 128, 106, 0, Math.PI * 2)
+    c.stroke()
+    c.fillStyle = '#1a1d1f'
+    c.textAlign = 'center'
+    c.font = '900 72px Arial,sans-serif'
+    c.fillText('4.5m', 128, 152)
+    c.beginPath()
+    c.moveTo(128, 32); c.lineTo(108, 62); c.lineTo(148, 62); c.closePath(); c.fill()
+    c.beginPath()
+    c.moveTo(128, 224); c.lineTo(108, 194); c.lineTo(148, 194); c.closePath(); c.fill()
+  }, .12)
+  heightLimit.transparent = true
+
+  const roadStencil = label(512, 512, c => {
+    c.clearRect(0, 0, 512, 512)
+    c.fillStyle = 'rgba(242,240,232,0.88)'
+    c.textAlign = 'center'
+    c.font = '900 112px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('아차산로', 256, 175)
+    c.font = '900 184px Arial,sans-serif'
+    c.fillText('50', 256, 405)
+  })
+  roadStencil.transparent = true
+  roadStencil.depthWrite = false
+
+  // Asphalt base at actual Seongsu ground elevation (Y = -11.2)
+  paving(scene, asphalt, 0, 0, 516, 530, 5, ground)
   for (const side of [1, -1]) {
     const outer = side === 1 ? 8.5 : -16
-    const center = outer + side * 5.45
     viaduct(scene, outer)
-    distribution(scene, outer + side * 2, rand)
-    for (const lane of [-1, 1]) {
-      box(scene, curb, center + lane * 4.1, -7.443, 0, 1.44, .14, 278)
-      box(scene, ivory, center + lane * 3.05, -7.485, 0, .132, .02, 278)
-    }
-    for (let z = -117; z < 120; z += 9) box(scene, ivory, center, -7.48, z, .14, .025, 4.43)
-    for (const z of [-50, -11, 39]) {
-      for (let i = -4; i <= 4; i++) {
-        box(scene, ivory, center + i * .7, -7.463, z, .37, .019, 2.94)
+    // Streetlights, blue road signs & balanced street trees (avoiding blocking Exit 4 / shops)
+    const walkX = outer + side * 2.15
+    for (let z = -85; z < 96; z += 18) {
+      rod(scene, chrome, walkX, ground, z, walkX, ground + 7.2, z, .081)
+      rod(scene, chrome, walkX, ground + 7.05, z, walkX - side * 1.46, ground + 7.52, z, .055)
+      box(scene, chrome, walkX - side * 1.49, ground + 7.48, z, .74, .16, .37)
+      box(scene, lamp, walkX - side * 1.49, ground + 7.39, z, .625, .068, .33)
+      if (Math.abs(z) < 36) {
+        box(scene, roadSign, walkX + side * .64, ground + 4.35, z, 1.32, .34, .04)
+      }
+      // Keep Exit 3/4/Musinsa sightline AND West Corridor/Exits 1-2 clear of clipping street trees
+      const clearSight = (side === 1 && z > -20 && z < 16) || (side === -1 && z > -46 && z < -10)
+      if (!clearSight) {
+        tree(walkX + side * 1.6, ground + .12, z + 6.0, 6.4 + rand() * 2.4)
       }
     }
-    for (let z = -85; z < 96; z += 16.5) {
-      const px = center + side * 3.76
-      rod(scene, chrome, px, -7.5, z, px, -.41, z, .081)
-      rod(scene, chrome, px, -.53, z, px - side * 1.46, -.04, z, .055)
-      box(scene, chrome, px - side * 1.49, -.08, z, .74, .16, .37)
-      box(scene, lamp, px - side * 1.49, -.17, z, .625, .068, .33)
-      tree(px, -7.36, z + 5.4, 6.61 + rand() * 3.14)
+  }
+  // Selective back-alley utility poles & thin overhead telecom wires along north shop edge (Spot 1 realism)
+  const poleMat = paint(0x9a9c98, .85)
+  const wireMat = paint(0x232527, .6)
+  for (let z = -54; z <= 54; z += 27) {
+    const px = 15.6
+    rod(scene, poleMat, px, ground, z, px, ground + 9.6, z, .135, 8)
+    box(scene, chrome, px, ground + 9.1, z, 1.6, .08, .08)
+    if (z < 54) {
+      for (const [dx, dy] of [[-.6, 9.15], [0, 9.15], [.6, 9.15], [.2, 8.7], [-.2, 8.5]]) {
+        rod(scene, wireMat, px + dx, ground + dy, z, px + dx, ground + dy, z + 27, .016, 4)
+      }
     }
   }
+
+  // 4-lane Achasan-ro carriageway running directly underneath the elevated viaduct
+  const roadCenter = -3.75
+  // Korean sidewalk interlocking paving blocks (보도블록) with crisp mortar joints along both sides of Achasan-ro
+  const sidewalkBlock = label(512, 512, c => {
+    c.fillStyle = '#5c605e'; c.fillRect(0, 0, 512, 512)
+    for (let y = 0; y < 512; y += 32) {
+      for (let x = 0; x < 512; x += 64) {
+        const ox = (y / 32) % 2 === 0 ? 0 : 32
+        const v = 138 + ((x * 7 + y * 13) % 34)
+        const warm = ((x + y) % 128 === 0) ? 6 : 0
+        c.fillStyle = `rgb(${v + warm},${v},${v - 4})`
+        c.fillRect((x + ox) % 512 + 3, y + 3, 58, 26)
+        c.fillStyle = 'rgba(255,255,255,0.08)'
+        c.fillRect((x + ox) % 512 + 3, y + 3, 58, 3)
+      }
+    }
+  })
+  sidewalkBlock.roughness = .84
+  sidewalkBlock.bumpMap = sidewalkBlock.map
+  sidewalkBlock.bumpScale = .028
+  paving(scene, sidewalkBlock, 12.2, 0, 14.5, 220, 2.8, ground + .06)
+  paving(scene, sidewalkBlock, -19.8, 0, 14.5, 220, 2.8, ground + .06)
+
+  for (const s of [-1, 1]) {
+    box(scene, curb, roadCenter + s * 8.4, ground + .08, 0, 2.2, .16, 278)
+    box(scene, ivory, roadCenter + s * 7.05, ground + .018, 0, .14, .02, 278)
+    box(scene, yellowLine, roadCenter + s * .14, ground + .02, 0, .12, .02, 278)
+    for (let z = -117; z < 120; z += 9) {
+      box(scene, ivory, roadCenter + s * 3.55, ground + .02, z, .14, .025, 4.43)
+    }
+    // Korean dark-green steel pedestrian guardrails & grey bollards along road/sidewalk border
+    const railX = roadCenter + s * 7.42
+    for (const ry of [.42, .84]) {
+      box(scene, greenRail, railX, ground + ry, 0, .06, .055, 220)
+    }
+    for (let z = -108; z <= 108; z += 2.4) {
+      box(scene, greenRail, railX, ground + .48, z, .065, .92, .065)
+      if (Math.abs(z) % 7.2 < 2.4) {
+        const bx = roadCenter + s * 7.88
+        rod(scene, bollardGrey, bx, ground + .08, z, bx, ground + .86, z, .075, 10)
+        rod(scene, ivory, bx, ground + .72, z, bx, ground + .80, z, .078, 10)
+      }
+      // Road curb storm-drain steel grates (우수 배수로 그레이팅) every 12 m
+      if (Math.abs(z) % 12 < 2.4) {
+        box(scene, paint(0x363a3c, .58, .62), roadCenter + s * 6.82, ground + .018, z, .48, .02, .95)
+      }
+    }
+    // White painted road stencils ("아차산로" + "50") & crosswalk-ahead diamonds (◇) on all lanes
+    const lane50 = label(256, 256, c => {
+      c.clearRect(0, 0, 256, 256)
+      c.fillStyle = 'rgba(242,240,232,0.88)'
+      c.textAlign = 'center'
+      c.font = '900 164px Arial,sans-serif'
+      c.fillText('50', 128, 184)
+    })
+    lane50.transparent = true
+    lane50.depthWrite = false
+    const diamond = label(256, 512, c => {
+      c.clearRect(0, 0, 256, 512)
+      c.strokeStyle = 'rgba(242,240,232,0.88)'
+      c.lineWidth = 22
+      c.beginPath()
+      c.moveTo(128, 28); c.lineTo(222, 256); c.lineTo(128, 484); c.lineTo(34, 256); c.closePath()
+      c.stroke()
+    })
+    diamond.transparent = true
+    diamond.depthWrite = false
+    for (const z of [-26, 8, 42]) {
+      const m = new Mesh(new PlaneGeometry(3.2, 5.4), roadStencil)
+      m.position.set(roadCenter + s * 1.9, ground + .028, z)
+      m.rotation.set(-Math.PI / 2, 0, s > 0 ? 0 : Math.PI)
+      scene.add(m)
+      const m2 = new Mesh(new PlaneGeometry(2.1, 2.5), lane50)
+      m2.position.set(roadCenter + s * 5.2, ground + .028, z)
+      m2.rotation.set(-Math.PI / 2, 0, s > 0 ? 0 : Math.PI)
+      scene.add(m2)
+    }
+    for (const dz of [-18, -3]) {
+      for (const lx of [1.9, 5.2]) {
+        const dm = new Mesh(new PlaneGeometry(1.15, 2.3), diamond)
+        dm.position.set(roadCenter + s * lx, ground + .028, dz)
+        dm.rotation.set(-Math.PI / 2, 0, 0)
+        scene.add(dm)
+      }
+    }
+  }
+  // Korean overhead traffic signal gantry (신호등) at Achasan-ro crosswalk (z = -11)
+  const sigPole = paint(0x3a4042, .45, .58)
+  const sigGreen = paint(0x1cff74, .15, .1, 4.5)
+  const sigRed = paint(0xff2820, .15, .1, 4.2)
+  rod(scene, sigPole, 3.6, ground, -11, 3.6, ground + 6.4, -11, .13, 10)
+  rod(scene, sigPole, 3.6, ground + 6.1, -11, -7.8, ground + 6.1, -11, .09, 10)
+  for (const sx of [-1.8, -5.6]) {
+    box(scene, paint(0x1a1e20, .55, .3), sx, ground + 5.75, -11, 1.38, .42, .32)
+    rod(scene, sigRed, sx - .42, ground + 5.75, -10.83, sx - .42, ground + 5.75, -10.8, .12, 12)
+    rod(scene, sigGreen, sx + .42, ground + 5.75, -10.83, sx + .42, ground + 5.75, -10.8, .12, 12)
+  }
+
+  // Seoul Bike (따릉이) green-and-white public bicycle docking rack beside north viaduct pier (z = -2..+4)
+  const bikeGreen = paint(0x14a852, .38, .35)
+  const bikeWhite = paint(0xf2f4f2, .42, .25)
+  const tireBlack = paint(0x1e2022, .82, .05)
+  box(scene, paint(0x464a4c, .6, .4), 10.6, ground + .06, 1.0, .62, .12, 5.2)
+  for (let i = 0; i < 5; i++) {
+    const bz = -1.0 + i * 1.0
+    box(scene, bikeGreen, 10.6, ground + .46, bz, .12, .72, .16)
+    // Parked Seoul Bike frame & wheels
+    for (const dx of [-.42, .42]) {
+      rod(scene, tireBlack, 10.6 + dx, ground + .32, bz + .22, 10.6 + dx, ground + .32, bz + .28, .28, 12)
+    }
+    rod(scene, bikeWhite, 10.18, ground + .34, bz + .25, 10.95, ground + .68, bz + .25, .024, 6)
+    rod(scene, bikeGreen, 10.52, ground + .34, bz + .25, 10.48, ground + .84, bz + .25, .024, 6)
+    box(scene, bikeGreen, 10.98, ground + .76, bz + .25, .28, .22, .30)
+  }
+  // Authentic Seongsu under-viaduct covered bicycle parking shelters (지붕형 자전거 거치대, matching Google Street View)
+  const shelterCanopy = new MeshStandardMaterial({
+    color: 0x3b8c7c, roughness: .18, metalness: .22, transparent: true, opacity: .58,
+  })
+  const shelterFrame = paint(0x3a4648, .44, .58)
+  const bikeColors = [0xd8dde0, 0x265c96, 0x1a8a4c, 0xc83a2c, 0x363a3e, 0xe4b828]
+  const buildBikeShelter = (sx: number, sz: number, sideDir: number) => {
+    const len = 10.4
+    const depth = 2.05
+    // Dark steel frame posts, horizontal rails & wheel rack bar
+    for (const dz of [-len * .46, -len * .15, len * .15, len * .46]) {
+      rod(scene, shelterFrame, sx - depth * .42, ground + .06, sz + dz, sx - depth * .42, ground + 2.05, sz + dz, .045, 8)
+      rod(scene, shelterFrame, sx + depth * .42, ground + .06, sz + dz, sx + depth * .42, ground + 1.88, sz + dz, .045, 8)
+      // Arched transverse roof rib
+      rod(scene, shelterFrame, sx - depth * .46, ground + 2.02, sz + dz, sx, ground + 2.34, sz + dz, .035, 6)
+      rod(scene, shelterFrame, sx, ground + 2.34, sz + dz, sx + depth * .46, ground + 1.86, sz + dz, .035, 6)
+    }
+    box(scene, shelterFrame, sx - depth * .42, ground + 2.04, sz, .08, .08, len)
+    box(scene, shelterFrame, sx + depth * .42, ground + 1.86, sz, .08, .08, len)
+    box(scene, shelterFrame, sx, ground + 2.34, sz, .08, .08, len)
+    // Lower perimeter guard rail & wheel-slot rack
+    box(scene, shelterFrame, sx - sideDir * depth * .42, ground + .85, sz, .05, .05, len)
+    box(scene, shelterFrame, sx, ground + .14, sz, .28, .12, len - .6)
+    // Translucent teal-green arched polycarbonate roof panels (two sloped halves meeting at ridge)
+    box(scene, shelterCanopy, sx - depth * .24, ground + 2.20, sz, depth * .54, .05, len + .25, 0, 0, .26)
+    box(scene, shelterCanopy, sx + depth * .24, ground + 2.12, sz, depth * .54, .05, len + .25, 0, 0, -.36)
+    // Row of 7 parked commuter bicycles neatly docked inside the shelter
+    for (let i = 0; i < 7; i++) {
+      const bz = sz - 4.0 + i * 1.32
+      const fMat = paint(bikeColors[i % bikeColors.length], .34, .45)
+      for (const dx of [-.48, .48]) {
+        rod(scene, tireBlack, sx + dx, ground + .32, bz - .03, sx + dx, ground + .32, bz + .03, .29, 12)
+      }
+      rod(scene, fMat, sx - .46, ground + .34, bz, sx + .36, ground + .68, bz, .024, 6)
+      rod(scene, fMat, sx - .08, ground + .34, bz, sx - .14, ground + .82, bz, .024, 6)
+      rod(scene, shelterFrame, sx + .38, ground + .68, bz - .22, sx + .38, ground + .68, bz + .22, .018, 6)
+    }
+  }
+  // Place covered bicycle shelters cleanly inside viaduct pier bays (matching Street View)
+  buildBikeShelter(8.2, 9.0, 1)
+  buildBikeShelter(-15.6, 9.0, -1)
+  buildBikeShelter(-15.6, -27.0, -1)
+
+  // Seoul Bus Stop shelter ("성수역 · 2413") on south-side Achasan-ro curb (z = -24)
+  const busGlass = new MeshStandardMaterial({
+    color: 0x2a3c44, roughness: .14, metalness: .3, transparent: true, opacity: .42,
+  })
+  const busRoute = label(256, 384, c => {
+    c.fillStyle = '#f4f6f4'; c.fillRect(0, 0, 256, 384)
+    c.fillStyle = '#0052a4'; c.fillRect(0, 0, 256, 76)
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'
+    c.font = '900 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('성수역', 128, 38)
+    c.font = '700 18px Arial,sans-serif'; c.fillText('Seongsu Stn. · 04-122', 128, 64)
+    const buses = [['2016', '#00a84d'], ['2224', '#00a84d'], ['2413', '#00a84d'], ['302', '#0052a4']]
+    buses.forEach(([num, col], idx) => {
+      c.fillStyle = col; c.fillRect(24, 102 + idx * 62, 92, 42)
+      c.fillStyle = '#ffffff'; c.font = '900 26px Arial,sans-serif'
+      c.fillText(num, 70, 132 + idx * 62)
+      c.fillStyle = '#24282a'; c.font = '700 20px "Apple SD Gothic Neo",sans-serif'
+      c.fillText('곧 도착', 182, 131 + idx * 62)
+    })
+  }, .72)
+  box(scene, sigPole, -12.1, ground + 2.45, -24.0, 1.55, .14, 4.6)
+  for (const bz of [-26.0, -22.0]) rod(scene, sigPole, -12.6, ground + .06, bz, -12.6, ground + 2.45, bz, .065, 8)
+  box(scene, busGlass, -12.65, ground + 1.35, -24.0, .06, 2.15, 3.85)
+  box(scene, sigPole, -12.1, ground + .48, -24.0, .48, .08, 2.2)
+  box(scene, sigPole, -12.1, ground + 1.32, -21.95, .86, 1.85, .18)
+  box(scene, busRoute, -12.1, ground + 1.32, -21.84, .74, 1.65, .02)
+
+  // Detailed Korean urban vehicles (Hyundai/Kia sedans, Seoul orange taxi, SUV, Seoul Blue/Green city buses)
+  buildAchasanVehicles(scene, ground)
+
+  // Orange flexible delineator posts (주황색 시선유도봉/탄력봉) along the double yellow centerline
+  for (let z = -72; z <= 72; z += 4.5) {
+    if (Math.abs(z + 11) < 3.5 || Math.abs(z - 39) < 3.5 || Math.abs(z + 50) < 3.5) continue
+    rod(scene, orangePost, roadCenter, ground + .02, z, roadCenter, ground + .74, z, .042, 8)
+    rod(scene, ivory, roadCenter, ground + .52, z, roadCenter, ground + .62, z, .045, 8)
+  }
+  for (const z of [-50, -11, 39]) {
+    for (let i = -8; i <= 8; i++) {
+      box(scene, ivory, roadCenter + i * .78, ground + .03, z, .42, .02, 3.1)
+    }
+  }
+
+  // Bright weathered light-grey Seongsu Station viaduct underside deck, longitudinal girder ribs & portal piers
+  const pierCast = weatheredConcrete()
+  const pierStripe = hazardStripe()
+  const pierDark = paint(0x464a4d, .78)
+  const pierH = -2.45 - ground
+  // Bright underside soffit deck split around the central stairwell opening (Z = -21.2..-11.8) so stairs stay 100% open!
+  box(scene, pierCast, -3.75, -2.02, 61.6, 24.8, .36, 146.8)     // Z = -11.8 .. +135
+  box(scene, pierCast, -3.75, -2.02, -78.1, 24.8, .36, 113.8)    // Z = -135 .. -21.2
+  box(scene, pierCast, -8.7, -2.02, -16.5, 14.8, .36, 9.4)       // Left of stairwell (X = -16.1 .. -1.3)
+  box(scene, pierCast, 4.95, -2.02, -16.5, 7.3, .36, 9.4)        // Right of stairwell (X = +1.3 .. +8.6)
+  for (let i = 0; i < 9; i++) {
+    const rx = -15.1 + i * 2.84
+    if (Math.abs(rx) < 1.5) {
+      box(scene, pierCast, rx, -2.36, 61.6, .5, .58, 146.8)
+      box(scene, pierCast, rx, -2.36, -78.1, .5, .58, 113.8)
+    } else {
+      box(scene, pierCast, rx, -2.36, 0, .5, .58, 270)
+    }
+  }
+  for (let z = -126; z <= 126; z += 18) {
+    // Transverse cross-beam girder (split at z = -18 so it never slices through the central stairwell!)
+    if (z === -18) {
+      box(scene, pierCast, -8.7, -2.55, z, 14.8, .96, 1.24)
+      box(scene, pierCast, 4.95, -2.55, z, 7.3, .96, 1.24)
+    } else {
+      box(scene, pierCast, -3.75, -2.55, z, 25.2, .96, 1.24)
+    }
+    // Yellow-bordered '성수역' beam sign & 4.5m height limit sign on main viaduct cross-beams
+    if (z === 18 || z === 0) {
+      box(scene, seongsuBeamSign, -1.6, -2.55, z + .66, 2.55, .8, .08)
+      box(scene, heightLimit, 1.45, -2.55, z + .66, .78, .78, .06)
+    }
+    for (const px of [8.1, -3.75, -15.5]) {
+      box(scene, pierCast, px, ground + pierH * .5, z, 1.12, pierH, 1.32)
+      // Authentic Seongsu concrete haunched knee brackets where piers meet transverse cross-beam
+      for (const hs of [-1, 1]) {
+        if ((px === 8.1 && hs === 1) || (px === -15.5 && hs === -1)) continue
+        box(scene, pierCast, px + hs * .92, -3.32, z, 1.18, .92, 1.18, 0, 0, hs * .52)
+      }
+      box(scene, pierDark, px, ground + .22, z, 1.38, .44, 1.54)
+      // Iconic Seongsu lower pier black-and-yellow diagonal hazard wrap (like P7-2)
+      box(scene, pierStripe, px, ground + 1.55, z, 1.16, 2.2, 1.36)
+      // Vertical galvanized rainwater downspout pipe (우수관) strapped to concrete pier
+      rod(scene, paint(0x6e7476, .48, .55), px + .62, ground + .15, z + .45, px + .62, -2.5, z + .45, .075, 8)
+      // Rectangular emissive LED tunnel wall-pack lights mounted high on pier sides
+      for (const ls of [-1, 1]) {
+        box(scene, pierDark, px + ls * .59, -3.65, z, .08, .28, .66)
+        box(scene, ledLight, px + ls * .63, -3.65, z, .03, .20, .56)
+      }
+    }
+  }
+  // Exit 4 & Exit 3 walkable staircases and ground canopies are now built seamlessly in concourse.ts
+
+  // Exit 3 sidewalk everyday Seongsu details (Spot 1): low red-brick planter, shrubs, crates, round sign & awning
+  const planterBrick = paint(0x9a3d2c, .84, .04)
+  const bushGreen = paint(0x2e5c2e, .88, 0)
+  const crateRed = paint(0xc62822, .52, .05)
+  const crateYellow = paint(0xe8b618, .52, .05)
+  const awningBlack = paint(0x1f2224, .75, .08)
+  const noBike = label(256, 64, c => {
+    c.fillStyle = '#f2c200'
+    c.fillRect(0, 0, 256, 64)
+    c.fillStyle = '#1b1d1c'
+    c.textAlign = 'center'
+    c.font = '800 30px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('자전거 주차금지', 128, 44)
+  })
+  const roundSign = label(256, 256, c => {
+    c.clearRect(0, 0, 256, 256)
+    c.fillStyle = '#f6f7f5'
+    c.beginPath()
+    c.arc(128, 128, 122, 0, Math.PI * 2)
+    c.fill()
+    c.strokeStyle = '#20262a'
+    c.lineWidth = 10
+    c.stroke()
+    c.fillStyle = '#1a2024'
+    c.textAlign = 'center'
+    c.font = '900 54px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('파전', 128, 108)
+    c.fillText('칼국수', 128, 174)
+  }, .65)
+  roundSign.transparent = false
+  roundSign.alphaTest = .45
+  // Low red-brick planter wall with organic foliage shrubs (using alpha-tested leaf crown planes)
+  const shrubCrown = leaves(rand)
+  const shrubPlane = new PlaneGeometry()
+  for (const pz of [7.5, 1.5, -5.0]) {
+    box(scene, planterBrick, 13.0, ground + .32, pz, 1.05, .64, 3.6)
+    box(scene, curb, 13.0, ground + .66, pz, 1.12, .06, 3.66)
+    box(scene, noBike, 13.54, ground + .38, pz, .02, .18, .72)
+    for (const dz of [-1.15, -.35, .45, 1.2]) {
+      for (let k = 0; k < 4; k++) {
+        const m = new Mesh(shrubPlane, shrubCrown)
+        const s = .95 + rand() * .45
+        m.position.set(13.0 + (rand() - .5) * .35, ground + .96 + rand() * .28, pz + dz + (rand() - .5) * .25)
+        m.rotation.set((rand() - .5) * .6, k * .82 + rand(), (rand() - .5) * .5)
+        m.scale.set(s, s * .85, 1)
+        scene.add(m)
+      }
+    }
+  }
+  // Shopfront awning, glowing round "파전 칼국수" sign (proper 2-sided drum so back text reads left-to-right!), AC unit & crates
+  box(scene, awningBlack, 18.2, ground + 2.85, 5.2, 1.65, .14, 7.6, 0, 0, .24)
+  rod(scene, chrome, 18.9, ground + 3.2, 8.2, 17.6, ground + 3.2, 8.2, .035, 6)
+  rod(scene, paint(0x20262a, .45, .52), 17.55, ground + 3.2, 8.13, 17.55, ground + 3.2, 8.27, .42, 24)
+  const signPlaneGeo = new PlaneGeometry(.80, .80)
+  const signFront = new Mesh(signPlaneGeo, roundSign)
+  signFront.position.set(17.55, ground + 3.2, 8.275)
+  scene.add(signFront)
+  const signBack = new Mesh(signPlaneGeo, roundSign)
+  signBack.position.set(17.55, ground + 3.2, 8.125)
+  signBack.rotation.y = Math.PI
+  scene.add(signBack)
+  // Stacked red & yellow plastic beverage crates beside shop steps
+  for (let r = 0; r < 3; r++) {
+    box(scene, r % 2 === 0 ? crateRed : crateYellow, 17.6, ground + .22 + r * .34, 6.2, .48, .32, .42)
+    if (r < 2) box(scene, r % 2 === 0 ? crateYellow : crateRed, 17.6, ground + .22 + r * .34, 5.65, .48, .32, .42)
+  }
+  // Sidewalk AC outdoor unit beside shopfront
+  box(scene, paint(0xd6d4ca, .62, .18), 17.45, ground + .52, 8.8, .55, .96, .88)
+  box(scene, pierDark, 17.16, ground + .52, 8.8, .04, .68, .68)
+
   shoppingStreet(scene)
-  for (const [x, z] of [[21, 4.35], [22, -9.83], [25, -10.4], [26, 3.95]]) {
-    tree(x, -7.5, z, 8.9 + rand() * 2.34)
+  for (const [x, z] of [[21, 4.35], [22, -14.2], [25, -13.8], [26, 3.95]]) {
+    tree(x, ground, z, 9.5 + rand() * 2.5)
   }
 }

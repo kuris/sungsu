@@ -7,11 +7,11 @@ import { signFaceDepth } from './parts'
 type Context = CanvasRenderingContext2D
 type Random = () => number
 
-// The front of each bay occupies one atlas tile. Glass, mullions and the
-// surrounding tiled wall share UVs between the albedo, ORM and light maps.
+// Seongsu-dong facade palette: heavy emphasis on red brick (styles 0, 2, 4, 5, 7)
+// mixed with modern knowledge-industry / office towers (styles 1, 3, 6).
 export const walls = [
-  '#c6b9a8', '#b0afa7', '#927965', '#d6d1c7',
-  '#814f42', '#bdbdb2', '#8c9592', '#d2bf9f',
+  '#aa4732', '#b4b7b5', '#963826', '#d2d0c8',
+  '#b54e37', '#883324', '#8b9596', '#c05a3f',
 ]
 
 function surface(w: number, h: number) {
@@ -34,16 +34,18 @@ function rect(c: Context, color: string | CanvasGradient, x: number, y: number, 
 }
 
 function wall(c: Context, rand: Random, style: number) {
-  const tile = [13, 32, 9, 64, 9, 16, 32, 8][style]
-  const height = [6, 24, 6, 64, 6, 16, 32, 7][style]
+  const brick = [0, 2, 4, 5, 7].includes(style)
+  const tile = brick ? [16, 0, 14, 0, 16, 14, 0, 16][style] : [13, 32, 9, 64, 9, 16, 32, 8][style]
+  const height = brick ? 7 : [6, 24, 6, 64, 6, 16, 32, 7][style]
   rect(c, walls[style], 0, 0, 256, 256)
-  for (let j = 0; j < 256; j += height) {
-    rect(c, '#2422224b', 0, j, 256, 1)
-    rect(c, '#ffffff35', 0, j + 1, 256, 1)
-    for (let i = style === 4 && j % 12 ? -tile / 2 : 0; i < 256; i += tile) {
-      rect(c, '#21191b3f', i, j, 1, height)
-      c.globalAlpha = rand() * .052
-      rect(c, rand() < .52 ? 'black' : 'white', i + 1, j, tile - 1, height)
+  for (let row = 0, j = 0; j < 256; row++, j += height) {
+    rect(c, brick ? '#d5cbc055' : '#2422224b', 0, j, 256, 1)
+    rect(c, brick ? '#2b130e48' : '#ffffff35', 0, j + 1, 256, 1)
+    const offset = brick && row % 2 ? -tile / 2 : 0
+    for (let i = offset; i < 256; i += tile) {
+      rect(c, brick ? '#c9bfb44c' : '#21191b3f', i, j, 1, height)
+      c.globalAlpha = rand() * (brick ? .14 : .052)
+      rect(c, rand() < .52 ? '#1e0b08' : '#e6a07e', i + 1, j + 1, tile - 1, height - 1)
       c.globalAlpha = 1
     }
   }
@@ -188,21 +190,22 @@ function windows(rand: Random) {
 }
 
 const hoardings = [
-  ['中央ゼミ', '受験と進学の個別指導', '高円寺校', '#00589d', '#ffffff'],
-  ['お部屋探し', '高 円 寺 不 動 産', '賃 貸', '#087768', '#fbf6d9'],
-  ['富士薬局', 'くすり ・ 化粧品', '処方せん', '#fcf6e6', '#ae181c'],
-  ['高円寺歯科', '土曜・日曜診療', '駅 徒歩１分', '#f4f6f3', '#18538f'],
-  ['カラオケ', '歌のひろば', '２４時間', '#a00e19', '#f9f3e5'],
-  ['珈琲 茶房', 'C O F F E E    &    T E A', '喫 茶', '#443024', '#f8e6ca'],
-  ['杉並信用金庫', 'S U G I N A M I   B A N K', '高円寺支店', '#f7f5ea', '#175182'],
-  ['北口商店街', 'お買物は地元で', '純 情', '#c03821', '#ffefce'],
-  ['魚市場', '産地直送・旬の肴', '大 衆 酒 場', '#f1e8cd', '#24252b'],
-  ['個別指導塾', '小学生・中学生・高校生', '無料体験', '#214d80', '#ffffed'],
-  ['古着倉庫', 'USED CLOTHING', '高円寺店', '#d7aa39', '#20252a'],
-  ['東京ホーム', 'あなたの住まいを考える', '売 買', '#ffefe1', '#077278'],
+  ['성수동 카페', 'ROASTERY & BAKERY', '연무장길', '#3a2820', '#f8ebd6'],
+  ['성수부동산', '상가 · 오피스 · 임대 전문', '02-464', '#007a45', '#fff8d6'],
+  ['아차산 약국', '처방전 조제 · 의약품', '2번출구', '#fcf8ee', '#b81d22'],
+  ['성수 치과', '야간 · 토요일 진료', '역 1분', '#f4f6f4', '#16528e'],
+  ['대림 공업사', '정밀가공 · 금속제작', '성수2가', '#233b5c', '#f4f2ea'],
+  ['성수 수제화', 'HANDMADE SHOES', '장인공방', '#5c2d20', '#faecd4'],
+  ['NH 농협', 'NONGHYUP BANK', '성수동점', '#f5f8f4', '#007c45'],
+  ['무신사 테라스', 'SEONGSU TERRACE', '복합문화', '#8f3829', '#fff7ee'],
+  ['24시 편의점', '도시락 · 커피 · 택배', '연중무휴', '#00569c', '#ffffff'],
+  ['성수 인쇄소', '옵셋 · 패키지 제작', '상담환영', '#253240', '#ffefce'],
+  ['연무장 빵집', 'ARTISAN BAKERY', '성수본점', '#c48f2e', '#1f2326'],
+  ['성수 철물', '건축자재 · 공구일체', '도소매', '#f4eee0', '#1e4d4f'],
 ]
 
 function boards() {
+  const ko = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif'
   const ctx = surface(2048, 1536)
   hoardings.forEach(([name, copy, badge, bg, fg], index) => {
     ctx.save()
@@ -223,29 +226,29 @@ function boards() {
         rect(ctx, fg, 42, 91, 191, 71)
       }
       ctx.fillStyle = fg
-      ctx.font = '900 144px "Yu Gothic", Meiryo, sans-serif'
-      ctx.fillText(name, 635, 154, 676)
-      ctx.font = 'bold 44px "Yu Gothic", Meiryo, sans-serif'
+      ctx.font = '900 132px ' + ko
+      ctx.fillText(name, 635, 150, 676)
+      ctx.font = 'bold 42px ' + ko
       ctx.fillText(copy + '    ' + badge, 635, 219, 670)
     } else if ([5, 7, 8, 10].includes(index)) {
       ctx.strokeStyle = fg
       ctx.lineWidth = 3
       ctx.strokeRect(17, 15, 990, 226)
       ctx.fillStyle = fg
-      ctx.font = 'bold 137px "Yu Mincho", serif'
-      ctx.fillText(name, 512, 156, 880)
-      ctx.font = '38px "Yu Mincho", serif'
+      ctx.font = '800 124px ' + ko
+      ctx.fillText(name, 512, 150, 880)
+      ctx.font = '600 38px ' + ko
       ctx.fillText(copy + '    /    ' + badge, 512, 217, 840)
     } else {
       rect(ctx, fg, 741, 36, 251, 165)
       ctx.fillStyle = fg
-      ctx.font = '900 157px "Yu Gothic", Meiryo, sans-serif'
-      ctx.fillText(name, 378, 158, 675)
-      ctx.font = 'bold 43px "Yu Gothic", Meiryo, sans-serif'
-      ctx.fillText(copy, 378, 225, 640)
+      ctx.font = '900 136px ' + ko
+      ctx.fillText(name, 378, 152, 675)
+      ctx.font = 'bold 42px ' + ko
+      ctx.fillText(copy, 378, 222, 640)
       ctx.fillStyle = bg
-      ctx.font = 'bold 62px "Yu Gothic", Meiryo, sans-serif'
-      ctx.fillText(badge, 866, 139, 233)
+      ctx.font = 'bold 54px ' + ko
+      ctx.fillText(badge, 866, 138, 233)
     }
     for (let i = 0; i < 1024; i += 256) {
       rect(ctx, '#18121630', i, 0, 2, 256)
@@ -266,6 +269,7 @@ function boards() {
 }
 
 function projectingSigns() {
+  const ko = '"Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif'
   const ctx = surface(1536, 512)
   hoardings.forEach(([name, , badge, bg, fg], index) => {
     ctx.save()
@@ -274,12 +278,12 @@ function projectingSigns() {
     rect(ctx, fg, 5, 5, 118, 70)
     ctx.textAlign = 'center'
     ctx.fillStyle = bg
-    ctx.font = 'bold 30px "Yu Gothic", Meiryo, sans-serif'
-    ctx.fillText(badge, 64, 51, 109)
+    ctx.font = 'bold 26px ' + ko
+    ctx.fillText(badge, 64, 50, 109)
     ctx.fillStyle = fg
-    const chars = Array.from(name.replace(' ', ''))
+    const chars = Array.from(name.replace(/\s+/g, ''))
     const step = 413 / chars.length
-    ctx.font = `bold ${Math.min(98, step)}px "Yu Gothic", Meiryo, sans-serif`
+    ctx.font = `bold ${Math.min(88, step)}px ` + ko
     chars.forEach((letter, i) => ctx.fillText(letter, 64, 77 + (i + .86) * step))
     ctx.restore()
   })

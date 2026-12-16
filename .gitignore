@@ -3,3 +3,6 @@ dist/
 .cache/
 /previews/
 *.log
+.DS_Store
+screenshots/
+ref/

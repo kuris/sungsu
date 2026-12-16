@@ -1,8 +1,9 @@
 import * as T from 'three'
 import { asin, atan, clamp, float, renderGroup, smoothstep, texture, uniform, vec2 } from 'three/tsl'
 
-export const sunDir = new T.Vector3(.55,.245,-.8).normalize()
-export const solarPower = new T.Color(15.8,9.18,4.77)
+// 17:24 western sunset looking along Seongsu Station's E-W tracks toward Ttukseom (-Z)
+export const sunDir = new T.Vector3(.32,.195,-.927).normalize()
+export const solarPower = new T.Color(17.2,8.4,3.85)
 // The summer sun sits high behind the viewer's right shoulder. Keep its
 // direction identical in the HDR sky, probe bake, shadows and water.
 export const summerSun = new T.Vector3(.729,1,.534).normalize()

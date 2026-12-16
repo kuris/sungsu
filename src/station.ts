@@ -11,9 +11,10 @@ const metal = paint(0x989c9a,.34,.72)
 const steel = paint(0x575b59,.55,.53)
 const enamel = paint(0xb8b6a9,.52,.31)
 const rubber = paint(0x282928,.6,.12)
-const ochre = paint(0xc47732,.34,.055)
-const amber = paint(0xd38f43,.35,.05)
-const straw = paint(0xcead79,.4,.055)
+// Seoul Metro standard brushed stainless-steel platform benches + Line 2 dark-green end seats
+const benchStainless = paint(0xc6ccca,.28,.78)
+const benchAlt = paint(0xb4bcba,.32,.74)
+const benchAccent = paint(0x1f7a4a,.44,.22)
 
 function display(parent: Group,z: number, papers: Material[], index: number) {
   if(parent.position.x===0)block(0,z,.55,1.997)
@@ -115,7 +116,7 @@ function seating(parent: Group, z: number, count: number, seat: BufferGeometry, 
     box(row,metal,0,.342,.373,length+.038,.019,.025)
     for(let i=0;i<count;i++) {
       const x=(i-(count-1)*.5)*.53
-      const mesh=new Mesh(seat,i===0||i===count-1?tint:((i+side)%2 ? ochre:amber))
+      const mesh=new Mesh(seat,i===0||i===count-1?tint:((i+side)%2 ? benchStainless:benchAlt))
       mesh.position.set(x,0,0)
       row.add(mesh)
       box(row,steel,x,.386,.245,.285,.044,.199)
@@ -135,11 +136,12 @@ function seating(parent: Group, z: number, count: number, seat: BufferGeometry, 
 }
 
 function newspaper(g: Group) {
+  const ko = '"Apple SD Gothic Neo","Malgun Gothic",sans-serif'
   const print = label(480,680,c=>{
     rect(c,'#cec7b3',0,0,480,680)
-    txt(c,'中 央 日 報',242,64,73,ink,700,mincho)
+    txt(c,'서 울 일 보',242,64,68,ink,800,ko)
     rect(c,ink,18,119,444,3)
-    txt(c,'夕刊   文化・芸能      東京版',239,148,23)
+    txt(c,'석간   도시 · 문화      성수동 특집',239,148,22,ink,700,ko)
     rect(c,ink,18,172,444,6)
     rect(c,'#75838a',32,195,197,133)
     rect(c,'#333837',32,275,197,53)
@@ -148,7 +150,7 @@ function newspaper(g: Group) {
       const n=rand()*80
       rect(c,i%2?'#323736':'#656560',33+i*6,289-n,8,n)
     }
-    Array.from('商店街に夏の足音').forEach((ch,i)=>txt(c,ch,398,234+i*53,51,ink,700,mincho))
+    Array.from('성수동 붉은벽돌').forEach((ch,i)=>txt(c,ch,398,234+i*56,48,ink,800,ko))
     for(let x=24;x<338;x+=20) {
       for(let y=x<230?356:204;y<645;y+=15) {
         if(rand()>.1) rect(c,'#504a40',x,y,12,rand()*6+4)
@@ -157,6 +159,32 @@ function newspaper(g: Group) {
   })
   box(g,paint(0xaf9d7e),.374,.449,-3.97,.22,.012,.165,0,.17,.142)
   sheet(g,print,.374,.458,-3.97,.165,.22,Math.PI/2+.17,-Math.PI/2-.142)
+}
+
+// Korean subway red fire hydrant & emergency equipment cabinet (소화전함)
+function fireHydrant(parent: Group, z: number) {
+  const g = group(parent, 0, 0, z)
+  const red = paint(0xc62018, .38, .22)
+  const face = label(320, 512, c => {
+    const ko = '"Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    rect(c, '#c62018', 0, 0, 320, 512)
+    rect(c, '#ffffff', 14, 14, 292, 484)
+    rect(c, '#c62018', 22, 22, 276, 468)
+    rect(c, '#ffffff', 42, 54, 236, 92)
+    txt(c, '소 화 전', 160, 102, 58, '#c62018', 900, ko)
+    txt(c, 'FIRE HYDRANT', 160, 186, 26, '#ffffff', 800, 'Arial,sans-serif')
+    rect(c, '#ffcf10', 60, 224, 200, 12)
+    txt(c, '화재 시 문을 열고', 160, 290, 26, '#fff6e8', 700, ko)
+    txt(c, '호스를 사용하세요', 160, 330, 26, '#fff6e8', 700, ko)
+    rect(c, '#921510', 110, 392, 100, 58)
+    txt(c, '119', 160, 422, 34, '#ffffff', 900, 'Arial,sans-serif')
+  }, .08)
+  box(g, metal, 0, .72, 0, .44, 1.44, .32)
+  box(g, red, 0, .72, 0, .40, 1.38, .34)
+  for (const s of [-1, 1]) {
+    sheet(g, face, s * .224, .72, 0, .30, 1.30, s * Math.PI / 2)
+  }
+  block(0, z, .48, .38)
 }
 
 function umbrella(g: Group,x: number,z: number, rotation: number) {
@@ -184,15 +212,16 @@ export async function buildStation(scene: Group,local: Group) {
   const prints = await posters()
   await yieldPage()
   const g = group(scene,0,0,0)
-  g.name = '高円寺・駅設備'
+  g.name = '성수역・승강장설비'
   installSigns(g)
   await yieldPage()
   installVending(g)
   await yieldPage()
   const seat=shell()
-  for(const z of [-44,-20,-4,28,44]) seating(local,z,6,seat,straw)
+  for(const z of [-44,-20,-4,28,44]) seating(local,z,6,seat,benchAccent)
   for(const [i,z] of [-35,-28,-11,5,12,20,35].entries())display(local,z,prints,i%4)
-  for (const z of [-43.84,-34.8,-4,20.33,35.7,45.6]) seating(g,z,5,seat,z<0 ? straw:amber)
+  for (const z of [-43.84,-34.8,-4,20.33,35.7,45.6]) seating(g,z,5,seat,benchAccent)
+  for (const z of [-24.5, -0.5, 23.5]) fireHydrant(g, z)
   newspaper(g)
   umbrella(g,.394,7.917,-.3)
   umbrella(g,-.171,-2.483,-Math.PI/2)
