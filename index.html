@@ -40,11 +40,14 @@
     #loading.failed #status{max-width:360px;letter-spacing:.02em;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
     #guide,#reflections,#returnHint{position:fixed;background:#111412ac;border:1px solid #ffffff30;border-radius:7px;box-shadow:0 2px 20px #0002;backdrop-filter:blur(12px);font-size:12px;letter-spacing:.06em;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;white-space:nowrap}
     #reflections{top:max(28px,calc(12px + env(safe-area-inset-top)));right:max(28px,calc(12px + env(safe-area-inset-right)))}
-    #guide,#returnHint{bottom:max(28px,calc(12px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%)}
-    #guide{display:flex;align-items:center;gap:21px;padding:10px 17px}
+    #guide,#returnHint{bottom:max(20px,calc(12px + env(safe-area-inset-bottom)));left:50%;transform:translateX(-50%);max-width:calc(100vw - 28px)}
+    #guide{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;width:max-content;gap:8px 14px;padding:9px 16px;border-radius:10px;line-height:1.35}
     #loading.failed~#guide,.ready .preview,body:not(.ready) .play{display:none}
-    kbd{font:500 11px Arial;letter-spacing:.09em;padding:3px 5px;border-radius:3px;margin-right:6px;box-shadow:inset 0 0 0 1px #ffffff80}
-    #guide>span:first-of-type{display:flex;align-items:center;gap:9px;font-weight:600}
+    kbd{font:600 11px Arial;letter-spacing:.06em;padding:2px 6px;border-radius:4px;margin-right:5px;box-shadow:inset 0 0 0 1px #ffffff70;background:#ffffff12}
+    #guide>span{display:inline-flex;align-items:center}
+    #guide>button{padding:3px 8px;border-radius:5px;background:#ffce9118;border:1px solid #ffce9145;transition:background .15s,border-color .15s,color .15s}
+    #guide>button:hover,#guide>button:focus-visible{background:#ffce9130;border-color:#ffce91aa;color:#fff}
+    #guide>span:first-of-type{gap:6px;font-weight:600}
     i{width:13px;height:19px;border:1.4px solid white;border-radius:9px;display:inline-block;position:relative}
     i:after{content:'';width:2px;height:5px;position:absolute;left:4px;top:2px;background:white;border-radius:2px}
     .ready #loading{opacity:0}
@@ -63,7 +66,7 @@
     .methods button{justify-content:center;min-width:51px;padding:5px 9px;line-height:16px;border-radius:4px;color:#f6f3ed}
     .methods button:hover{background:#ffffff21}
     .methods button[aria-pressed=true]{color:#22170e;background:#ffce91;font-weight:600}
-    @media(max-width:960px){#guide{width:max-content;max-width:calc(100% - 32px);flex-wrap:wrap;justify-content:center;gap:12px 16px}}
+    @media(max-width:960px){#guide{gap:8px 12px;padding:8px 12px;font-size:11px}}
     #date{position:fixed;top:max(28px,calc(12px + env(safe-area-inset-top)));left:50%;display:flex;align-items:center;gap:15px;color:#fff9eb;filter:drop-shadow(0 2px 5px #000b);pointer-events:none;opacity:0;transform:translate(-50%,-5px);transition:opacity .62s,transform .75s}
     #year{font:500 28px Consolas,monospace;letter-spacing:.13em}
     #era{border-left:1px solid #fff9ebaa;padding:3px 0 3px 15px;font-size:13px;letter-spacing:.21em}
@@ -147,28 +150,28 @@
   </div>
   <div id="guide">
     <button id="cross" aria-keyshortcuts="T" disabled>
-      <kbd>T</kbd><span class="preview" lang="ko">연도 전환 · Switch Years</span><span class="preview" lang="en">Switch years</span>
+      <kbd>T</kbd><span class="preview" lang="ko">연도 전환</span><span class="preview" lang="en">Switch years</span>
       <span class="play" id="destination"></span>
     </button>
     <button id="viewToggle" aria-keyshortcuts="V">
-      <kbd>V</kbd><span lang="ko">시점 전환 · Street/Platform</span><span lang="en">Street / Platform</span>
+      <kbd>V</kbd><span lang="ko">시점 전환</span><span lang="en">Street / Platform</span>
     </button>
-    <span><kbd>1–6</kbd><span lang="ko">층·장소 이동 · Spots</span><span lang="en">Spots 1–6</span></span>
+    <span><kbd>1–6</kbd><span lang="ko">장소 이동</span><span lang="en">Spots 1–6</span></span>
     <span>
       <i></i>
-      <span class="preview" lang="ko">마우스 시점 · Look</span><span class="preview" lang="en">Look around</span>
-      <span class="play" lang="ko">클릭하여 시작 · Click</span><span class="play" lang="en">Click to start</span>
+      <span class="preview" lang="ko">마우스 시점</span><span class="preview" lang="en">Look around</span>
+      <span class="play" lang="ko">클릭하여 시작</span><span class="play" lang="en">Click to start</span>
     </span>
-    <span><kbd>WASD</kbd><span lang="ko">이동 · Move</span><span lang="en">Move</span></span>
-    <span><kbd>Shift</kbd><span lang="ko">빠르게 · Sprint</span><span lang="en">Walk faster</span></span>
-    <span><kbd>C</kbd><span lang="ko">앉기 · Crouch</span><span lang="en">Crouch</span></span>
-    <span><kbd>R</kbd><span lang="ko">초기화 · Reset</span><span lang="en">Restart</span></span>
-    <span><kbd>M</kbd><span lang="ko">음소거 · Mute</span><span lang="en">Mute</span></span>
-    <span><kbd>P</kbd><span lang="ko">성능 · Stats</span><span lang="en">Stats</span></span>
-    <span><kbd>H</kbd><span lang="ko">도움말 · Help</span><span lang="en">Controls</span></span>
+    <span><kbd>WASD</kbd><span lang="ko">이동</span><span lang="en">Move</span></span>
+    <span><kbd>Shift</kbd><span lang="ko">달리기</span><span lang="en">Sprint</span></span>
+    <span><kbd>C</kbd><span lang="ko">앉기</span><span lang="en">Crouch</span></span>
+    <span><kbd>R</kbd><span lang="ko">초기화</span><span lang="en">Reset</span></span>
+    <span><kbd>M</kbd><span lang="ko">음소거</span><span lang="en">Mute</span></span>
+    <span><kbd>P</kbd><span lang="ko">성능</span><span lang="en">Stats</span></span>
+    <span><kbd>H</kbd><span lang="ko">도움말</span><span lang="en">Help</span></span>
   </div>
   <button id="returnHint" aria-keyshortcuts="T">
-    <span lang="ko"><kbd>T</kbd>키를 눌러 2026년 성수역으로 돌아가기 · Return to 2026</span>
+    <span lang="ko"><kbd>T</kbd>2026년 성수역으로 돌아가기</span>
     <span lang="en">Press <kbd>T</kbd> to return to 2026</span>
   </button>
   <div id="touchUI" aria-hidden="true">
