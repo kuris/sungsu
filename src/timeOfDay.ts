@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { solarPower, sunDir, summerPower, summerSun } from './daylight'
 import { timeAtmosphere } from './illumination'
+import { transit } from './transit'
 
 export interface TimePreset {
   hours: number
@@ -96,13 +97,13 @@ export function createTimeOfDay(
   const dayHemiPresent = new T.HemisphereLight(0xaad0ff, 0x6c6860, 0)
   present.scene.add(dayHemiPresent)
 
-  // 2026 Night artificial lighting pools (intensity = base * nightFactor)
-  const nightLights: { light: T.PointLight; base: number }[] = []
-  const addNightLight = (color: number, intensity: number, dist: number, decay: number, x: number, y: number, z: number) => {
+  // 2026/2000 Night artificial lighting pools (intensity = base * nightFactor)
+  const nightLights: { light: T.PointLight; base: number; street: boolean; baseColor: T.Color }[] = []
+  const addNightLight = (color: number, intensity: number, dist: number, decay: number, x: number, y: number, z: number, street = false) => {
     const l = new T.PointLight(color, 0, dist, decay)
     l.position.set(x, y, z)
     present.scene.add(l)
-    nightLights.push({ light: l, base: intensity })
+    nightLights.push({ light: l, base: intensity, street, baseColor: new T.Color(color) })
   }
 
   // 3F Main & Opposite Platform fluorescent overhead pools
@@ -111,11 +112,11 @@ export function createTimeOfDay(
     addNightLight(0xeef5ff, 18, 20, 1.4, -12.075, 3.35, pz)
   }
 
-  // 1F Achasan-ro streetlights (both sides + center viaduct underpass)
+  // 1F Achasan-ro streetlights (both sides + center viaduct underpass; shifts to warm orange sodium in 2000!)
   for (const sz of [-34, -18, -2, 14, 30]) {
-    addNightLight(0xffcf84, 38, 26, 1.4, 11.4, -5.8, sz)
-    addNightLight(0xffd290, 38, 26, 1.4, -18.8, -5.8, sz)
-    addNightLight(0xfff0d6, 24, 24, 1.45, -3.5, -5.6, sz)
+    addNightLight(0xffcf84, 38, 26, 1.4, 11.4, -5.8, sz, true)
+    addNightLight(0xffd290, 38, 26, 1.4, -18.8, -5.8, sz, true)
+    addNightLight(0xfff0d6, 24, 24, 1.45, -3.5, -5.6, sz, true)
   }
 
   // 1F Musinsa Terrace, Exit 4 & Seongsu cafe/shopfront warm neon & window glow
@@ -176,7 +177,9 @@ export function createTimeOfDay(
     }
     if (hudTimelapse) hudTimelapse.hidden = !timelapse
     if (loadingClock) loadingClock.textContent = str
-    document.title = `성수역 ${str} | Seongsu Station`
+    const yr = transit.age.value > .5 ? 2126 : transit.era
+    const nextTitle = `성수역 ${yr} · ${str} | Seongsu Station`
+    if (document.title !== nextTitle) document.title = nextTitle
   }
 
   function setHours(h: number, instant = false) {
@@ -378,9 +381,14 @@ export function createTimeOfDay(
         futureStars.mat.opacity = op
       }
 
-      // 2026 Automatic Night Lighting (19:00 ~ 05:30): streetlights, platform LEDs, train & shopfront emissives
+      // 2026/2000 Automatic Night Lighting (19:00 ~ 05:30): 2000 shifts 1F streetlights to retro orange sodium vapor!
+      const is2000 = transit.era === 2000
       for (const item of nightLights) {
         item.light.intensity = item.base * nightFactor
+        if (item.street) {
+          if (is2000) item.light.color.setHex(0xff8e2c)
+          else item.light.color.copy(item.baseColor)
+        }
       }
       const emBoost = 1.0 + nightFactor * 2.15
       for (const item of emissiveCache) {

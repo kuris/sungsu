@@ -156,7 +156,10 @@ function signal(group: Group, plates: ReturnType<typeof label>, index: number) {
 }
 
 export function buildRails(scene: Group) {
-  buildGates(scene)
+  const psdGroup = new Group()
+  psdGroup.userData.eraTag = '2026'
+  scene.add(psdGroup)
+  buildGates(psdGroup)
   buildTrack(scene)
   for (let i = -6; i <= 6; i++) {
     const z = 30 * i

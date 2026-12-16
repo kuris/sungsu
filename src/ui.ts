@@ -1,5 +1,6 @@
 import { waterSSR } from './waterline'
 import { isMobile } from './device'
+import { transit } from './transit'
 
 const messages={
   ko:{
@@ -7,8 +8,8 @@ const messages={
     touch:{crouch:'앉기',mute:'음소거',restart:'초기화',perf:'성능'},
     canvas:'서울 2호선 성수역 고가 승강장. 클릭하여 시작하고 마우스로 둘러보세요. WASD 이동, Shift 빠르게 걷기, C 앉기, T 2026/2126 전환, R 초기화, M 음소거, P 성능 표시, H 조작 안내, Esc 마우스 해제. 2126년 모드에서는 F로 수면 반사를 전환할 수 있습니다.',
     nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126년 여름 | Seongsu Station 2126',
-    now:'2026 현재 · Present',future:'2126 침수 · 100 Years Later',station:'성수역 · Seongsu',
-    forward:'2126년으로 전환 · Go to 2126',back:'2026년 현재로 · Back to 2026',
+    now:'2026 현재 · Present',past:'2000 공단 시절 · Industrial',future:'2126 침수 · 100 Years Later',station:'성수역 · Seongsu',
+    to2126:'2126년 폐허로 · Go to 2126',to2000:'2000년 공단 시절로 · Go to 2000',to2026:'2026년 현재로 · Back to 2026',
     webgpu:'WebGPU를 시작할 수 없습니다. WebGPU 지원 브라우저와 하드웨어 가속을 활성화해 주세요.',
     hdr:'이 장면은 HDR 렌더링을 지원하는 GPU가 필요합니다.',
     lost:'초기화 중 GPU 연결이 끊어졌습니다. 페이지를 새로고침해 주세요.',
@@ -20,7 +21,8 @@ const messages={
     touch:{crouch:'Crouch',mute:'Mute',restart:'Restart',perf:'Stats'},
     canvas:'Seongsu Station Line 2 platform. Click to start. Look around with the mouse. Use WASD to move, Shift to walk faster, C to crouch, T to switch years, R to restart, M to mute, P to toggle stats, H to show controls, and Esc to release the mouse. In 2126, press F to switch water reflections.',
     nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126 | Seongsu Station 2126',
-    now:'Present day',future:'100 years later',station:'Seongsu',forward:'Travel to 2126',back:'Back to 2026',
+    now:'Present day',past:'2000 Industrial',future:'100 years later',station:'Seongsu',
+    to2126:'Travel to 2126',to2000:'Travel to 2000',to2026:'Back to 2026',
     webgpu:'WebGPU could not start. Use a WebGPU-capable browser with hardware acceleration enabled.',
     hdr:'This scene requires a GPU that supports HDR rendering.',
     lost:'The graphics context was lost during startup. Reload the page to try again.',
@@ -54,7 +56,7 @@ export function stationUI(startInFuture:boolean){
   const loading=document.getElementById('loading')!
   const line=loading.querySelector<HTMLElement>('.line')!
   let text=messages.ko
-  let age=startInFuture?1:0, future=startInFuture, finish=0
+  let age=startInFuture?1:0, future=startInFuture, lastEra=transit.era, finish=0
   let crossed=startInFuture
   let failure:StartupError | 'load' | undefined
   let peekTimer=0
@@ -76,13 +78,13 @@ export function stationUI(startInFuture:boolean){
     reflections.hidden=age===0
     if(age===1)crossed=true
     mobileCross.hidden=!crossed
-    year.textContent=String(2026+Math.round(age*100))
-    era.textContent=age===1?text.future:age===0?text.now:text.station
-    const dest=future?text.back:text.forward
+    const curEra=transit.era
+    const dispYear=age>.02?2026+Math.round(age*100):curEra
+    year.textContent=String(dispYear)
+    era.textContent=age===1?text.future:age===0?(curEra===2000?text.past:text.now):text.station
+    const dest=curEra===2026?text.to2126:curEra===2126?text.to2000:text.to2026
     next.textContent=dest
     mobileCross.textContent=dest
-    const title=age>=.5?text.futureTitle:text.nowTitle
-    if(document.title!==title)document.title=title
   }
 
   function localize(){
@@ -146,12 +148,13 @@ export function stationUI(startInFuture:boolean){
       line.setAttribute('aria-valuenow',String(Math.round(percent)))
     },
     display(t:number,value:number,target:boolean){
-      if(age!==value||future!==target){
+      if(age!==value||future!==target||lastEra!==transit.era){
         // Only a completed crossing can prompt. Loading directly in 2126 doesn't count.
         returnHint.classList.toggle('show',value===1 && target && !travelUsed)
         finish=t+2.15
         age=value
         future=target
+        lastEra=transit.era
         updateTime()
       }
       document.body.classList.toggle('travel',t<finish)

@@ -17,20 +17,27 @@ export const transit={
   seconds:-1,
   impactZ:0,
   future:false,
+  era:2026 as 2000|2026|2126,
   manual:true,
   age:uniform(0),
-  // Manual travel takes priority, including during a crossing. Travelling
-  // back leaves the train timetable running without rearming the event.
-  travel(){
-    this.future=!this.future
+  setEra(next:2000|2026|2126){
+    this.era=next
+    this.future=next===2126
+    if(next!==2126 && this.age.value===0) this.age.value=0
     this.triggered=true
     this.manual=true
+  },
+  // 3-era circular loop: 2000 (Industrial) -> 2026 (Present) -> 2126 (Flooded Ruins) -> 2000
+  travel(){
+    const next:2000|2026|2126=this.era===2026?2126:this.era===2126?2000:2026
+    this.setEra(next)
   },
   // Uniform shared by the station, sky, particles and lens.
   // x: seconds from crossing, y: loss of daylight, z: disk size, w: crossing Z.
   field:uniform(new Vector4(-1,0,0,0)).setGroup(renderGroup),
   velocity:uniform(trainSpeed),
   restart(){
+    this.era=2026
     this.future=false
     this.manual=true
     this.age.value=0

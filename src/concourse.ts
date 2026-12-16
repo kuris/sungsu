@@ -627,36 +627,46 @@ export function buildConcourse(root: T.Group) {
   }
 
   // Span A (starts cleanly outside the station vestibule at x = 11.75 so ZERO diagonal wall intrudes into the 2F doorway!)
+  // Wrapped in eraTag = '2026' so the Musinsa Terrace Skybridge vanishes cleanly in 2000 industrial mode!
+  const skybridgeG = new T.Group()
+  skybridgeG.name = '무신사테라스・연결육교'
+  skybridgeG.userData.eraTag = '2026'
+  g.add(skybridgeG)
+  const buildBridgeSpan2026 = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, stepDrop: number) => {
+    const prev = g.children.length
+    buildBridgeSpan(ax, ay, az, bx, by, bz, stepDrop)
+    while (g.children.length > prev) skybridgeG.add(g.children[prev])
+  }
   const mx = 16.4, my = -5.08, mz = -14.8
-  buildBridgeSpan(11.75, -4.85, -23.0, mx, my, mz, .06)
-  buildBridgeSpan(mx, my, mz, 21.9, -5.45, -5.8, .22)
+  buildBridgeSpan2026(11.75, -4.85, -23.0, mx, my, mz, .06)
+  buildBridgeSpan2026(mx, my, mz, 21.9, -5.45, -5.8, .22)
 
   // Seongsu Station-side hollow sealed connection vestibule tube docking cleanly into East Landing (z = -24.5)
-  box(g, panelClad, 11.35, -4.85 + 2.42, -24.2, 2.2, .28, 3.8)
-  box(g, panelClad, 11.35, -4.85 + 1.05, -26.18, 2.0, 2.45, .22)
-  box(g, panelClad, 11.35, -4.85 + 1.05, -22.82, 1.4, 2.45, .22)
-  box(g, bridgeFloor, 11.35, -4.85 - .04, -24.2, 2.3, .08, 3.6)
-  box(g, steelTruss, 11.35, -4.85 - .38, -24.2, 2.2, .62, 3.7)
+  box(skybridgeG, panelClad, 11.35, -4.85 + 2.42, -24.2, 2.2, .28, 3.8)
+  box(skybridgeG, panelClad, 11.35, -4.85 + 1.05, -26.18, 2.0, 2.45, .22)
+  box(skybridgeG, panelClad, 11.35, -4.85 + 1.05, -22.82, 1.4, 2.45, .22)
+  box(skybridgeG, bridgeFloor, 11.35, -4.85 - .04, -24.2, 2.3, .08, 3.6)
+  box(skybridgeG, steelTruss, 11.35, -4.85 - .38, -24.2, 2.2, .62, 3.7)
 
   // Mid-span stepped metallic landing joint + heavy twin H-steel portal pier grounded on concrete plinth
-  box(g, panelClad, mx, my + 2.48, mz, 3.85, .28, 3.85)
-  box(g, steelTruss, mx, my - .42, mz, 3.45, .74, 3.45)
+  box(skybridgeG, panelClad, mx, my + 2.48, mz, 3.85, .28, 3.85)
+  box(skybridgeG, steelTruss, mx, my - .42, mz, 3.45, .74, 3.45)
   for (const [ox, oz] of [[-1.05, .85], [1.05, -.85]] as const) {
-    box(g, steelTruss, mx + ox, (groundY + my - .7) * .5, mz + oz, .36, (my - .7) - groundY, .36)
-    box(g, paint(0x5a5e60, .82), mx + ox, groundY + .28, mz + oz, .68, .56, .68)
+    box(skybridgeG, steelTruss, mx + ox, (groundY + my - .7) * .5, mz + oz, .36, (my - .7) - groundY, .36)
+    box(skybridgeG, paint(0x5a5e60, .82), mx + ox, groundY + .28, mz + oz, .68, .56, .68)
   }
-  box(g, steelTruss, mx, my - 1.15, mz, 2.6, .34, 2.2)
+  box(skybridgeG, steelTruss, mx, my - 1.15, mz, 2.6, .34, 2.2)
 
   // Musinsa Terrace-side heavy cantilevered steel-and-glass reception portal & wall-anchored structural brackets
   const bx = 22.05, by = -5.45, bz = -5.8
-  box(g, panelClad, bx, by + 2.38, bz, 2.1, .34, 4.4)
-  box(g, steelTruss, bx, by - .42, bz, 2.0, .72, 4.2)
-  box(g, bridgeFloor, bx - .2, by - .04, bz, 1.8, .08, 3.4)
+  box(skybridgeG, panelClad, bx, by + 2.38, bz, 2.1, .34, 4.4)
+  box(skybridgeG, steelTruss, bx, by - .42, bz, 2.0, .72, 4.2)
+  box(skybridgeG, bridgeFloor, bx - .2, by - .04, bz, 1.8, .08, 3.4)
   for (const sz of [-1.85, 1.85]) {
-    box(g, panelClad, bx, by + 1.05, bz + sz, 1.95, 2.4, .28)
+    box(skybridgeG, panelClad, bx, by + 1.05, bz + sz, 1.95, 2.4, .28)
     // Grounded steel support columns & diagonal wall-anchor knee struts right against the red-brick facade
-    box(g, steelTruss, bx - .35, (groundY + by - .7) * .5, bz + sz, .32, (by - .7) - groundY, .32)
-    box(g, paint(0x5a5e60, .82), bx - .35, groundY + .24, bz + sz, .58, .48, .58)
-    rod(g, steelTruss, bx + .15, by - 2.15, bz + sz, bx - 1.25, by - .72, bz + sz, .11, 8)
+    box(skybridgeG, steelTruss, bx - .35, (groundY + by - .7) * .5, bz + sz, .32, (by - .7) - groundY, .32)
+    box(skybridgeG, paint(0x5a5e60, .82), bx - .35, groundY + .24, bz + sz, .58, .48, .58)
+    rod(skybridgeG, steelTruss, bx + .15, by - 2.15, bz + sz, bx - 1.25, by - .72, bz + sz, .11, 8)
   }
 }

@@ -238,9 +238,31 @@ async function combine(batch:Batch) {
   return new T.Mesh(geo,material)
 }
 
+function getEraTag(o:T.Object3D):string {
+  let cur:T.Object3D|null=o
+  while(cur){
+    if(cur.userData?.eraTag) return cur.userData.eraTag as string
+    cur=cur.parent
+  }
+  return ''
+}
+
 export async function batchScene(root:T.Group) {
-  const batches=new Map<string,Batch>()
+  const batches=new Map<string,Batch & {eraTag:string}>()
   const world=new T.Group()
+  const eraGroups=new Map<string,T.Group>()
+  const getTarget=(tag:string)=>{
+    if(!tag) return world
+    let g=eraGroups.get(tag)
+    if(!g){
+      g=new T.Group()
+      g.name=`era-${tag}-only`
+      if(tag==='2000') g.visible=false
+      eraGroups.set(tag,g)
+      world.add(g)
+    }
+    return g
+  }
   const candidates:StaticMesh[]=[]
   const atlasCandidates=new Set<T.CanvasTexture>()
   const disqualified=new Set<T.CanvasTexture>()
@@ -252,7 +274,7 @@ export async function batchScene(root:T.Group) {
       const instance=o.clone(false)
       instance.matrix.copy(o.matrixWorld)
       instance.matrixAutoUpdate=false
-      world.add(instance)
+      getTarget(getEraTag(o)).add(instance)
       return
     }
     candidates.push(o as StaticMesh)
@@ -267,6 +289,7 @@ export async function batchScene(root:T.Group) {
 
   for(const o of candidates){
     const m=o.material
+    const eraTag=getEraTag(o)
     const tint=m instanceof T.MeshStandardMaterial && !m.map && !m.emissiveIntensity &&
       !m.transparent && !m.vertexColors && !m.normalMap && !m.alphaMap && !m.userData.finish && !m.userData.organic
     const slot=isAtlasMaterial(m) && atlasCandidates.has(m.map as T.CanvasTexture)
@@ -275,7 +298,7 @@ export async function batchScene(root:T.Group) {
       const sm=m as T.MeshStandardMaterial
       const hasEm=!!(sm.emissiveMap && sm.emissiveIntensity>0)
       const key=[
-        'atlas',slot.id,sm.userData.finish||'',sm.side,sm.polygonOffset,sm.polygonOffsetUnits,
+        eraTag,'atlas',slot.id,sm.userData.finish||'',sm.side,sm.polygonOffset,sm.polygonOffsetUnits,
         sm.roughness,sm.metalness,sm.color.getHex(),hasEm?1:0
       ].join('/')
       if(!batches.has(key)){
@@ -293,7 +316,7 @@ export async function batchScene(root:T.Group) {
           emissiveIntensity:hasEm?1:0
         })
         material.userData={...sm.userData,atlasEmissive:hasEm}
-        batches.set(key,{meshes:[],material,tint:false,atlasSlots:new Map(),emissiveAttr:hasEm})
+        batches.set(key,{meshes:[],material,tint:false,atlasSlots:new Map(),emissiveAttr:hasEm,eraTag})
       }
       const b=batches.get(key)!
       b.atlasSlots!.set(sm.map as T.CanvasTexture,slot)
@@ -304,27 +327,27 @@ export async function batchScene(root:T.Group) {
       m.emissive.getHex()===m.color.getHex() && !m.emissiveMap &&
       !m.transparent && !m.vertexColors && !m.normalMap && !m.alphaMap && !m.userData.finish && !m.userData.organic
     if(paintEm){
-      const key='paintEm/'+m.side
+      const key=eraTag+'/paintEm/'+m.side
       if(!batches.has(key)){
         const material=new T.MeshStandardMaterial({side:m.side,vertexColors:true,emissive:0xffffff,emissiveIntensity:1})
         material.userData={finish:'paint',paintEmissive:true}
-        batches.set(key,{meshes:[],material,tint:true,emissiveAttr:true})
+        batches.set(key,{meshes:[],material,tint:true,emissiveAttr:true,eraTag})
       }
       batches.get(key)!.meshes.push(o)
       continue
     }
-    const key=tint ? 'paint/'+m.side : m.uuid
+    const key=eraTag+'/'+(tint ? 'paint/'+m.side : m.uuid)
     if(!batches.has(key)) {
       const material=tint?new T.MeshStandardMaterial({side:m.side,vertexColors:true}):m
       if(tint)material.userData.finish='paint'
-      batches.set(key,{meshes:[],material,tint})
+      batches.set(key,{meshes:[],material,tint,eraTag})
     }
     batches.get(key)!.meshes.push(o)
   }
   await yieldPage()
   let last=performance.now()
   for(const batch of batches.values()){
-    world.add(await combine(batch))
+    getTarget(batch.eraTag).add(await combine(batch))
     if(performance.now()-last>16){
       await yieldPage()
       last=performance.now()

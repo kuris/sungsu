@@ -28,7 +28,9 @@ import { createWeatherSystem } from './weather'
 import { createTimeOfDay } from './timeOfDay'
 
 const params=new URLSearchParams(location.search)
-const startInFuture=params.get('year')==='2126'
+const startYear=params.get('year')
+const startInFuture=startYear==='2126'
+const startIn2000=startYear==='2000'
 const showPerf=params.get('perf')==='1'
 const ui=stationUI(startInFuture)
 
@@ -131,9 +133,19 @@ async function boot() {
   window.addEventListener('seongsu-mute',e=>{
     weatherSys.setMuted(Boolean((e as CustomEvent<boolean>).detail))
   })
+  const era2026Group=model.getObjectByName('era-2026-only')
+  const era2000Group=model.getObjectByName('era-2000-only')
+  ;(window as unknown as {__setEra?:(y:2000|2026|2126)=>void}).__setEra=(y)=>{
+    transit.setEra(y)
+    if(y===2126) transit.age.value=1
+    else transit.age.value=0
+  }
   if(startInFuture){
-    transit.travel()
+    transit.setEra(2126)
     transit.age.value=1
+  } else if(startIn2000){
+    transit.setEra(2000)
+    transit.age.value=0
   }
   function layout() {
     const vw=window.visualViewport?.width??innerWidth
@@ -172,6 +184,8 @@ async function boot() {
     }
     elapsed+=dt
     transit.advance(dt,camera.position.z)
+    if(era2026Group) era2026Group.visible=transit.era!==2000
+    if(era2000Group) era2000Group.visible=transit.era===2000
     breeze.value=elapsed
     ui.display(elapsed,transit.age.value,transit.future)
     dustTime+=dt*(transit.running?transit.velocity.value/trainSpeed:1)
