@@ -22,6 +22,7 @@ function isSheltered(x: number, y: number, z: number): boolean {
   return false
 }
 
+// Soft radial snowflake texture
 function makeSnowTex() {
   const c = document.createElement('canvas')
   c.width = c.height = 64
@@ -37,17 +38,98 @@ function makeSnowTex() {
   return tex
 }
 
-// Build a crossed-quad snowflake geometry so InstancedMesh flakes are visible from any angle in WebGPU
-function makeFlakeGeometry() {
+// Realistic motion-blurred tapered raindrop streak texture (bright droplet head at bottom, soft feathered tail upward)
+function makeRainStreakTex() {
+  const c = document.createElement('canvas')
+  c.width = 16
+  c.height = 128
+  const ctx = c.getContext('2d')!
+  const vGrad = ctx.createLinearGradient(0, 0, 0, 128)
+  vGrad.addColorStop(0.0, 'rgba(205,228,248,0.0)')
+  vGrad.addColorStop(0.35, 'rgba(218,236,252,0.32)')
+  vGrad.addColorStop(0.82, 'rgba(236,246,255,0.78)')
+  vGrad.addColorStop(0.95, 'rgba(255,255,255,0.95)')
+  vGrad.addColorStop(1.0, 'rgba(220,238,255,0.0)')
+  ctx.fillStyle = vGrad
+  ctx.fillRect(0, 0, 16, 128)
+  // Soft horizontal feathering so edges are never harsh
+  ctx.globalCompositeOperation = 'destination-in'
+  const hGrad = ctx.createLinearGradient(0, 0, 16, 0)
+  hGrad.addColorStop(0.0, 'rgba(255,255,255,0)')
+  hGrad.addColorStop(0.32, 'rgba(255,255,255,0.85)')
+  hGrad.addColorStop(0.5, 'rgba(255,255,255,1)')
+  hGrad.addColorStop(0.68, 'rgba(255,255,255,0.85)')
+  hGrad.addColorStop(1.0, 'rgba(255,255,255,0)')
+  ctx.fillStyle = hGrad
+  ctx.fillRect(0, 0, 16, 128)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+// Delicate concentric water ripple texture (thin soft double-ring, no thick cartoon donut!)
+function makeRippleTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(64, 64, 4, 64, 64, 62)
+  g.addColorStop(0.0, 'rgba(225,240,255,0.0)')
+  g.addColorStop(0.46, 'rgba(225,240,255,0.0)')
+  g.addColorStop(0.52, 'rgba(225,240,255,0.22)')
+  g.addColorStop(0.57, 'rgba(225,240,255,0.0)')
+  g.addColorStop(0.76, 'rgba(235,245,255,0.0)')
+  g.addColorStop(0.84, 'rgba(240,248,255,0.52)')
+  g.addColorStop(0.89, 'rgba(240,248,255,0.22)')
+  g.addColorStop(0.95, 'rgba(230,242,255,0.0)')
+  g.addColorStop(1.0, 'rgba(230,242,255,0.0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+// Organic wet puddle alpha mask for 1F asphalt & sidewalk puddles
+function makePuddleTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 128
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 60)
+  g.addColorStop(0.0, 'rgba(180,205,228,0.85)')
+  g.addColorStop(0.55, 'rgba(155,180,205,0.62)')
+  g.addColorStop(0.82, 'rgba(130,155,180,0.18)')
+  g.addColorStop(1.0, 'rgba(120,145,170,0.0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 128, 128)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+// Soft rain-splash micro-spray texture
+function makeSplashTex() {
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const ctx = c.getContext('2d')!
+  const g = ctx.createRadialGradient(32, 48, 2, 32, 36, 28)
+  g.addColorStop(0, 'rgba(245,252,255,0.85)')
+  g.addColorStop(0.45, 'rgba(215,234,250,0.35)')
+  g.addColorStop(1, 'rgba(200,225,245,0)')
+  ctx.fillStyle = g
+  ctx.fillRect(0, 0, 64, 64)
+  const tex = new T.CanvasTexture(c)
+  tex.colorSpace = T.SRGBColorSpace
+  return tex
+}
+
+// Crossed-quad geometry for WebGPU InstancedMesh snowflakes & rain streaks
+function makeCrossedQuadGeometry(halfW: number, halfH: number) {
   const geo = new T.BufferGeometry()
-  const s = .078
   const positions = new Float32Array([
-    // Quad 1 (XY)
-    -s, -s, 0,  s, -s, 0,  s, s, 0,
-    -s, -s, 0,  s, s, 0,  -s, s, 0,
-    // Quad 2 (ZY)
-    0, -s, -s,  0, -s, s,  0, s, s,
-    0, -s, -s,  0, s, s,  0, s, -s,
+    -halfW, -halfH, 0,  halfW, -halfH, 0,  halfW, halfH, 0,
+    -halfW, -halfH, 0,  halfW, halfH, 0,  -halfW, halfH, 0,
+    0, -halfH, -halfW,  0, -halfH, halfW,  0, halfH, halfW,
+    0, -halfH, -halfW,  0, halfH, halfW,  0, halfH, -halfW,
   ])
   const uvs = new Float32Array([
     0, 0, 1, 0, 1, 1,  0, 0, 1, 1, 0, 1,
@@ -82,7 +164,6 @@ function buildLightningBolt(
     const ny = y - (4.5 + Math.random() * 2.2)
     const nz = z + (Math.random() - .5) * 7.5
     pushSeg(x, y, z, nx, ny, nz)
-    // Forked side branches
     if (i > 2 && i < steps - 3 && Math.random() < .42) {
       let bx = nx, by = ny, bz = nz
       const dirX = (Math.random() - .5) * 10
@@ -98,7 +179,6 @@ function buildLightningBolt(
     }
     x = nx; y = ny; z = nz
   }
-  // Zero out unused segments
   for (let i = idx * 6; i < maxSegs * 6; i++) arr[i] = 9999
   return idx
 }
@@ -118,7 +198,6 @@ class WeatherAudio {
     const len = ctx.sampleRate * 3
     const buf = ctx.createBuffer(1, len, ctx.sampleRate)
     const data = buf.getChannelData(0)
-    // Pink-weighted noise for rain, wind & thunder synthesis
     let b0 = 0, b1 = 0, b2 = 0
     for (let i = 0; i < len; i++) {
       const w = Math.random() * 2 - 1
@@ -129,7 +208,6 @@ class WeatherAudio {
     }
     this.noiseBuf = buf
 
-    // Rain loop
     const rainSrc = ctx.createBufferSource()
     rainSrc.buffer = buf
     rainSrc.loop = true
@@ -142,7 +220,6 @@ class WeatherAudio {
     rainSrc.connect(rainFilter).connect(rainGain).connect(ctx.destination)
     rainSrc.start()
 
-    // Storm wind howl loop
     const windSrc = ctx.createBufferSource()
     windSrc.buffer = buf
     windSrc.loop = true
@@ -196,11 +273,9 @@ class WeatherAudio {
 
   setMuted(m: boolean) {
     this.muted = m
-    if (this.rainGain && this.windGain && this.ctx) {
-      if (m) {
-        this.rainGain.gain.setTargetAtTime(0, this.ctx.currentTime, .08)
-        this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, .08)
-      }
+    if (this.rainGain && this.windGain && this.ctx && m) {
+      this.rainGain.gain.setTargetAtTime(0, this.ctx.currentTime, .08)
+      this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, .08)
     }
   }
 }
@@ -216,16 +291,13 @@ export function createWeatherSystem(
   let autoTimer = 0
   const AUTO_INTERVAL = 45
 
-  // Smoothly interpolated weights for each weather state
   const w = { overcast: 0, rain: 0, storm: 0, snow: 0 }
 
-  // Hemisphere fill lights for overcast / rainy / stormy / snowy ambience
   const hemiPresent = new T.HemisphereLight(0xb8c8d8, 0x444c54, 0)
   const hemiFuture = new T.HemisphereLight(0xb8c8d8, 0x444c54, 0)
   present.scene.add(hemiPresent)
   future.scene.add(hemiFuture)
 
-  // Dedicated Lightning Flash DirectionalLights (electric blue-white)
   const flashPresent = new T.DirectionalLight(0xd8eeff, 0)
   flashPresent.position.set(40, 85, -35)
   const flashFuture = new T.DirectionalLight(0xd8eeff, 0)
@@ -233,13 +305,11 @@ export function createWeatherSystem(
   present.scene.add(flashPresent)
   future.scene.add(flashFuture)
 
-  // Lightning strike state
   let nextBoltTimer = 2.0
   let flashTime = -1
   let flashDuration = .45
   let flashIntensity = 0
 
-  // Collect 1F road/sidewalk materials for wet-pavement roughness modulation in Rain / Storm mode
   const wettable: { mat: T.MeshStandardMaterial; baseR: number; baseM: number }[] = []
   present.scene.traverse(o => {
     if (!(o instanceof T.Mesh) || !(o.material instanceof T.MeshStandardMaterial)) return
@@ -250,51 +320,122 @@ export function createWeatherSystem(
   })
 
   const snowTex = makeSnowTex()
-  const flakeGeo = makeFlakeGeometry()
+  const rainStreakTex = makeRainStreakTex()
+  const rippleTex = makeRippleTex()
+  const puddleTex = makePuddleTex()
+  const splashTex = makeSplashTex()
 
-  // Build Rain streaks (LineSegments) & Ripples (InstancedMesh) & WebGPU Snowflakes (InstancedMesh) & Lightning Bolts
+  const flakeGeo = makeCrossedQuadGeometry(.078, .078)
+  const rainDropGeo = makeCrossedQuadGeometry(.014, .46)
+  const rippleGeo = new T.PlaneGeometry(1, 1)
+  rippleGeo.rotateX(-Math.PI / 2)
+  const splashGeo = makeCrossedQuadGeometry(.075, .065)
+  const puddleGeo = new T.PlaneGeometry(1, 1)
+  puddleGeo.rotateX(-Math.PI / 2)
+
   function makeLayer(targetScene: T.Scene, isFuture: boolean) {
     const group = new T.Group()
     targetScene.add(group)
 
-    // 1. Rain streaks (2,800 outdoor lines — heavier & wind-slanted in storm mode)
-    const RAIN_COUNT = 2800
-    const rainPos = new Float32Array(RAIN_COUNT * 6)
-    const rainMeta = new Float32Array(RAIN_COUNT * 4) // x, y, z, speed
+    // 1. Realistic 3D Tapered Raindrop Streaks (3,200 soft-gradient crossed-quad droplets)
+    const RAIN_COUNT = 3200
+    const rainMeta = new Float32Array(RAIN_COUNT * 5) // x, y, z, speed, scale
     for (let i = 0; i < RAIN_COUNT; i++) {
-      rainMeta[i * 4] = (Math.random() - .5) * 58
-      rainMeta[i * 4 + 1] = -11 + Math.random() * 24
-      rainMeta[i * 4 + 2] = (Math.random() - .5) * 58
-      rainMeta[i * 4 + 3] = 17 + Math.random() * 8
+      rainMeta[i * 5] = (Math.random() - .5) * 48
+      rainMeta[i * 5 + 1] = -11 + Math.random() * 25
+      rainMeta[i * 5 + 2] = (Math.random() - .5) * 48
+      rainMeta[i * 5 + 3] = 16 + Math.random() * 9
+      rainMeta[i * 5 + 4] = .70 + Math.random() * .75
     }
-    const rainGeo = new T.BufferGeometry()
-    rainGeo.setAttribute('position', new T.BufferAttribute(rainPos, 3))
-    const rainMat = new T.LineBasicMaterial({
-      color: 0xcce2f5, transparent: true, opacity: 0, depthWrite: false,
+    const rainMat = new T.MeshBasicMaterial({
+      map: rainStreakTex,
+      color: 0xd8ecff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
     })
-    const rainLines = new T.LineSegments(rainGeo, rainMat)
-    rainLines.frustumCulled = false
-    group.add(rainLines)
+    const rainMesh = new T.InstancedMesh(rainDropGeo, rainMat, RAIN_COUNT)
+    rainMesh.frustumCulled = false
+    rainMesh.visible = false
+    group.add(rainMesh)
 
-    // 2. Raindrop Ripples on 1F road / 2126 floodwater (90 expanding rings)
-    const RIPPLE_COUNT = 90
-    const ringGeo = new T.RingGeometry(.08, .12, 16)
-    ringGeo.rotateX(-Math.PI / 2)
-    const ringMat = new T.MeshBasicMaterial({
-      color: 0xd8eeff, transparent: true, opacity: 0, depthWrite: false, side: T.DoubleSide,
+    // 2. Delicate Realistic Water Ripples (160 small soft concentric ripples with per-instance fade!)
+    const RIPPLE_COUNT = 160
+    const ripMat = new T.MeshBasicMaterial({
+      map: rippleTex,
+      color: 0xd8eeff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
     })
-    const ripples = new T.InstancedMesh(ringGeo, ringMat, RIPPLE_COUNT)
+    const ripples = new T.InstancedMesh(rippleGeo, ripMat, RIPPLE_COUNT)
     ripples.frustumCulled = false
+    ripples.visible = false
     const ripMeta = Array.from({ length: RIPPLE_COUNT }, () => ({
-      x: (Math.random() - .5) * 34,
-      z: (Math.random() - .5) * 56,
+      x: (Math.random() - .5) * 32,
+      z: (Math.random() - .5) * 52,
       age: Math.random(),
+      maxScale: .18 + Math.random() * .20, // realistic 18cm~38cm diameter (no giant cartoon donuts!)
     }))
     group.add(ripples)
 
-    // 3. WebGPU-safe 3D Snowflakes (2,400 InstancedMesh crossed-quad flakes, clearly visible at world scale!)
+    // 3. Rain Impact Micro-Splashes (140 tiny upward water spray puffs on road/sidewalk)
+    const SPLASH_COUNT = 140
+    const splashMat = new T.MeshBasicMaterial({
+      map: splashTex,
+      color: 0xe4f2ff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.AdditiveBlending,
+    })
+    const splashes = new T.InstancedMesh(splashGeo, splashMat, SPLASH_COUNT)
+    splashes.frustumCulled = false
+    splashes.visible = false
+    const splashMeta = Array.from({ length: SPLASH_COUNT }, () => ({
+      x: (Math.random() - .5) * 30,
+      z: (Math.random() - .5) * 48,
+      age: Math.random(),
+    }))
+    group.add(splashes)
+
+    // 4. Shimmering Rain Puddles on 1F Achasan-ro road & open sidewalks (present 2026 only)
+    const puddles = new T.Group()
+    puddles.visible = false
+    const puddleMat = new T.MeshStandardMaterial({
+      map: puddleTex,
+      alphaMap: puddleTex,
+      color: 0x3b4e62,
+      roughness: .04,
+      metalness: .55,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+    })
+    if (!isFuture) {
+      const puddleCoords: [number, number, number, number][] = [
+        [10.2, -16.5, 3.6, 5.2], [11.8, -6.2, 2.8, 4.4], [10.8, 6.8, 3.2, 5.0],
+        [12.2, 16.5, 2.6, 4.2], [-18.2, -20.5, 3.4, 5.4], [-19.4, -7.5, 3.0, 4.6],
+        [-18.8, 8.2, 3.5, 5.2], [-17.5, 19.0, 2.8, 4.4], [3.5, 16.0, 4.2, 6.0],
+        [-9.5, 14.5, 3.8, 5.5], [2.8, -28.0, 4.0, 5.8], [-8.8, -32.0, 3.6, 5.2],
+      ]
+      for (const [px, pz, sx, sz] of puddleCoords) {
+        const pm = new T.Mesh(puddleGeo, puddleMat)
+        pm.position.set(px, -11.105, pz)
+        pm.scale.set(sx, 1, sz)
+        pm.rotation.y = (px * 1.7 + pz * .9) % Math.PI
+        puddles.add(pm)
+      }
+    }
+    group.add(puddles)
+
+    // 5. WebGPU-safe 3D Snowflakes (2,400 InstancedMesh crossed-quad flakes)
     const SNOW_COUNT = 2400
-    const snowMeta = new Float32Array(SNOW_COUNT * 5) // x, y, z, phase, scale
+    const snowMeta = new Float32Array(SNOW_COUNT * 5)
     for (let i = 0; i < SNOW_COUNT; i++) {
       snowMeta[i * 5] = (Math.random() - .5) * 42
       snowMeta[i * 5 + 1] = -11 + Math.random() * 22
@@ -316,7 +457,7 @@ export function createWeatherSystem(
     snowMesh.visible = false
     group.add(snowMesh)
 
-    // 4. Snow accumulation caps on 1F planters, sidewalk edges & viaduct curbs
+    // 6. Snow accumulation caps on 1F planters, sidewalk edges & viaduct curbs
     const snowCapMat = new T.MeshStandardMaterial({
       color: 0xf2f7fc, roughness: .88, metalness: .02, transparent: true, opacity: 0, depthWrite: false,
     })
@@ -335,7 +476,7 @@ export function createWeatherSystem(
     addCap(-12.1, gy + 2.48, -24.0, 1.58, .07, 4.65)
     group.add(snowCaps)
 
-    // 5. 3D Forked Lightning Bolt (LineSegments + glowing core)
+    // 7. 3D Forked Lightning Bolt
     const MAX_BOLT_SEGS = 96
     const boltPos = new Float32Array(MAX_BOLT_SEGS * 6)
     boltPos.fill(9999)
@@ -350,6 +491,7 @@ export function createWeatherSystem(
     group.add(boltLines)
 
     const dummy = new T.Object3D()
+    const tmpCol = new T.Color()
     return {
       spawnBolt: (ox: number, oz: number) => {
         buildLightningBolt(boltPos, MAX_BOLT_SEGS, ox, oz)
@@ -360,62 +502,109 @@ export function createWeatherSystem(
         const cy = camera.position.y
         const cz = camera.position.z
 
-        // Update Rain + Storm Rain
+        // Update 3D Tapered Rain Streaks, Soft Ripples, Micro-Splashes & Puddles
         const wetRain = Math.min(1, rainAmt + stormAmt)
-        rainLines.visible = wetRain > .01
+        rainMesh.visible = wetRain > .01
         ripples.visible = wetRain > .01
-        if (rainLines.visible) {
-          rainMat.opacity = Math.min(.72, rainAmt * .46 + stormAmt * .68)
-          const speedMul = 1 + stormAmt * .75
-          const slantX = .12 + stormAmt * .42 + Math.sin(t * 2.1) * stormAmt * .14
-          const slantZ = .08 + stormAmt * .24
-          const lenY = .78 + stormAmt * .45
-          const arr = rainGeo.attributes.position.array as Float32Array
-          for (let i = 0; i < RAIN_COUNT; i++) {
-            let rx = rainMeta[i * 4] - slantX * dt * 6 * stormAmt
-            let ry = rainMeta[i * 4 + 1] - rainMeta[i * 4 + 3] * speedMul * dt
-            let rz = rainMeta[i * 4 + 2] - slantZ * dt * 6 * stormAmt
-            if (ry < -11.1) {
-              ry = Math.max(10, cy + 12) + Math.random() * 6
-              rx = cx + (Math.random() - .5) * 54
-              rz = cz + (Math.random() - .5) * 54
-            }
-            rainMeta[i * 4] = rx
-            rainMeta[i * 4 + 1] = ry
-            rainMeta[i * 4 + 2] = rz
-            const base = i * 6
-            if (isSheltered(rx, ry, rz)) {
-              arr[base] = arr[base + 1] = arr[base + 2] = arr[base + 3] = arr[base + 4] = arr[base + 5] = 9999
-            } else {
-              arr[base] = rx
-              arr[base + 1] = ry
-              arr[base + 2] = rz
-              arr[base + 3] = rx - slantX
-              arr[base + 4] = ry + lenY
-              arr[base + 5] = rz - slantZ
-            }
-          }
-          rainGeo.attributes.position.needsUpdate = true
+        splashes.visible = wetRain > .01
+        puddles.visible = !isFuture && wetRain > .02
+        if (rainMesh.visible) {
+          rainMat.opacity = Math.min(.52, rainAmt * .32 + stormAmt * .48)
+          puddleMat.opacity = wetRain * .58
+          const speedMul = 1 + stormAmt * .72
+          const windX = .08 + stormAmt * .32 + Math.sin(t * 2.0) * stormAmt * .10
+          const windZ = .05 + stormAmt * .18
+          const tiltZ = Math.atan2(windX, 1.0)
+          const tiltX = -Math.atan2(windZ, 1.0)
+          const lenScale = 1 + stormAmt * .55
 
-          // Update Ripples
-          ringMat.opacity = Math.min(.62, rainAmt * .42 + stormAmt * .58)
-          const ripY = isFuture ? -9.92 : -11.11
+          for (let i = 0; i < RAIN_COUNT; i++) {
+            const bi = i * 5
+            let rx = rainMeta[bi] - windX * dt * 10
+            let ry = rainMeta[bi + 1] - rainMeta[bi + 3] * speedMul * dt
+            let rz = rainMeta[bi + 2] - windZ * dt * 10
+            const sc = rainMeta[bi + 4]
+            if (ry < -11.1 || Math.abs(rx - cx) > 26 || Math.abs(rz - cz) > 26) {
+              ry = Math.max(9, cy + 11) + Math.random() * 8
+              rx = cx + (Math.random() - .5) * 44
+              rz = cz + (Math.random() - .5) * 44
+            }
+            rainMeta[bi] = rx
+            rainMeta[bi + 1] = ry
+            rainMeta[bi + 2] = rz
+            if (isSheltered(rx, ry, rz)) {
+              dummy.position.set(9999, 9999, 9999)
+              dummy.scale.set(0, 0, 0)
+            } else {
+              dummy.position.set(rx, ry, rz)
+              dummy.rotation.set(tiltX, 0, tiltZ)
+              dummy.scale.set(sc * (1 + stormAmt * .25), sc * lenScale, sc * (1 + stormAmt * .25))
+            }
+            dummy.updateMatrix()
+            rainMesh.setMatrixAt(i, dummy.matrix)
+          }
+          rainMesh.instanceMatrix.needsUpdate = true
+
+          // Update Delicate Soft Water Ripples (fading cleanly to 0 at end of life via instance color!)
+          ripMat.opacity = Math.min(.42, rainAmt * .28 + stormAmt * .38)
+          const ripY = isFuture ? -9.915 : -11.095
           for (let i = 0; i < RIPPLE_COUNT; i++) {
             const r = ripMeta[i]
-            r.age += dt * (1.45 + stormAmt * .85)
+            r.age += dt * (1.85 + stormAmt * .95)
             if (r.age >= 1) {
               r.age = 0
-              r.x = cx + (Math.random() - .5) * 32
-              r.z = cz + (Math.random() - .5) * 38
+              // Spawn on open outdoor ground/sidewalks (avoid inside buildings x > 14.5 or x < -22.5)
+              const rx = Math.max(-22.2, Math.min(14.2, cx + (Math.random() - .5) * 32))
+              const rz = cz + (Math.random() - .5) * 38
+              r.x = rx
+              r.z = rz
             }
-            const sc = .35 + r.age * (2.4 + stormAmt * .9)
-            dummy.position.set(r.x, ripY, r.z)
-            dummy.rotation.set(0, 0, 0)
-            dummy.scale.set(sc, 1, sc)
+            if (isSheltered(r.x, ripY + .2, r.z)) {
+              dummy.position.set(9999, 9999, 9999)
+              dummy.scale.set(0, 0, 0)
+            } else {
+              // Smooth ease-out expansion & smooth fade-in/fade-out brightness (AdditiveBlending -> black = invisible!)
+              const ease = 1 - Math.pow(1 - r.age, 2)
+              const sc = .06 + ease * r.maxScale
+              const fade = Math.sin(r.age * Math.PI) * (1 - r.age * .35)
+              dummy.position.set(r.x, ripY, r.z)
+              dummy.rotation.set(0, 0, 0)
+              dummy.scale.set(sc, 1, sc)
+              tmpCol.setRGB(fade, fade, fade)
+              ripples.setColorAt(i, tmpCol)
+            }
             dummy.updateMatrix()
             ripples.setMatrixAt(i, dummy.matrix)
           }
           ripples.instanceMatrix.needsUpdate = true
+          if (ripples.instanceColor) ripples.instanceColor.needsUpdate = true
+
+          // Update Rain Impact Micro-Splashes
+          splashMat.opacity = Math.min(.45, rainAmt * .28 + stormAmt * .42)
+          for (let i = 0; i < SPLASH_COUNT; i++) {
+            const sp = splashMeta[i]
+            sp.age += dt * (3.6 + stormAmt * 1.4)
+            if (sp.age >= 1) {
+              sp.age = 0
+              sp.x = Math.max(-22.2, Math.min(14.2, cx + (Math.random() - .5) * 28))
+              sp.z = cz + (Math.random() - .5) * 34
+            }
+            if (isSheltered(sp.x, ripY + .2, sp.z)) {
+              dummy.position.set(9999, 9999, 9999)
+              dummy.scale.set(0, 0, 0)
+            } else {
+              const arc = Math.sin(sp.age * Math.PI)
+              dummy.position.set(sp.x, ripY + .03 + arc * .09, sp.z)
+              dummy.rotation.set(0, sp.x * 3.1, 0)
+              dummy.scale.set(.7 + sp.age * .9, .5 + arc * 1.1, .7 + sp.age * .9)
+              tmpCol.setRGB(arc, arc, arc)
+              splashes.setColorAt(i, tmpCol)
+            }
+            dummy.updateMatrix()
+            splashes.setMatrixAt(i, dummy.matrix)
+          }
+          splashes.instanceMatrix.needsUpdate = true
+          if (splashes.instanceColor) splashes.instanceColor.needsUpdate = true
         }
 
         // Update WebGPU InstancedMesh Snowflakes
@@ -471,7 +660,6 @@ export function createWeatherSystem(
     const cz = camera.position.z
     let ox: number, oz: number
     if (forceAhead) {
-      // Spawn bolt right in the forward sky corridor for dramatic visibility
       const fwd = new T.Vector3(0, 0, -1).applyQuaternion(camera.quaternion)
       ox = cx + fwd.x * 46 + (Math.random() - .5) * 16
       oz = cz + fwd.z * 46 + (Math.random() - .5) * 16
@@ -490,7 +678,6 @@ export function createWeatherSystem(
     weatherAudio.playThunder(.25 + Math.random() * .65)
   }
 
-  // HUD element
   const hud = document.getElementById('weatherHud')
   const hudYear = document.getElementById('weatherYear')
   const hudState = document.getElementById('weatherState')
@@ -571,10 +758,8 @@ export function createWeatherSystem(
       w.storm += ((mode === 'storm' ? 1 : 0) - w.storm) * k
       w.snow += ((mode === 'snow' ? 1 : 0) - w.snow) * k
 
-      // Keep HUD year synced during 2026 <-> 2126 transition
       if (hudYear) hudYear.textContent = transit.age.value > .5 ? '2126' : '2026'
 
-      // Lightning bolt scheduling & double-flicker envelope during Storm mode
       if (w.storm > .35) {
         nextBoltTimer -= dt
         if (nextBoltTimer <= 0) {
@@ -589,7 +774,6 @@ export function createWeatherSystem(
         if (p >= 1) {
           flashTime = -1
         } else {
-          // Sharp primary strike + secondary flicker peak
           const peak1 = Math.exp(-Math.pow((p - .08) / .08, 2))
           const peak2 = Math.exp(-Math.pow((p - .34) / .11, 2)) * .78
           flashIntensity = Math.min(1, peak1 + peak2)
@@ -598,7 +782,6 @@ export function createWeatherSystem(
       flashPresent.intensity = flashIntensity * 14.5
       flashFuture.intensity = flashIntensity * 14.5
 
-      // Lighting & Fog modulation (composes multiplicatively with timeOfDay)
       const nightFactor = getNightFactor()
       const dim = Math.min(1, w.overcast * .55 + w.rain * .72 + w.storm * .88 + w.snow * .48)
       present.sun.intensity *= (1 - dim * (1 - nightFactor * .45))
@@ -623,7 +806,6 @@ export function createWeatherSystem(
       hemiFuture.color.copy(hemiPresent.color)
       hemiFuture.groundColor.copy(hemiPresent.groundColor)
 
-      // Coordinate weather fog with illumination.ts onBeforeRender
       const weatherWeight = Math.min(1, w.overcast * .75 + w.rain * .82 + w.storm * .92 + w.snow * .72)
       timeAtmosphere.weatherFogBlend = weatherWeight
       timeAtmosphere.weatherFogDensity = Math.max(
@@ -644,7 +826,6 @@ export function createWeatherSystem(
         }
       }
 
-      // Wet pavement specular reflection in Rain & Storm modes
       const wetAmt = Math.min(1, w.rain + w.storm)
       const wetRough = T.MathUtils.lerp(.15, .10, Math.max(nightFactor, w.storm * .8))
       const wetMetal = T.MathUtils.lerp(.36, .48, Math.max(nightFactor, w.storm * .8))
