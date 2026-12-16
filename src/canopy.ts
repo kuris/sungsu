@@ -248,8 +248,8 @@ export function opposite(root:T.Group) {
     c.font='bold 58px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
     c.fillText('용답 · 신답 · 신설동 방면',366,264)
   },.29)
-  // The central columns are on an 8 m grid. Keep the signs between them.
-  for (const z of [-44,-28,-12,4,12,28,44]) suspendName(local,z,3.83,name)
+  // The central columns are on an 8 m grid. Keep signs at least 15m clear of the stairwell exit sign (z = -11.79).
+  for (const z of [-44,-28,4,12,28,44]) suspendName(local,z,3.83,name)
   for(let z=-48;z<=48;z+=8) {
     if(z===-16) continue
     box(local,cream,0,1.814,z,.411,3.625,.411)
@@ -261,7 +261,7 @@ export function opposite(root:T.Group) {
       box(local,iron,2.61,3.42,z+s*2,.162,.215,3.4)
       box(local,light,2.61,3.309,z+s*2,.106,.042,3.4)
     }
-    if(z%16!==0) {
+    if(z%16!==0 && z!==-8) {
       box(local,iron,1.7,2.74,z,.23,.739,2.24)
       box(local,localLine,1.823,2.74,z,2.17,.678,.014,0,Math.PI/2)
       for(const t of [-1,1])rod(local,iron,1.7,2.98,z+t*.908,1.7,3.906,z+t*.908,.024)

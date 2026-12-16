@@ -218,14 +218,14 @@ export async function buildStation(scene: Group,local: Group) {
   installVending(g)
   await yieldPage()
   const seat=shell()
-  for(const z of [-44,-20,-4,28,44]) seating(local,z,6,seat,benchAccent)
-  for(const [i,z] of [-35,-28,-11,5,12,20,35].entries())display(local,z,prints,i%4)
-  for (const z of [-43.84,-34.8,-4,20.33,35.7,45.6]) seating(g,z,5,seat,benchAccent)
+  // Keep both platform stairwell openings (z = -21..-12) & approaches completely clear of benches and poster stands
+  for(const z of [-44,-26,-3.5,28,44]) seating(local,z,6,seat,benchAccent)
+  for(const [i,z] of [-35,-28,5,12,20,35].entries())display(local,z,prints,i%4)
+  for (const z of [-43.84,-34.8,-3.5,20.33,35.7,45.6]) seating(g,z,5,seat,benchAccent)
   for (const z of [-24.5, -0.5, 23.5]) fireHydrant(g, z)
   newspaper(g)
   umbrella(g,.394,7.917,-.3)
   umbrella(g,-.171,-2.483,-Math.PI/2)
-  // Keep poster stand away from directly behind stairwell railing (-21.05 -> moved to -28.8)
-  const locations=[-38.12,-28.8,-6.56,1.52,12.68,27.4,42.41]
+  const locations=[-38.12,-28.8,-2.8,5.5,14.0,27.4,42.41]
   locations.forEach((z,i)=>display(g,z,prints,(i*3+2)%4))
 }
