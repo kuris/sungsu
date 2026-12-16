@@ -476,7 +476,7 @@ export async function buildAchasanVehicles(scene: Group, ground: number) {
     plateText: string, plateStyle: 'white' | 'green' | 'yellow', fallback: () => void
   ) => {
     try {
-      const gltf = await gltfLoader.loadAsync(`/models/${file}`)
+      const gltf = await gltfLoader.loadAsync(`models/${file}`)
       const wrap = new Group()
       wrap.position.set(cx, ground, cz)
       wrap.rotation.y = dir === 1 ? 0 : Math.PI

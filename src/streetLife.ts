@@ -27,7 +27,7 @@ export async function buildStreetLife(scene: Group, ground: number) {
   const gltfLoader = new GLTFLoader()
   const loadProp = async (file: string, targetHeight: number): Promise<Object3D | null> => {
     try {
-      const gltf = await gltfLoader.loadAsync(`/models/${file}`)
+      const gltf = await gltfLoader.loadAsync(`models/${file}`)
       const m = gltf.scene
       const b0 = new Box3().setFromObject(m)
       const sz = b0.getSize(new Vector3())
