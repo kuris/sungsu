@@ -204,6 +204,25 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
   const btnCrouch=document.getElementById('btnCrouch')
   const btnMute=document.getElementById('btnMute')
   const btnRestart=document.getElementById('btnRestart')
+  const bobHud=document.getElementById('bobHud')
+  const bobState=document.getElementById('bobState')
+  const bobKey='seongsu.headBob'
+  let headBob=true
+  try { if(localStorage.getItem(bobKey)==='0')headBob=false } catch { /* Storage may be blocked. */ }
+  function syncBobHud(){
+    bobHud?.setAttribute('aria-pressed',String(headBob))
+    if(bobState)bobState.textContent=headBob?'🚶 울렁거림 ON':'🚶 울렁거림 OFF'
+  }
+  function toggleHeadBob(){
+    headBob=!headBob
+    syncBobHud()
+    try { localStorage.setItem(bobKey,headBob?'1':'0') } catch { /* Remember for this page only. */ }
+  }
+  syncBobHud()
+  bobHud?.addEventListener('click',()=>{
+    toggleHeadBob()
+    canvas.focus()
+  })
   function resetStick(){
     stickPointerId=null
     stickX=0; stickY=0
@@ -381,6 +400,7 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
     if(e.code==='Slash'){document.body.classList.toggle('help'); return}
     if(e.code==='KeyM'){const muted=audio.toggle();btnMute?.setAttribute('aria-pressed',String(muted));window.dispatchEvent(new CustomEvent('seongsu-mute',{detail:muted}));return}
     if(e.code==='KeyP'){ui.togglePerf();return}
+    if(e.code==='KeyB'){toggleHeadBob();return}
     if(e.code==='KeyT'){e.preventDefault();cross();return}
     if(e.code==='KeyV'){e.preventDefault();toggleView();return}
     if(e.code==='Digit1'){e.preventDefault();goSpot(0);return}
@@ -456,14 +476,18 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
     weight=damp(weight,clamp(speed/1.67,0,1.39),12,dt)
     const shift=Math.sin(cycle)
     const bob=-Math.cos(cycle*2)
-    const sway=weight*.04*shift+.002*Math.sin(t*1.4)
-    const breath=.0039*Math.sin(t*1.74)
+    const sway=headBob?(weight*.04*shift+.002*Math.sin(t*1.4)):0
+    const breath=headBob?.0039*Math.sin(t*1.74):0
     const baseY=floorY(zone,pos.x,pos.y,transit.age.value>.5)+1.563
-    const y=baseY-.603*crouch+weight*(bob*.026+Math.sin(cycle*4)*.004)+breath
+    const y=baseY-.603*crouch+(headBob?weight*(bob*.026+Math.sin(cycle*4)*.004)+breath:0)
     height=damp(height,y,39,dt)
-    roll=damp(roll,clamp((yaw-aim)*.087,-.048,.048)-.013*strafe-.014*weight*shift,12,dt)
-    camera.rotation.set(pitch+weight*(bob*.005+.0037*Math.sin(cycle*4))+breath*.41,
-      yaw+.007*shift*weight+.0014*Math.sin(t*1.22),roll+.0018*Math.cos(t*.84),'YXZ')
+    roll=damp(roll,headBob?clamp((yaw-aim)*.087,-.048,.048)-.013*strafe-.014*weight*shift:0,12,dt)
+    camera.rotation.set(
+      pitch+(headBob?weight*(bob*.005+.0037*Math.sin(cycle*4))+breath*.41:0),
+      yaw+(headBob?.007*shift*weight+.0014*Math.sin(t*1.22):0),
+      roll+(headBob?.0018*Math.cos(t*.84):0),
+      'YXZ'
+    )
     camera.position.set(pos.x+cos*sway,height,pos.y-sin*sway)
     if(time>=0) {
       const kick=.51*tremor(time,.68)+tremor(time,reveal)+1.26*tremor(time,collapse)
