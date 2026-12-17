@@ -14,6 +14,7 @@ import { createShallowsTSL, reflectionView } from './water'
 import { ripples } from './waterline'
 import { gpuReady, uploadCanvases } from './startup'
 import { isMobile } from './device'
+import { QUALITY_PROFILES, type QualityProfile } from './quality'
 import type { AgeMaps } from './patina'
 
 function makeTarget(useRG11B10:boolean, depthBuffer=false, alpha=false) {
@@ -97,6 +98,12 @@ export function optics(
   const sunDirViewU=uniform(new T.Vector3())
   const sunMat3=new T.Matrix3(), camMat3=new T.Matrix3(), currentVP=new T.Matrix4()
   const hasMotionU=uniform(1)
+  const aoEnabledU=uniform(1)
+  const raysEnabledU=uniform(1)
+  const bloomEnabledU=uniform(1)
+  const motionBlurEnabledU=uniform(1)
+  let quality:QualityProfile=QUALITY_PROFILES[isMobile?'balanced':'high']
+  let lastW=1, lastH=1
 
   const previous=new T.Matrix4(), screenSun=new T.Vector3()
   const timeU=uniform(0)
@@ -188,7 +195,7 @@ export function optics(
     const luma=dot(pixel,vec3(.33))
     const out=pixel.toVar()
     const pz=p.z.negate()
-    If(luma.lessThan(1).and(pz.lessThanEqual(40)),()=>{
+    If(aoEnabledU.greaterThan(.5).and(luma.lessThan(1)).and(pz.lessThanEqual(40)),()=>{
       const ao=sampleBilateralAO(u,pz)
       out.assign(pixel.mul(mix(ao,1,smoothstep(.35,1,luma))))
     })
@@ -488,14 +495,18 @@ export function optics(
       sceneHDR.sample(rtUV(u.sub(ca))).level(lod0).b
     ).toVar()
     const p=point(u).toVar()
-    If(hasMotionU.greaterThan(.5),()=>{pixel.assign(expose(u,p,pixel))})
+    If(motionBlurEnabledU.greaterThan(.5).and(hasMotionU.greaterThan(.5)),()=>{pixel.assign(expose(u,p,pixel))})
     If(abandoned.lessThan(.5),()=>{pixel.assign(contact(pixel,u,p))})
-    const flare=blurTex[0].sample(uvRT).level(lod0).rgb.mul(.25)
-      .add(blurTex[1].sample(uvRT).level(lod0).rgb.mul(.23))
-      .add(blurTex[2].sample(uvRT).level(lod0).rgb.mul(.22))
-      .add(blurTex[3].sample(uvRT).level(lod0).rgb.mul(.3))
-      .add(blurTex[4].sample(uvRT).level(lod0).rgb.mul(.35))
-    const beam=sampleBilateralVolume(u,p.z.negate())
+    const flare=vec3(0).toVar()
+    If(bloomEnabledU.greaterThan(.5),()=>{
+      flare.assign(blurTex[0].sample(uvRT).level(lod0).rgb.mul(.25)
+        .add(blurTex[1].sample(uvRT).level(lod0).rgb.mul(.23))
+        .add(blurTex[2].sample(uvRT).level(lod0).rgb.mul(.22))
+        .add(blurTex[3].sample(uvRT).level(lod0).rgb.mul(.3))
+        .add(blurTex[4].sample(uvRT).level(lod0).rgb.mul(.35)))
+    })
+    const beam=vec3(0).toVar()
+    If(raysEnabledU.greaterThan(.5),()=>{beam.assign(sampleBilateralVolume(u,p.z.negate()))})
     const voidMask=float(0).toVar()
     If(night.greaterThan(0),()=>{
       const view=normalize(vec3(mat3(cameraWorld).mul(p)))
@@ -559,8 +570,9 @@ export function optics(
     for(let i=0;i<16;i++)if(currentVP.elements[i]!==previous.elements[i]){moved=true;break}
     hasMotionU.value=moved||(!after&&transit.running&&transit.velocity.value!==0)?1:0
 
+    const useTAA=singleEra && quality.taa
     let jx=0, jy=0
-    if(singleEra){
+    if(useTAA){
       const [hx,hy]=HALTON[taaFrame&7]
       jx=hx*2*px.value.x
       jy=hy*2*px.value.y
@@ -574,18 +586,22 @@ export function optics(
 
     renderer.setRenderTarget(linearZ)
     resolveZ.render(renderer)
-    renderer.setRenderTarget(aoRT)
-    aoPass.render(renderer)
+    if(quality.ao){
+      renderer.setRenderTarget(aoRT)
+      aoPass.render(renderer)
+    }
     if(after){
       reflected.draw(renderer,world.scene,camera,timeU.value)
       renderer.setRenderTarget(flooded)
       water.render(renderer)
     }
-    renderer.setRenderTarget(rays)
-    volume.render(renderer)
+    if(quality.rays){
+      renderer.setRenderTarget(rays)
+      volume.render(renderer)
+    }
     const rawRadiance=after?flooded:frame
     let radiance=rawRadiance
-    if(singleEra){
+    if(useTAA){
       const histSrc=taaHistory[taaIndex]
       const histDst=taaHistory[1-taaIndex]
       taaCurTex.value=rawRadiance.texture
@@ -600,24 +616,27 @@ export function optics(
       taaLastEra=-1
     }
     sceneHDR.value=radiance.texture
-    let src=radiance
-    for(const rt of blur) {
-      downTexel.value.set(1/src.width,1/src.height)
-      downFrame.value=src.texture
-      renderer.setRenderTarget(rt)
-      ;(src===radiance?blurFirst:blurNext).render(renderer)
-      src=rt
+    if(quality.bloom){
+      let src=radiance
+      for(const rt of blur) {
+        downTexel.value.set(1/src.width,1/src.height)
+        downFrame.value=src.texture
+        renderer.setRenderTarget(rt)
+        ;(src===radiance?blurFirst:blurNext).render(renderer)
+        src=rt
+      }
     }
     renderer.setRenderTarget(output)
     film.render(renderer)
   }
 
-  return {
-    resize(w:number,h:number) {
-      const maxDpr=isMobile?1.35:1.6
-      const pixelBudget=isMobile?1250000:3500000
-      const scale=Math.min(maxDpr,window.devicePixelRatio,Math.sqrt(pixelBudget/(w*h)))
-      const width=Math.ceil(w*scale), height=Math.ceil(h*scale)
+  function resize(w:number,h:number) {
+      lastW=Math.max(1,w)
+      lastH=Math.max(1,h)
+      const maxDpr=quality.maxDpr
+      const pixelBudget=quality.pixelBudget
+      const scale=Math.min(maxDpr,window.devicePixelRatio,Math.sqrt(pixelBudget/(lastW*lastH)))
+      const width=Math.ceil(lastW*scale), height=Math.ceil(lastH*scale)
       renderer.setSize(width,height,false)
       px.value.set(1/width,1/height)
       res.value.set(width,height)
@@ -635,6 +654,19 @@ export function optics(
       raysMaxCoord.value.set(raysW-1,raysH-1)
       rays.setSize(raysW,raysH)
       blur.forEach((rt,i)=>rt.setSize(Math.max(1,width>>(i+1)),Math.max(1,height>>(i+1))))
+  }
+
+  return {
+    resize,
+    setQuality(next:QualityProfile) {
+      const needResize=next.maxDpr!==quality.maxDpr || next.pixelBudget!==quality.pixelBudget
+      quality=next
+      aoEnabledU.value=next.ao?1:0
+      raysEnabledU.value=next.rays?1:0
+      bloomEnabledU.value=next.bloom?1:0
+      motionBlurEnabledU.value=next.motionBlur?1:0
+      taaLastEra=-1
+      if(needResize && lastW>1 && lastH>1) resize(lastW,lastH)
     },
     async prepare(progress:(step:number)=>void){
       renderer.setRenderTarget(frame)

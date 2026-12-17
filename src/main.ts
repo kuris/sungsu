@@ -26,6 +26,7 @@ import { suspendedDebris } from './lift'
 import { yieldPage } from './startup'
 import { createWeatherSystem } from './weather'
 import { createTimeOfDay } from './timeOfDay'
+import { createQualityController } from './quality'
 
 const params=new URLSearchParams(location.search)
 const startYear=params.get('year')
@@ -135,6 +136,8 @@ async function boot() {
     if(eraPost1980Group) eraPost1980Group.visible=era!==1980
   }
   const film=optics(renderer,camera,{scene,sun},{scene:later,sun:futureSun},weather,setPresentEra)
+  const quality=createQualityController((_,profile)=>film.setQuality(profile))
+  film.setQuality(quality.profile)
   const perf=perfMonitor(renderer,showPerf)
   ui.bindPerf(()=>perf.toggle())
   ui.syncPerf(showPerf)
@@ -207,6 +210,7 @@ async function boot() {
     const speed=walk(dt,elapsed)
     timeSys.update(dt)
     weatherSys.update(dt,elapsed)
+    quality.sample(dt)
     perf.setFuture(transit.age.value>=.5)
     perf.begin(now)
     film.draw(elapsed,speed)

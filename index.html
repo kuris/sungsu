@@ -71,9 +71,10 @@
     #envHud{position:fixed;top:max(20px,calc(12px + env(safe-area-inset-top)));left:max(20px,calc(12px + env(safe-area-inset-left)));display:flex;flex-wrap:wrap;align-items:center;gap:8px;opacity:0;visibility:hidden;transition:opacity .35s;z-index:4}
     .ready #envHud{opacity:1;visibility:visible;pointer-events:auto}
     .ready.perf #envHud{top:max(198px,calc(190px + env(safe-area-inset-top)))}
-    #weatherHud,#timeHud,#bobHud{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#101713cc;border:1px solid #ffffff30;backdrop-filter:blur(12px);box-shadow:0 2px 16px #0004;color:#f6f3ed;font-size:12px;font-weight:600;letter-spacing:.04em;transition:border-color .15s,opacity .15s}
-    #weatherHud,#bobHud{cursor:pointer}
-    #weatherHud:hover,#timeHud:hover,#bobHud:hover{border-color:#ffce91aa}
+    #weatherHud,#timeHud,#bobHud,#qualityHud{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#101713cc;border:1px solid #ffffff30;backdrop-filter:blur(12px);box-shadow:0 2px 16px #0004;color:#f6f3ed;font-size:12px;font-weight:600;letter-spacing:.04em;transition:border-color .15s,opacity .15s}
+    #weatherHud,#bobHud,#qualityHud{cursor:pointer}
+    #weatherHud:hover,#timeHud:hover,#bobHud:hover,#qualityHud:hover{border-color:#ffce91aa}
+    #qualityHud[data-tier=performance]{color:#a8f7ca;border-color:#00a84d88}
     #bobHud[aria-pressed=false]{color:#b8c2bb;opacity:.85}
     #weatherYear,#timeClock{font:700 13px Consolas,monospace;color:#ffce91;padding-right:7px;border-right:1px solid #ffffff30}
     #timeClock,#timePreset{cursor:pointer}
@@ -170,6 +171,9 @@
     <button id="bobHud" type="button" aria-pressed="true" title="클릭/B: 걷기 울렁거림 켜기/끄기">
       <span id="bobState">🚶 울렁거림 ON</span>
     </button>
+    <button id="qualityHud" type="button" data-mode="auto" data-tier="high" title="클릭/Q: 그래픽 품질 전환 (자동 → 고화질 → 보통 → 성능)">
+      <span id="qualityState">⚙️ 자동 (고화질)</span>
+    </button>
   </div>
   <div id="reflections" role="group" aria-labelledby="reflectionTitle" aria-keyshortcuts="F" hidden>
     <span><kbd>F</kbd><span id="reflectionTitle"></span></span>
@@ -197,6 +201,7 @@
     <span><kbd>H</kbd><span lang="ko">시간대</span><span lang="en">Time</span></span>
     <span><kbd>[ ]</kbd><span lang="ko">시간 조절</span><span lang="en">±30m</span></span>
     <span><kbd>B</kbd><span lang="ko">울렁거림</span><span lang="en">Head bob</span></span>
+    <span><kbd>Q</kbd><span lang="ko">화질</span><span lang="en">Quality</span></span>
     <span><kbd>M</kbd><span lang="ko">음소거</span><span lang="en">Mute</span></span>
     <span><kbd>P</kbd><span lang="ko">성능</span><span lang="en">Stats</span></span>
     <span><kbd>?</kbd><span lang="ko">도움말</span><span lang="en">Help</span></span>
