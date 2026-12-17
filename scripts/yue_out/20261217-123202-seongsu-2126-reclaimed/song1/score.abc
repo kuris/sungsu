@@ -1,0 +1,202 @@
+X:1
+T:
+M:4/4
+L:1/32
+Q:1/4=78
+V: Vocal clef=treble name="Vocal Melody" snm="Vocal"
+V: Ins clef=treble name="Ins Melody" snm="Inst."
+K:G#m
+% intro
+V: Vocal
+Z|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+Z2|z4D4G4A8B12|Z|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+z8G4A8B8A4-|A16-A4z4F8|D8G4A8B12-|B16-B4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+z4D4G4A8B8A4-|A16-A4z12|z8G4A8B12-|B4z24z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"E"z32|"E"z32|
+V: Ins
+z8G4A8B8A4-|A12z16z4|z8G4A8B12-|B16-B4z12|
+V: Vocal
+"F#"z32|"F#"z32|
+V: Ins
+z8G4A8B8A4-|A16-A4z12|
+% interlude
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G4D4G4A8B12-|B16-B4z4F8|G4D4G4A8B8A4-|A16-A4z4F8|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E4D4G4A8B12-|B16-B4z12|F4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G4D4G4A8B12-|B16-B4z4F8|G4D4G4A8B8A4-|A16-A4z4F8|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A16-A4z12|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|G,4D4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"E"z32|"E"z32|"F#"z32|"F#"z32|
+V: Ins
+E,4D4G4A8B12-|B16-B4z12|F,4C4G4A8B8A4-|A24-A4z4|
+V: Vocal
+"G#m"z32|"G#m"z32|
+V: Ins
+G,4D4G4A8B12-|B16-B4z12|

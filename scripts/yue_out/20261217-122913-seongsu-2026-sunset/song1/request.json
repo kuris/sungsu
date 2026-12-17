@@ -1,0 +1,10 @@
+{
+  "style": "instrumental, ambient post-rock, modern golden hour minimalist piano, airy analog pad, serene twilight station atmosphere, 70 bpm, no vocals, no speech",
+  "lyrics": "[instrumental]\n[outro]",
+  "cot": "full",
+  "seed": 20261217,
+  "abc": "X:1\nT:\nM:4/4\nL:1/32\nQ:1/4=72\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:Cm\n% intro\nV: Vocal\nZ|\"Cm\"z32|\"Cm\"z32|\"Abmaj7\"z32|\nV: Ins\nZ|e32|e8e8e8e4f4|d8d8d8d4e4|\nV: Vocal\n\"Eb\"z32|\"Eb\"z32|\"Cm\"z32|\"Gm7/Bb\"z32|\nV: Ins\nB8B8B8B4c4|G8G8G8G4F4|E8E8E8E4F4|D8D8D8D4E4|\nV: Vocal\n\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nC8C8C8C8|C12z16z4|\n% verse\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ3|z16c8c4d4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\ne8e8e8e4f4|d8d8d8d4e4|c8c8c8c8|c8c4z16z4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ3|z16z4C4D4E4|\n% interlude\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nG16F8E8|D16C8B,8|C32|z16z4C4D4E4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nG16F8E8|D16C8B,8|C32|Z|\n% chorus\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ4|\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\nZ3|c8c8c8c8|\n% outro\nV: Vocal\n\"Cm\"z32|\"Bb6\"z32|\"Abmaj7\"z32|\"Abmaj7\"z32|\nV: Ins\ne8e8e8e4f4|d8d8d8d4e4|c8c8c8c8|c8c8c8z8|\n",
+  "cfg_scale": null,
+  "id": "song1",
+  "abc_open": false
+}

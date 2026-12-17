@@ -1,0 +1,10 @@
+{
+  "style": "instrumental, ambient, 1980s korean analog synth, warm tape saturation, gentle Rhodes electric piano, nostalgic Seoul sunset station mood, slow tempo 72 bpm, no vocals, no speech",
+  "lyrics": "[instrumental]\n[outro]",
+  "cot": "full",
+  "seed": 19801031,
+  "abc": "X:1\nT:\nM:4/4\nL:1/16\nQ:1/4=72\nV: Vocal clef=treble name=\"Vocal Melody\" snm=\"Vocal\"\nV: Ins clef=treble name=\"Ins Melody\" snm=\"Inst.\"\nK:G\n% intro\nV: Vocal\n\"Gmaj7\"z16|\"Gmaj7\"z16|\"Cmaj7\"z16|\"Gmaj7\"z16|\nV: Ins\nz12F2F2|F4A2B6Bcd2|d3e3c4B2G2E2|F4A2B4z2Bcd2|\nV: Vocal\n\"Cmaj7\"z16|\"Am7\"z16|\"C/D\"\"D7sus4\"z16|\"Gmaj7\"z16|\nV: Ins\nd3e3B4B2G2E2|G6c4z4G2|E8F8|B,4z2D4F3G3|\nV: Vocal\n\"Gmaj7\"z16|\nV: Ins\nB16|\n% verse\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"Cmaj7\"z16|\nV: Ins\nZ4|\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\nV: Vocal\n\"D\"z16|\nV: Ins\nZ|\n% chorus\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\n% interlude\nV: Vocal\n\"Gmaj7\"z16|\"Cmaj7\"z16|\"Gmaj7\"z16|\"Cmaj7\"z16|\nV: Ins\nz8z2FGBcd2|d3e3B4B3G3|F8z2FGBcd2|d3e3B4B3G3|\nV: Vocal\n\"Am7\"z16|\"C/D\"z16|\"Gmaj7\"z16|\"Gmaj7\"z16|\nV: Ins\nE6C4D3E3|E8F8|F4z6F3G3|B16|\n% verse\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\nV: Vocal\n\"C/D\"z16|\nV: Ins\nZ|\n% chorus\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\nV: Vocal\n\"Gmaj7\"z16|\"Bm7\"z16|\"Cmaj7\"z16|\"C/D\"z16|\nV: Ins\nZ4|\n% outro\nV: Vocal\n\"Gmaj7\"z16|\"Cmaj7\"z16|\"Gmaj7\"z16|\"Cmaj7\"z16|\nV: Ins\nz8z2FGBcd2|d3e3B4B3G3|F8z2FGBcd2|d3e3B4B3G3|\nV: Vocal\n\"Am7\"z16|\"C/D\"z16|\"Gmaj7\"z16|\"Gmaj7\"z16|\nV: Ins\nE8z2D3E3|E8F8|z8z2F3G3|B12z4|\n",
+  "cfg_scale": null,
+  "id": "song1",
+  "abc_open": false
+}

@@ -1,0 +1,98 @@
+{
+  "status": "complete",
+  "identity": "ffef756399766c045e84e66ca657dc6b38180de99fb93e0a2fadacf57a8020a6",
+  "truncated": {
+    "abc": false,
+    "semantic": true
+  },
+  "sample_rate": 48000,
+  "audio_seconds": 35.998666666666665,
+  "weights": {
+    "mot": {
+      "files": {
+        "model.safetensors": {
+          "sha256": "1d55c42c1a9875c34f5d736e15078449992b044e807ce2a138e6cf289a1e59e9",
+          "bytes": 7261441640
+        }
+      },
+      "config_sha256": "ad3477bbef890bf98ae196c1e4b44779494a6231c4ab66f32708eabadf265329"
+    },
+    "vae": {
+      "files": {
+        "model.safetensors": {
+          "sha256": "807ce9d5149fa27c5ad3e6582058469852e908f6c5acc8c8aa338e7ab7751346",
+          "bytes": 530512720
+        }
+      },
+      "config_sha256": "f0191bb9694009956de44e0c361a6f1334760be4c8f848e599bde242a54a0970"
+    }
+  },
+  "timing": {
+    "semantic": {
+      "seconds": 68.05747670799974,
+      "prefill_seconds": 8.307062457999564,
+      "ttft_seconds": 8.353736500001105,
+      "output_tokens": 900,
+      "content_tokens": 900,
+      "output_tps": 13.224116489969875,
+      "prefix_tokens": 3999,
+      "cfg_branches": 1,
+      "execution": "eager_batched",
+      "batch_size": 1,
+      "batch_index": 0
+    },
+    "nar_seconds": 61.37657174999913,
+    "vae_seconds": 4.5232189999987895
+  },
+  "artifacts": {
+    "abc_tokens.npy": {
+      "sha256": "da9a2138a449df5bb17f8cad21dc3cd002a50b31d3bfba4764bc3873d05b9bda",
+      "bytes": 15820
+    },
+    "audio.flac": {
+      "sha256": "90f994515ec822e2808b906a5aae3da8cff6e414aacbdfb2479b358f389ec232",
+      "bytes": 5887526
+    },
+    "config.json": {
+      "sha256": "c94e044d61138b030245b6eef6a00036516a7f75946c90c48367e8972f009f80",
+      "bytes": 1148
+    },
+    "latent.npy": {
+      "sha256": "781da65dbda1f718c05f9a9d6a08e5c9d6c9091b2e6c8e20a87db1b11c8d8ada",
+      "bytes": 230528
+    },
+    "plan.json": {
+      "sha256": "8909dd74167a4fb3737d29c1d21d61a8c1180cf62c49c9dd03c8cd911a64cdc9",
+      "bytes": 77266
+    },
+    "plan_manifest.json": {
+      "sha256": "968ff7fce7636f8395ddad2e0ce8c4c2be23271cf6594d3a20fe82e0848a39ee",
+      "bytes": 341
+    },
+    "prefix.npy": {
+      "sha256": "e7a3fae4500432c17faccb925fbffa95de45e5190cc3a5335120b39b2630c32f",
+      "bytes": 16124
+    },
+    "request.json": {
+      "sha256": "b744b247e54cfd770a8915e739128f56c589dfb096fd356660f8185f594644f4",
+      "bytes": 5720
+    },
+    "score.abc": {
+      "sha256": "1bca222882a3463bbe5ff6c2542134786e619bb090dc4c0d238877bc15e3e4b1",
+      "bytes": 4800
+    },
+    "semantic.npy": {
+      "sha256": "b18a61f34db00e8e39484077e278baab4827c2f58bedd8c083ab85fd89f73fa6",
+      "bytes": 3728
+    },
+    "tokens.json": {
+      "sha256": "0686fdfced111132d5d857541c26b18425d94c770f1e5a2bde3ac80eba8cd9b3",
+      "bytes": 525
+    }
+  },
+  "quality": "draft",
+  "ode_steps": 8,
+  "nar_engine": "ane",
+  "priority": 4,
+  "title": "seongsu_2126_reclaimed"
+}

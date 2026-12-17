@@ -1,0 +1,98 @@
+{
+  "status": "complete",
+  "identity": "e00e6a2e11dc744ff302e05ec043d1d65d605c4e2ae0aa3cecea1ad366bf0c6e",
+  "truncated": {
+    "abc": false,
+    "semantic": true
+  },
+  "sample_rate": 48000,
+  "audio_seconds": 35.998666666666665,
+  "weights": {
+    "mot": {
+      "files": {
+        "model.safetensors": {
+          "sha256": "1d55c42c1a9875c34f5d736e15078449992b044e807ce2a138e6cf289a1e59e9",
+          "bytes": 7261441640
+        }
+      },
+      "config_sha256": "ad3477bbef890bf98ae196c1e4b44779494a6231c4ab66f32708eabadf265329"
+    },
+    "vae": {
+      "files": {
+        "model.safetensors": {
+          "sha256": "807ce9d5149fa27c5ad3e6582058469852e908f6c5acc8c8aa338e7ab7751346",
+          "bytes": 530512720
+        }
+      },
+      "config_sha256": "f0191bb9694009956de44e0c361a6f1334760be4c8f848e599bde242a54a0970"
+    }
+  },
+  "timing": {
+    "semantic": {
+      "seconds": 54.78714662499988,
+      "prefill_seconds": 2.0878867499995977,
+      "ttft_seconds": 2.0961834589979844,
+      "output_tokens": 900,
+      "content_tokens": 900,
+      "output_tps": 16.427210676989734,
+      "prefix_tokens": 1392,
+      "cfg_branches": 1,
+      "execution": "eager_batched",
+      "batch_size": 1,
+      "batch_index": 0
+    },
+    "nar_seconds": 34.137818332997995,
+    "vae_seconds": 3.7839322079998965
+  },
+  "artifacts": {
+    "abc_tokens.npy": {
+      "sha256": "c19a06cef9f2d924c6b7131e86668fc409424466a93948f5a9884090ad6c48d3",
+      "bytes": 5360
+    },
+    "audio.flac": {
+      "sha256": "b2573b34759489c609361c932dfb520bb33e01d62f9971b1c68eacfe7ef71aa5",
+      "bytes": 6128486
+    },
+    "config.json": {
+      "sha256": "c94e044d61138b030245b6eef6a00036516a7f75946c90c48367e8972f009f80",
+      "bytes": 1148
+    },
+    "latent.npy": {
+      "sha256": "11275e1722a07fa5ca3f92301d562684111ba5cad94680d5f254abb73ef87260",
+      "bytes": 230528
+    },
+    "plan.json": {
+      "sha256": "4fbe4c0b243061fdb3f1d6f2b9c7830dde5641809e3ce8c296d22488249d055a",
+      "bytes": 27492
+    },
+    "plan_manifest.json": {
+      "sha256": "fbcf5619e8c1b07024e7c11e24c83ea6893774d900b12f70f3d0d812ca8bd3c0",
+      "bytes": 341
+    },
+    "prefix.npy": {
+      "sha256": "5da071e3b79b21432155d7183bce4e4e39ea5903926bfeacdd26ca987be036c6",
+      "bytes": 5696
+    },
+    "request.json": {
+      "sha256": "952da9c724ef903d55bbe36d809470ddb82f76c461787e24b45143f7065239f3",
+      "bytes": 2309
+    },
+    "score.abc": {
+      "sha256": "958daed06e34e5e52c88fd73d30bb7460dbb7f228402b2c8eee37eef3152f1a0",
+      "bytes": 1745
+    },
+    "semantic.npy": {
+      "sha256": "956bbfe4208846747246c61d67e5d162dd79c90cf3532ec4a8dea706b390790d",
+      "bytes": 3728
+    },
+    "tokens.json": {
+      "sha256": "1ad263e2bbf562b3b8af51ac5ca3fff555da1cd8f0296009fe71d1747f9f1a3c",
+      "bytes": 528
+    }
+  },
+  "quality": "draft",
+  "ode_steps": 8,
+  "nar_engine": "ane",
+  "priority": 2,
+  "title": "seongsu_2000_industrial"
+}

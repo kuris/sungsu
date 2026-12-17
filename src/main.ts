@@ -46,10 +46,20 @@ async function boot() {
   try {
     renderer=new WebGPURenderer({canvas,powerPreference:'high-performance',reversedDepthBuffer:true,trackTimestamp:true})
     await renderer.init()
-  } catch(error) {
-    throw new StartupError('webgpu', '', error)
+  } catch(firstError) {
+    try {
+      // Fallback for browsers with hardware acceleration disabled or no WebGPU support.
+      renderer=new WebGPURenderer({canvas,antialias:false,forceWebGL:true})
+      await renderer.init()
+    } catch(error) {
+      throw new StartupError('webgpu', '', error ?? firstError)
+    }
   }
-  if(!(renderer.backend as {isWebGPUBackend?:boolean}).isWebGPUBackend)throw new StartupError('webgpu')
+  const isWebGPU=Boolean((renderer.backend as {isWebGPUBackend?:boolean}).isWebGPUBackend)
+  if(!isWebGPU){
+    (camera as unknown as {_reversedDepth:boolean})._reversedDepth=false
+    console.warn('하드웨어 가속(WebGPU)이 비활성화되어 WebGL 2 호환 모드로 실행합니다.')
+  }
   // Post-processing film/crossing passes perform display sRGB encoding and
   // sRGB-space grain themselves, so write directly to the swapchain.
   renderer.outputColorSpace=T.LinearSRGBColorSpace

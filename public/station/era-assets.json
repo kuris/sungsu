@@ -1,0 +1,13 @@
+{
+  "era1980": {
+    "brickFacade": "station/era1980/brick-workshop.png",
+    "concreteFacade": "station/era1980/concrete-factory.png",
+    "posterOpening": "station/era1980/poster-1980-opening.png",
+    "posterSafety": "station/era1980/poster-1980-safety.png",
+    "posterFilm": "station/era1980/poster-1980-film.png"
+  },
+  "era2000": {
+    "shutter": "station/era2000/shutter-weathered.png",
+    "posterMillennium": "station/era2000/poster-2000-millennium.png"
+  }
+}

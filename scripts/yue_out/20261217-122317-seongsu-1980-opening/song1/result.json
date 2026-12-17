@@ -1,0 +1,98 @@
+{
+  "status": "complete",
+  "identity": "41ada6c6b6cdcc368e6bbeb5fd2970bf626f9e55121b44ae5b35ae5fb72b1699",
+  "truncated": {
+    "abc": false,
+    "semantic": true
+  },
+  "sample_rate": 48000,
+  "audio_seconds": 35.998666666666665,
+  "weights": {
+    "mot": {
+      "files": {
+        "model.safetensors": {
+          "sha256": "1d55c42c1a9875c34f5d736e15078449992b044e807ce2a138e6cf289a1e59e9",
+          "bytes": 7261441640
+        }
+      },
+      "config_sha256": "ad3477bbef890bf98ae196c1e4b44779494a6231c4ab66f32708eabadf265329"
+    },
+    "vae": {
+      "files": {
+        "model.safetensors": {
+          "sha256": "807ce9d5149fa27c5ad3e6582058469852e908f6c5acc8c8aa338e7ab7751346",
+          "bytes": 530512720
+        }
+      },
+      "config_sha256": "f0191bb9694009956de44e0c361a6f1334760be4c8f848e599bde242a54a0970"
+    }
+  },
+  "timing": {
+    "semantic": {
+      "seconds": 52.23853795800096,
+      "prefill_seconds": 1.4553815830004169,
+      "ttft_seconds": 1.4677893330008374,
+      "output_tokens": 900,
+      "content_tokens": 900,
+      "output_tps": 17.22865982052536,
+      "prefix_tokens": 1025,
+      "cfg_branches": 1,
+      "execution": "eager_batched",
+      "batch_size": 1,
+      "batch_index": 0
+    },
+    "nar_seconds": 30.765513332997216,
+    "vae_seconds": 4.478283874999761
+  },
+  "artifacts": {
+    "abc_tokens.npy": {
+      "sha256": "730c6a0da30613367e11b13cc0de316f847c2e8341f364c63dbf7c26ba0496e5",
+      "bytes": 3900
+    },
+    "audio.flac": {
+      "sha256": "4130c938055906d1dac050d776b4f4a8ace83f58b6e7afc78a31ab6496f15b8a",
+      "bytes": 5772431
+    },
+    "config.json": {
+      "sha256": "c94e044d61138b030245b6eef6a00036516a7f75946c90c48367e8972f009f80",
+      "bytes": 1148
+    },
+    "latent.npy": {
+      "sha256": "08535c1c158afb0c7adc6cad3f7005bbf0a5bb3b5247d034f1471e6315f490db",
+      "bytes": 230528
+    },
+    "plan.json": {
+      "sha256": "5046cd98fd4b4770c0ec6d19a2f4a217c077adaeff5cd212a60638fabc7d5dbc",
+      "bytes": 20695
+    },
+    "plan_manifest.json": {
+      "sha256": "2db3828d8e96a57ef446b4864ad29f213013b8ad9370f1230342ee836dad4b2e",
+      "bytes": 341
+    },
+    "prefix.npy": {
+      "sha256": "df295bb7305305521e5fd26be8245fc36f4ba6e5d3d2f77b428bf99577104c4f",
+      "bytes": 4228
+    },
+    "request.json": {
+      "sha256": "e72ec833f2eb49f0198940683a77c1477bfd11a12bfa9e14ccfb6ade10745151",
+      "bytes": 1927
+    },
+    "score.abc": {
+      "sha256": "7ee43ea8c3c991a556b60042bbf02055c20444ae6a23dea4307b13f1238da963",
+      "bytes": 1372
+    },
+    "semantic.npy": {
+      "sha256": "d15fb885ccf97b46f650ea48f38367bbe7a49c6086067870d6c35705de18690b",
+      "bytes": 3728
+    },
+    "tokens.json": {
+      "sha256": "cd37382d16f1e64422f36aba05279529f138555c77f8ac55313715da89b9439a",
+      "bytes": 524
+    }
+  },
+  "quality": "draft",
+  "ode_steps": 8,
+  "nar_engine": "ane",
+  "priority": 1,
+  "title": "seongsu_1980_opening"
+}

@@ -24,6 +24,9 @@ export class Soundscape {
   private direction?:StereoPannerNode
   private previousFront=nose.value
   private muted=false
+  private eraBgm=new Map<string,AudioBuffer>()
+  private bgmNodes=new Map<string,{source:AudioBufferSourceNode,gain:GainNode}>()
+  private bgmLoaded=false
 
   start(){
     if(this.ctx){
@@ -47,6 +50,7 @@ export class Soundscape {
     this.music.connect(this.master)
     void score().then(buffer=>this.cue=buffer)
     void this.loadSteps(ctx).catch(e=>console.warn('水たまりの足音を読み込めません',e))
+    void this.loadEraBgm(ctx)
     const noise=this.noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate)
     const data=noise.getChannelData(0)
     const rand=random(39)
@@ -196,6 +200,37 @@ export class Soundscape {
       }
     }
   }
+  private async loadEraBgm(ctx:AudioContext){
+    if(this.bgmLoaded)return
+    this.bgmLoaded=true
+    try {
+      const res=await fetch(import.meta.env.BASE_URL+'audio/manifest.json')
+      if(!res.ok)return
+      const manifest=await res.json() as Record<string,string>
+      await Promise.all(Object.entries(manifest).map(async ([era,rel])=>{
+        const audioRes=await fetch(import.meta.env.BASE_URL+rel)
+        if(!audioRes.ok)return
+        const buf=await ctx.decodeAudioData(await audioRes.arrayBuffer())
+        this.eraBgm.set(era,buf)
+      }))
+    } catch { /* Optional YuE tracks not yet generated */ }
+  }
+  private ensureBgmNode(ctx:AudioContext, era:string){
+    const existing=this.bgmNodes.get(era)
+    if(existing)return existing
+    const buf=this.eraBgm.get(era)
+    if(!buf||!this.master)return undefined
+    const source=ctx.createBufferSource()
+    source.buffer=buf
+    source.loop=true
+    const gain=ctx.createGain()
+    gain.gain.value=0
+    source.connect(gain).connect(this.master)
+    source.start()
+    const node={source,gain}
+    this.bgmNodes.set(era,node)
+    return node
+  }
   private sequence(ctx:AudioContext) {
     const t=transit.seconds
     const drift=Math.abs(ctx.currentTime-this.startedAt-t)
@@ -216,6 +251,12 @@ export class Soundscape {
     this.street!.gain.setTargetAtTime((1-fade)*(1-.991*transit.field.value.y),ctx.currentTime,.033)
     this.canopy!.gain.setTargetAtTime(fade,ctx.currentTime,.08)
     this.passage!.gain.setTargetAtTime(Math.sin(a*Math.PI)**2,ctx.currentTime,.04)
+    const activeEra=a>.5?'2126':String(transit.era)
+    for(const era of this.eraBgm.keys()){
+      const node=this.ensureBgmNode(ctx,era)
+      if(!node)continue
+      node.gain.gain.setTargetAtTime(era===activeEra?.32:0,ctx.currentTime,.45)
+    }
     if(fade>.82 && ctx.currentTime>=this.nextCall && !this.muted)this.birdsong(ctx)
   }
   position(x:number,z:number,yaw:number){

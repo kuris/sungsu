@@ -2,6 +2,7 @@ import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMateri
 import { box, label, paint, rod } from './parts'
 import { suspendName } from './stationSigns'
 import { buildVintage1980Train } from './train'
+import { bindEraTexture } from './eraAssets'
 
 const ko = '"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif'
 
@@ -10,7 +11,6 @@ function make1980EnamelPlate() {
   const mat = label(1840, 572, c => {
     c.fillStyle = '#edece2'
     c.fillRect(0, 0, 1840, 572)
-    // Subtle aged enamel vertical shading
     const g = c.createLinearGradient(0, 0, 0, 572)
     g.addColorStop(0, 'rgba(55,60,55,0.16)')
     g.addColorStop(.12, 'rgba(0,0,0,0)')
@@ -18,10 +18,8 @@ function make1980EnamelPlate() {
     g.addColorStop(1, 'rgba(45,48,44,0.20)')
     c.fillStyle = g
     c.fillRect(0, 0, 1840, 572)
-    // Classic 1980 Line 2 dark forest-green slim horizontal line
     c.fillStyle = '#00723b'
     c.fillRect(0, 396, 1840, 48)
-    // Crisp dark enamel outer frame line
     c.strokeStyle = '#222824'
     c.lineWidth = 10
     c.strokeRect(14, 14, 1812, 544)
@@ -32,7 +30,6 @@ function make1980EnamelPlate() {
     c.fillStyle = '#2e3632'
     c.font = '700 62px Arial,sans-serif'
     c.fillText('SEONGSU', 920, 350)
-    // Adjacent stations in modest 1980 Gothic below the green band
     c.fillStyle = '#28302c'
     c.font = '800 58px ' + ko
     c.fillText('← 뚝 섬', 260, 520)
@@ -50,7 +47,6 @@ function make1980BrickFacade() {
   const mat = label(512, 512, c => {
     c.fillStyle = '#8b4636'
     c.fillRect(0, 0, 512, 512)
-    // Running-bond brick courses with mortar joints
     for (let row = 0; row < 32; row++) {
       const y = row * 16
       const off = (row % 2) * 20
@@ -63,29 +59,24 @@ function make1980BrickFacade() {
         c.fillRect(x + 2, y + 2, 37, 13)
       }
     }
-    // Concrete floor band & window lintels
     c.fillStyle = '#8c8a82'
     c.fillRect(0, 244, 512, 22)
     c.fillRect(0, 0, 512, 18)
-    // 2 rows × 3 bays of 1980s steel-framed divided-pane windows with warm lit interiors
     for (const wy of [64, 304]) {
       for (const wx of [44, 200, 356]) {
-        c.fillStyle = '#78766e'; c.fillRect(wx - 6, wy - 10, 124, 12) // concrete lintel
+        c.fillStyle = '#78766e'; c.fillRect(wx - 6, wy - 10, 124, 12)
         c.fillStyle = '#242c30'; c.fillRect(wx, wy, 112, 118)
-        // Warm interior window glow / curtain silhouette
         const wg = c.createLinearGradient(wx, wy, wx, wy + 118)
         wg.addColorStop(0, '#364246')
         wg.addColorStop(1, '#5a4e3c')
         c.fillStyle = wg
         c.fillRect(wx + 6, wy + 6, 100, 106)
-        // Divided-pane iron mullions
         c.fillStyle = '#1e2426'
         c.fillRect(wx + 54, wy, 5, 118)
         c.fillRect(wx, wy + 56, 112, 5)
-        c.fillStyle = '#8a8880'; c.fillRect(wx - 4, wy + 118, 120, 8) // sill
+        c.fillStyle = '#8a8880'; c.fillRect(wx - 4, wy + 118, 120, 8)
       }
     }
-    // Weathering grime gradient near ground
     const gr = c.createLinearGradient(0, 360, 0, 512)
     gr.addColorStop(0, 'rgba(0,0,0,0)')
     gr.addColorStop(1, 'rgba(28,24,20,0.34)')
@@ -95,6 +86,7 @@ function make1980BrickFacade() {
   mat.metalness = .04
   mat.bumpMap = mat.map
   mat.bumpScale = .028
+  bindEraTexture('era1980', 'brickFacade', mat, true)
   return mat
 }
 
@@ -103,7 +95,6 @@ function make1980ConcreteFacade() {
   const mat = label(512, 512, c => {
     c.fillStyle = '#9c9a90'
     c.fillRect(0, 0, 512, 512)
-    // Subtle plaster texture & formwork seams
     for (let i = 0; i < 600; i++) {
       const x = (i * 73) % 512
       const y = (i * 137) % 512
@@ -113,7 +104,6 @@ function make1980ConcreteFacade() {
     c.fillStyle = '#7e7c74'
     c.fillRect(0, 0, 512, 20)
     c.fillRect(0, 240, 512, 18)
-    // Wide industrial clerestory factory windows + corrugated iron door on ground floor
     for (const wx of [34, 194, 354]) {
       c.fillStyle = '#283236'; c.fillRect(wx, 56, 124, 112)
       c.fillStyle = '#3c4a4e'; c.fillRect(wx + 5, 61, 114, 102)
@@ -121,7 +111,6 @@ function make1980ConcreteFacade() {
       for (let m = 1; m < 4; m++) c.fillRect(wx + m * 31, 56, 4, 112)
       c.fillRect(wx, 110, 124, 4)
     }
-    // Ground floor roll-up metal shutter & workshop window
     c.fillStyle = '#6c7276'; c.fillRect(36, 290, 188, 222)
     for (let sy = 296; sy < 512; sy += 12) {
       c.fillStyle = '#52585c'; c.fillRect(36, sy, 188, 3)
@@ -140,6 +129,26 @@ function make1980ConcreteFacade() {
   mat.metalness = .05
   mat.bumpMap = mat.map
   mat.bumpScale = .024
+  bindEraTexture('era1980', 'concreteFacade', mat, true)
+  return mat
+}
+
+function make1980Poster(key: string, title: string, line1: string, line2: string, bg: string, accent: string) {
+  const mat = label(512, 768, c => {
+    c.fillStyle = bg; c.fillRect(0, 0, 512, 768)
+    c.fillStyle = accent; c.fillRect(0, 0, 512, 168)
+    c.strokeStyle = '#2a241e'; c.lineWidth = 10; c.strokeRect(18, 18, 476, 732)
+    c.fillStyle = '#f6f2e6'; c.textAlign = 'center'
+    c.font = '900 54px ' + ko; c.fillText(title, 256, 108)
+    c.fillStyle = '#1e2420'
+    c.font = '800 38px ' + ko; c.fillText(line1, 256, 360)
+    c.font = '700 30px ' + ko; c.fillText(line2, 256, 430)
+    // Retro decorative band
+    c.fillStyle = accent; c.fillRect(68, 520, 376, 12)
+    c.fillStyle = '#38322a'; c.font = '700 24px ' + ko
+    c.fillText('1980 서울지하철공사', 256, 686)
+  }, .18)
+  bindEraTexture('era1980', key, mat, false)
   return mat
 }
 
@@ -157,7 +166,43 @@ function make1980Sign(name: string, sub: string, bg: string, fg: string) {
   }, .08)
 }
 
-// Smooth, continuous 360-degree FBM-sculpted distant Achasan / Yongmasan / Namsan mountain range ring with pine-forest & mist texture
+function make1980DirectionBoard(outbound: boolean) {
+  return label(1024, 288, c => {
+    c.fillStyle = '#edece2'; c.fillRect(0, 0, 1024, 288)
+    c.fillStyle = '#006e38'; c.fillRect(0, 0, 1024, 72)
+    c.strokeStyle = '#222824'; c.lineWidth = 8; c.strokeRect(4, 4, 1016, 280)
+    c.fillStyle = '#f6f4ea'; c.textAlign = 'center'
+    c.font = '900 38px ' + ko
+    c.fillText(outbound ? '2호선  건대입구 · 잠실 방면' : '2호선  뚝섬 · 신설동 방면', 512, 48)
+    c.fillStyle = '#181e1a'
+    c.font = '800 50px ' + ko
+    c.fillText(outbound ? '성 수  →  건대입구  →  구의' : '신설동  ←  뚝 섬  ←  성 수', 512, 162)
+    c.fillStyle = '#3b4640'; c.font = '700 28px ' + ko
+    c.fillText('첫차 05:30   ·   막차 23:42   ·   배차간격 6~8분', 512, 236)
+  }, .65)
+}
+
+function make1980Timetable() {
+  return label(512, 640, c => {
+    c.fillStyle = '#efeadd'; c.fillRect(0, 0, 512, 640)
+    c.fillStyle = '#006e38'; c.fillRect(0, 0, 512, 86)
+    c.strokeStyle = '#262420'; c.lineWidth = 8; c.strokeRect(6, 6, 500, 628)
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'
+    c.font = '900 36px ' + ko; c.fillText('열 차 시 간 표 (1980)', 256, 56)
+    c.fillStyle = '#1b201d'; c.font = '700 22px ' + ko; c.textAlign = 'left'
+    for (let i = 0; i < 12; i++) {
+      const y = 136 + i * 38
+      c.fillStyle = i % 2 === 0 ? 'rgba(0,0,0,0.04)' : 'rgba(0,0,0,0)'
+      c.fillRect(24, y - 24, 464, 34)
+      c.fillStyle = '#1e2420'
+      const h = String(5 + i * 1.5 | 0).padStart(2, '0')
+      c.fillText(`${h}시   04   12   20   28   36   44   52`, 42, y)
+    }
+    c.textAlign = 'center'; c.fillStyle = '#5a221c'; c.font = '800 22px ' + ko
+    c.fillText('※ 노란선 안쪽에서 대기하십시오', 256, 606)
+  }, .22)
+}
+
 function buildDistantMountainRing(root: Group, baseY: number) {
   const RADIAL = 180
   const RINGS = 10
@@ -211,7 +256,6 @@ function buildDistantMountainRing(root: Group, baseY: number) {
   geo.setIndex(idx)
   geo.computeVertexNormals()
 
-  // Rich pine-forest canopy stipple, granite strata & misty valley haze texture
   const mtnTex = label(1024, 256, c => {
     const g = c.createLinearGradient(0, 0, 0, 256)
     g.addColorStop(0, '#506458')
@@ -219,7 +263,6 @@ function buildDistantMountainRing(root: Group, baseY: number) {
     g.addColorStop(1, '#4c5e54')
     c.fillStyle = g
     c.fillRect(0, 0, 1024, 256)
-    // Layered pine canopy & rocky granite ridgeline speckles
     for (let i = 0; i < 4200; i++) {
       const x = (i * 197) % 1024
       const y = (i * 89 + Math.floor(i / 17) * 13) % 256
@@ -227,7 +270,6 @@ function buildDistantMountainRing(root: Group, baseY: number) {
       c.fillStyle = dark ? 'rgba(28,42,34,0.34)' : i % 5 === 0 ? 'rgba(136,144,138,0.22)' : 'rgba(66,92,72,0.28)'
       c.fillRect(x, y, 4 + (i % 7), 3 + (i % 5))
     }
-    // Soft valley mist bands
     const mist = c.createLinearGradient(0, 0, 0, 110)
     mist.addColorStop(0, 'rgba(220,224,228,0.26)')
     mist.addColorStop(1, 'rgba(220,224,228,0)')
@@ -260,11 +302,15 @@ export function buildEra1980(raw: Group) {
   const concourseY = -4.85
   const retroYellow = paint(0xe8b414, .58, .04)
   const ironPipe = paint(0x364440, .48, .62)
+  const darkIron = paint(0x232928, .55, .6)
   const oldConcrete = paint(0x9a988e, .88, .04)
   const slateRoof = paint(0x485852, .78, .12)
   const rustRoof = paint(0x6c4636, .84, .18)
   const woodBooth = paint(0x6c523a, .78, .06)
+  const benchWood = paint(0x8a643c, .76, .04)
   const blueTank = paint(0x1e6098, .42, .14)
+  const binGreen = paint(0x1d5f42, .48, .42)
+  const lampGlow = paint(0xffdfa0, .25, .1, 2.2)
   const boothGlass = new MeshStandardMaterial({
     color: 0x8aa8a4, roughness: .14, metalness: .25, transparent: true, opacity: .42,
   })
@@ -272,25 +318,110 @@ export function buildEra1980(raw: Group) {
   const enamel1980 = make1980EnamelPlate()
   const brickFacade = make1980BrickFacade()
   const concFacade = make1980ConcreteFacade()
+  const posterOpening = make1980Poster('posterOpening', '2호선 개통', '성수역 영업 개시', '1980년 10월 31일', '#eee9dc', '#006e38')
+  const posterSafety = make1980Poster('posterSafety', '안전 제일', '노란선 안쪽 대기', '질서있는 승차문화', '#f0e8ce', '#b56e12')
+  const posterFilm = make1980Poster('posterFilm', '성수 문화극장', '가을 명화 특별상영', '성수역 4번출구 앞', '#ece2d4', '#7a2c24')
+  const timetableMat = make1980Timetable()
+  const dirOut = make1980DirectionBoard(true)
+  const dirIn = make1980DirectionBoard(false)
 
-  // 1. 3F Platform: Bold yellow open-platform safety edge line + real 3D-housed 1980 enamel station signs (ZERO overlap!)
+  // Shared 1980s slatted wooden bench helper
+  const addWoodBench = (x: number, y: number, z: number, yaw = 0, len = 2.0) => {
+    const bg = new Group()
+    bg.position.set(x, y, z)
+    bg.rotation.y = yaw
+    g.add(bg)
+    // Seat slats
+    for (let i = 0; i < 4; i++) {
+      box(bg, benchWood, 0, .44, -.16 + i * .11, len, .04, .085)
+    }
+    // Backrest slats
+    for (let i = 0; i < 3; i++) {
+      box(bg, benchWood, 0, .64 + i * .12, -.24 - i * .02, len, .09, .035, -.14, 0, 0)
+    }
+    // Cast-iron legs & armrests
+    for (const sx of [-len * .42, 0, len * .42]) {
+      box(bg, darkIron, sx, .22, -.16, .06, .44, .06)
+      box(bg, darkIron, sx, .22, .16, .06, .44, .06)
+      box(bg, darkIron, sx, .44, 0, .06, .05, .42)
+      box(bg, darkIron, sx, .60, -.23, .05, .42, .05, -.14, 0, 0)
+      box(bg, darkIron, sx, .58, .02, .05, .04, .34)
+    }
+  }
+
+  // Shared 1980s cylindrical green steel trash bin with ashtray lid
+  const addVintageBin = (x: number, y: number, z: number) => {
+    rod(g, binGreen, x, y, z, x, y + .78, z, .19, 14)
+    rod(g, paint(0xbac2c0, .34, .75), x, y + .78, z, x, y + .83, z, .20, 14)
+    rod(g, darkIron, x, y + .82, z, x, y + .86, z, .12, 12)
+    box(g, paint(0xd6d2c4, .65), x + .18, y + .52, z, .02, .22, .18)
+  }
+
+  // =========================================================================
+  // 1. 3F PLATFORM (main island & opposite platform)
+  // =========================================================================
   for (const sx of [-3.96, 3.96]) box(g, retroYellow, sx, .008, 0, .24, .012, 102)
   for (const sx of [-12.075 - 3.62, -12.075 + 3.62]) box(g, retroYellow, sx, .008, 0, .22, .012, 102)
 
-  // Mount 1980 backlit enamel station signs using the EXACT same architectural suspendName() frame & hanger system!
   for (const z of [-37.7, -28.0, 5.7, 21.7, 37.7]) {
     suspendName(g, z, 3.96, enamel1980, enamel1980)
   }
   const oppG = new Group()
   oppG.position.set(-12.075, 0, 0)
   g.add(oppG)
-  for (const z of [-28.0, 5.7, 21.7]) {
+  for (const z of [-28.0, 5.7, 21.7, 37.7]) {
     suspendName(oppG, z, 3.75, enamel1980, enamel1980)
   }
-  // AAA high-poly 1980 inaugural 4-car dark-green Line 2 train (reusing exact train.ts bogies/interior/pantographs!)
+
+  // Suspended 1980s route/direction enamel boards (replacing modern LED boards)
+  for (const z of [-32.5, 14.5, 45.7]) {
+    for (const sign of [-1, 1]) {
+      const mat = sign > 0 ? dirOut : dirIn
+      box(g, ironPipe, sign * 1.66, 2.75, z, 2.15, .58, .12)
+      box(g, mat, sign * 1.66, 2.75, z + .07, 2.06, .52, .02)
+      box(g, mat, sign * 1.66, 2.75, z - .07, 2.06, .52, .02)
+      rod(g, ironPipe, sign * 1.66 - .82, 3.04, z, sign * 1.66 - .82, 4.02, z, .016, 6)
+      rod(g, ironPipe, sign * 1.66 + .82, 3.04, z, sign * 1.66 + .82, 4.02, z, .016, 6)
+    }
+  }
+
+  // Wooden slatted waiting benches on both platforms
+  for (const bz of [-30.0, -2.0, 12.5, 29.0]) {
+    addWoodBench(1.35, 0, bz, Math.PI / 2, 2.1)
+    addWoodBench(-1.35, 0, bz, -Math.PI / 2, 2.1)
+  }
+  for (const bz of [-28.0, 6.0, 24.0]) {
+    addWoodBench(-12.075 + 1.15, 0, bz, Math.PI / 2, 2.0)
+  }
+
+  // Vintage cylindrical trash bins beside pillars
+  for (const pz of [-24.0, -8.0, 8.0, 24.0]) {
+    addVintageBin(.55, 0, pz + .45)
+    addVintageBin(-12.075 + .55, 0, pz + .45)
+  }
+
+  // Framed 1980 timetables & vintage posters on platform columns
+  for (const pz of [-8.0, 16.0]) {
+    box(g, woodBooth, .24, 1.56, pz, .05, .86, .66)
+    box(g, timetableMat, .27, 1.56, pz, .02, .78, .58)
+    box(g, woodBooth, -.24, 1.56, pz, .05, .92, .64)
+    box(g, pz < 0 ? posterOpening : posterSafety, -.27, 1.56, pz, .02, .84, .56)
+  }
+
+  // Overhead horn PA speakers mounted on canopy truss line
+  for (const sz of [-18.0, 0, 18.0, 36.0]) {
+    for (const sx of [-1.2, 1.2]) {
+      rod(g, ironPipe, sx, 3.6, sz, sx, 3.92, sz, .02, 6)
+      rod(g, paint(0xbac0bc, .42, .55), sx, 3.55, sz - .12, sx, 3.55, sz + .16, .11, 10)
+    }
+  }
+
+  // AAA high-poly 1980 inaugural 4-car dark-green Line 2 train
   buildVintage1980Train(g)
 
-  // 2. 2F Concourse: Glass-Enclosed Manned Paper-Ticket Checkpoints (유인 개집표구 부스 + 철제 유도 난간)
+  // =========================================================================
+  // 2. 2F CONCOURSE (ticket booths, waiting area, bulletin board, payphones)
+  // =========================================================================
   const ticketPlaque = label(256, 96, c => {
     c.fillStyle = '#edece2'; c.fillRect(0, 0, 256, 96)
     c.strokeStyle = '#006837'; c.lineWidth = 8; c.strokeRect(4, 4, 248, 88)
@@ -299,7 +430,6 @@ export function buildEra1980(raw: Group) {
     c.font = '700 20px ' + ko; c.fillText('승차권을 제시하세요', 128, 80)
   }, .35)
   for (const bz of [-20.4, -26.2]) {
-    // Detailed manned ticket booth with wood wainscot, stainless ledge, glass booth enclosure & roof cap
     box(g, woodBooth, 3.6, concourseY + .52, bz, .96, 1.04, .88)
     box(g, paint(0xc4cac8, .28, .75), 3.6, concourseY + 1.06, bz, 1.06, .06, .96)
     for (const sx of [-.44, .44]) for (const sz of [-.40, .40]) {
@@ -309,6 +439,8 @@ export function buildEra1980(raw: Group) {
     box(g, boothGlass, 3.6, concourseY + 1.62, bz + .40, .86, 1.0, .03)
     box(g, ironPipe, 3.6, concourseY + 2.18, bz, 1.08, .10, 1.0)
     box(g, ticketPlaque, 3.06, concourseY + 2.18, bz, .03, .30, .76)
+    // Punched paper-ticket stub bin beside booth
+    addVintageBin(4.28, concourseY, bz + .52)
   }
   for (const lz of [-21.6, -24.8, -27.4]) {
     for (const ry of [.42, .86]) rod(g, ironPipe, 2.8, concourseY + ry, lz, 4.4, concourseY + ry, lz, .022, 8)
@@ -317,7 +449,7 @@ export function buildEra1980(raw: Group) {
   // Open East Landing guardrail (no Musinsa Skybridge in 1980)
   for (const ry of [.35, .72, 1.08]) box(g, ironPipe, 10.75, concourseY + ry, -24.5, .05, .045, 3.4)
   for (const rz of [-26.0, -25.0, -24.0, -23.0]) rod(g, ironPipe, 10.75, concourseY, rz, 10.75, concourseY + 1.12, rz, .028, 8)
-  // Authentic 1980 concourse hanging exit sign (replacing '무신사 테라스') & manned paper-ticket sales window ('매표소 · 1구간 80원')
+
   const sign1980Concourse = label(1024, 240, c => {
     c.fillStyle = '#e8c41c'; c.fillRect(0, 0, 1024, 240)
     c.fillStyle = '#181e1c'; c.fillRect(0, 0, 1024, 18)
@@ -333,6 +465,8 @@ export function buildEra1980(raw: Group) {
     box(g, sign1980Concourse, sx - .08, ceilingY - .38, -24.0, .02, .36, 2.28)
     box(g, sign1980Concourse, sx + .08, ceilingY - .38, -24.0, .02, .36, 2.28)
   }
+
+  // Concourse ticket booth window & fare board
   const fareBoard = label(512, 256, c => {
     c.fillStyle = '#edece2'; c.fillRect(0, 0, 512, 256)
     c.fillStyle = '#00723b'; c.fillRect(0, 0, 512, 74)
@@ -346,32 +480,59 @@ export function buildEra1980(raw: Group) {
   box(g, boothGlass, 6.75, concourseY + 1.48, -28.58, 1.85, .86, .04)
   box(g, fareBoard, 6.75, concourseY + 2.08, -28.56, 1.55, .44, .03)
 
-  // 3. 1F Achasan-ro: High-Detail 1980s 1~2F Brick & Concrete Slab Factories + Sloped Slate Roofs + Rooftop Details
+  // Concourse wooden waiting bench, wall payphones & poster bulletin board
+  addWoodBench(1.2, concourseY, -28.35, 0, 2.2)
+  addVintageBin(-.25, concourseY, -28.35)
+  // Wooden bulletin board with 3 vintage posters (Draw Things upgradable!)
+  box(g, woodBooth, -2.5, concourseY + 1.48, -28.98, 2.65, 1.38, .08)
+  box(g, posterOpening, -3.32, concourseY + 1.48, -28.93, .76, 1.12, .02)
+  box(g, posterSafety, -2.50, concourseY + 1.48, -28.93, .76, 1.12, .02)
+  box(g, posterFilm, -1.68, concourseY + 1.48, -28.93, .76, 1.12, .02)
+  // Twin wall-mounted green coin payphones
+  const phoneGreen = paint(0x166e42, .42, .48)
+  for (const px of [8.25, 8.95]) {
+    box(g, paint(0xbac2c0, .3, .7), px, concourseY + 1.24, -28.90, .42, .62, .22)
+    box(g, phoneGreen, px, concourseY + 1.34, -28.78, .24, .34, .12)
+  }
+
+  // Twin-tube retro fluorescent ceiling fixtures for authentic 1980 concourse lighting depth
+  const tubeMat = paint(0xeef6e8, .2, .1, 1.35)
+  for (const fx of [-2.4, 2.4, 6.8]) {
+    box(g, ironPipe, fx, ceilingY + .06, -24.2, 1.45, .06, .24)
+    box(g, tubeMat, fx, ceilingY + .01, -24.14, 1.32, .035, .04)
+    box(g, tubeMat, fx, ceilingY + .01, -24.26, 1.32, .035, .04)
+  }
+
+  // =========================================================================
+  // 3. 1F ACHASAN-RO STREET (factories, awnings, poles/wires, lamps, bikes)
+  // =========================================================================
   const s1 = make1980Sign('성수직물공장', '메리야스 · 면직물 제조', '#ece8d8', '#1a3a5c')
   const s2 = make1980Sign('뚝 섬 제 화', '수제화 · 피혁가공', '#224834', '#f4f0dc')
   const s3 = make1980Sign('삼보목공소', '건축목재 · 합판', '#e8dec8', '#682418')
   const s4 = make1980Sign('동아인쇄소', '활판 · 경인쇄', '#1e3248', '#f2e498')
   const s5 = make1980Sign('영진공업사', '철공 · 용접 · 선반', '#682820', '#f6f2e4')
   const signs1980 = [s1, s2, s3, s4, s5]
+  const awningMats = [paint(0x1f5b3f, .82), paint(0x8c3a2b, .82), paint(0x28496c, .82)]
 
   const addLowFactory = (x: number, z: number, w: number, d: number, h: number, side: number, idx: number) => {
     const facadeMat = idx % 2 === 0 ? brickFacade : concFacade
     const roofMat = idx % 3 === 0 ? rustRoof : slateRoof
     box(g, facadeMat, x, gy + h * .5, z, d, h, w)
-    // Concrete parapet cap + subtle sloped corrugated shed roof
     box(g, oldConcrete, x, gy + h + .14, z, d + .22, .28, w + .22)
     box(g, roofMat, x, gy + h + .42, z, d - .4, .34, w - .3, 0, 0, side * .08)
-    // Rooftop brick chimney or classic Korean blue PE water tank
     if (idx % 3 === 0) {
       rod(g, blueTank, x, gy + h + .55, z + w * .22, x, gy + h + 1.55, z + w * .22, .52, 12)
     } else if (idx % 3 === 1) {
       box(g, paint(0x7c4030, .86), x + side * 1.8, gy + h + 1.05, z - w * .25, .65, 1.35, .65)
     }
-    // Galvanized rainwater downspout along facade corner
     const faceX = x - side * (d * .5 + .04)
     rod(g, ironPipe, faceX, gy, z + w * .45, faceX, gy + h, z + w * .45, .042, 8)
-    // Hand-painted 1980s signboard mounted cleanly with iron brackets
+    // Sloped corrugated canvas shopfront awning
     if (Math.abs(z) < 55) {
+      const awW = Math.min(w * .78, 5.2)
+      box(g, awningMats[idx % awningMats.length], faceX - side * .62, gy + 2.58, z, 1.25, .08, awW, 0, 0, side * .22)
+      rod(g, ironPipe, faceX - side * 1.15, gy, z - awW * .45, faceX - side * 1.15, gy + 2.42, z - awW * .45, .024, 6)
+      rod(g, ironPipe, faceX - side * 1.15, gy, z + awW * .45, faceX - side * 1.15, gy + 2.42, z + awW * .45, .024, 6)
       box(g, ironPipe, faceX - side * .04, gy + h - .48, z, .08, .98, Math.min(w * .74, 4.9))
       box(g, signs1980[idx % signs1980.length], faceX - side * .09, gy + h - .48, z, .04, .90, Math.min(w * .72, 4.78))
     }
@@ -389,15 +550,37 @@ export function buildEra1980(raw: Group) {
     }
   }
 
-  // 4. Smooth 360° FBM-Sculpted Distant Achasan / Yongmasan / Namsan Mountain Range Ring (ZERO cones!)
+  // Smooth 360° distant mountain ring
   buildDistantMountainRing(g, gy)
 
-  // 5. Quiet 1980s Achasan-ro: narrow shoulder curbs + classic 1980s street life (공중전화 부스, 빨간 우체통, 리어카!)
+  // Narrow 1980s shoulder curbs
   box(g, oldConcrete, 7.6, gy + .04, 0, 2.2, .08, 170)
   box(g, oldConcrete, -14.8, gy + .04, 0, 2.2, .08, 170)
 
-  // 1980s Green Glass Public Payphone Booth (공중전화 부스)
-  const phoneGreen = paint(0x166e42, .42, .48)
+  // Concrete utility poles (전봇대), gooseneck streetlamps & overhead wires running down Achasan-ro
+  const wireMat = paint(0x181a1c, .7, .4)
+  for (const side of [-1, 1]) {
+    const px = side > 0 ? 15.6 : -21.2
+    const poleZs = [-60, -40, -20, 0, 20, 40, 60]
+    for (let i = 0; i < poleZs.length; i++) {
+      const pz = poleZs[i]
+      rod(g, oldConcrete, px, gy, pz, px, gy + 8.6, pz, .16, 10)
+      box(g, ironPipe, px, gy + 8.0, pz, 1.4, .09, .09)
+      box(g, ironPipe, px, gy + 7.2, pz, 1.1, .08, .08)
+      // Gooseneck streetlamp arm & glowing sodium fixture
+      rod(g, ironPipe, px, gy + 5.8, pz, px - side * 1.45, gy + 6.15, pz, .045, 6)
+      box(g, ironPipe, px - side * 1.55, gy + 6.12, pz, .42, .12, .22)
+      box(g, lampGlow, px - side * 1.55, gy + 6.05, pz, .34, .04, .16)
+      if (i < poleZs.length - 1) {
+        const nz = poleZs[i + 1]
+        for (const ox of [-.55, 0, .55]) {
+          rod(g, wireMat, px + ox, gy + 8.02, pz, px + ox, gy + 8.02, nz, .012, 4)
+        }
+      }
+    }
+  }
+
+  // 1980s Green Glass Public Payphone Booths
   const phoneSign = label(256, 80, c => {
     c.fillStyle = '#14683e'; c.fillRect(0, 0, 256, 80)
     c.fillStyle = '#ffffff'; c.textAlign = 'center'
@@ -415,14 +598,13 @@ export function buildEra1980(raw: Group) {
     box(pg, phoneGreen, 0, 2.24, 0, 1.04, .22, 1.04)
     box(pg, phoneSign, 0, 2.24, .53, .88, .18, .02)
     box(pg, phoneSign, 0, 2.24, -.53, .88, .18, .02)
-    // Silver coin payphone unit inside booth
     box(pg, paint(0xb8c0c4, .32, .72), 0, 1.32, -.32, .32, .44, .20)
     box(pg, paint(0x181c1e, .55, .25), 0, 1.12, -.28, .44, .06, .26)
   }
   addPayphone(15.2, -9.2, -Math.PI / 2)
   addPayphone(-20.4, -36.5, Math.PI / 2)
 
-  // 1980s Classic Red Cylindrical Korean Postbox (빨간 우체통)
+  // Classic Red Korean Postboxes
   const postRed = paint(0xc4201c, .38, .28)
   const addPostbox = (px: number, pz: number) => {
     box(g, ironPipe, px, gy + .24, pz, .42, .48, .38)
@@ -433,7 +615,23 @@ export function buildEra1980(raw: Group) {
   addPostbox(15.3, -7.8)
   addPostbox(-20.5, -35.0)
 
-  // High-Poly 1980s Korean Wooden Handcart (리어카) with spoked Torus wheels parked outside workshops
+  // Vintage Yeontan (연탄) coal briquette stacks & wooden crates outside workshops
+  const coalMat = paint(0x1b1d1f, .96, .04)
+  const addCoalStack = (cx: number, cz: number) => {
+    for (let layer = 0; layer < 4; layer++) {
+      for (let i = 0; i < 3; i++) {
+        rod(g, coalMat, cx, gy + .08 + layer * .11, cz + i * .19, cx, gy + .18 + layer * .11, cz + i * .19, .085, 10)
+      }
+    }
+  }
+  addCoalStack(17.9, 3.2)
+  addCoalStack(17.9, -15.4)
+  for (const cz of [11.5, -2.5, -19.0]) {
+    box(g, benchWood, 17.6, gy + .22, cz, .56, .44, .42)
+    box(g, paint(0x705030, .86), 17.6, gy + .62, cz + .05, .52, .36, .38, 0, .14, 0)
+  }
+
+  // High-Poly 1980s Korean Wooden Handcarts (리어카)
   const cartTireGeo = new TorusGeometry(.36, .035, 10, 28)
   const cartRim = paint(0xc8ced0, .3, .8)
   const addHandcart = (cx: number, cz: number, yaw: number) => {
@@ -449,7 +647,6 @@ export function buildEra1980(raw: Group) {
       }
     }
     rod(cg, ironPipe, -.56, .38, 0, .56, .38, 0, .022, 8)
-    // Slatted wooden cargo bed & steel pull handles
     box(cg, woodBooth, 0, .52, 0, .96, .06, 1.55)
     for (const sx of [-.46, .46]) {
       box(cg, woodBooth, sx, .74, 0, .05, .42, 1.55)
@@ -461,7 +658,30 @@ export function buildEra1980(raw: Group) {
   addHandcart(16.6, 8.8, -1.2)
   addHandcart(16.4, -17.5, -1.7)
 
-  // 6. 1978-1980 Post-Construction Sidewalk Staging Corner (stacked concrete culvert pipes, timber & yellow-black sawhorses)
+  // Classic 1980s commuter bicycle leaning against a workshop wall
+  const bikeTireGeo = new TorusGeometry(.30, .024, 8, 24)
+  const bikeFrame = paint(0x1e3f52, .38, .55)
+  const addBicycle = (bx: number, bz: number, yaw: number) => {
+    const bg = new Group()
+    bg.position.set(bx, gy + .04, bz); bg.rotation.set(0, yaw, .10)
+    g.add(bg)
+    for (const wz of [-.48, .48]) {
+      const wheel = new Mesh(bikeTireGeo, paint(0x181a1c, .85))
+      wheel.position.set(0, .32, wz); wheel.rotation.y = Math.PI / 2; bg.add(wheel)
+    }
+    rod(bg, bikeFrame, 0, .32, -.48, 0, .74, -.08, .016, 6)
+    rod(bg, bikeFrame, 0, .32, -.48, 0, .32, .04, .014, 6)
+    rod(bg, bikeFrame, 0, .74, -.08, 0, .32, .04, .016, 6)
+    rod(bg, bikeFrame, 0, .74, -.08, 0, .76, .34, .016, 6)
+    rod(bg, bikeFrame, 0, .32, .04, 0, .76, .34, .016, 6)
+    rod(bg, bikeFrame, 0, .32, .48, 0, .86, .36, .015, 6)
+    rod(bg, cartRim, -.24, .88, .36, .24, .88, .36, .012, 6)
+    box(bg, paint(0x281e18, .85), 0, .80, -.10, .14, .05, .24)
+  }
+  addBicycle(18.1, 12.8, .08)
+  addBicycle(-24.0, -14.2, -.06)
+
+  // Post-construction concrete culvert pipes & yellow-black sawhorses
   const hazardYellow = paint(0xe8b414, .58, .06)
   const hazardDark = paint(0x1e2224, .72, .12)
   const pipeConc = paint(0x8e908c, .90, .02)
@@ -469,7 +689,6 @@ export function buildEra1980(raw: Group) {
     rod(g, pipeConc, 14.8 + i * .72, gy + .38, -28.0, 14.8 + i * .72, gy + .38, -25.4, .34, 14)
   }
   rod(g, pipeConc, 15.16, gy + .96, -28.0, 15.16, gy + .96, -25.4, .34, 14)
-  // Wooden A-frame construction sawhorse barricades (공사 안전 바리케이드)
   for (const bz of [-24.4, -29.0]) {
     box(g, hazardYellow, 15.5, gy + .74, bz, 2.2, .18, .06)
     for (const bx of [-.75, -.25, .25, .75]) box(g, hazardDark, 15.5 + bx, gy + .74, bz, .22, .19, .07)

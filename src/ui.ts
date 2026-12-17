@@ -10,7 +10,7 @@ const messages={
     nowTitle:'성수역 17:24 | Seongsu Station',futureTitle:'성수역 2126년 여름 | Seongsu Station 2126',
     now:'2026 현재 · Present',past:'2000 공단 시절 · Industrial',opening:'1980 개통 초기 · Line 2 Opening',future:'2126 침수 · 100 Years Later',station:'성수역 · Seongsu',
     to2126:'2126년 폐허로 · Go to 2126',to1980:'1980년 개통 초기로 · Go to 1980',to2000:'2000년 공단 시절로 · Go to 2000',to2026:'2026년 현재로 · Back to 2026',
-    webgpu:'WebGPU를 시작할 수 없습니다. WebGPU 지원 브라우저와 하드웨어 가속을 활성화해 주세요.',
+    webgpu:'WebGPU 및 WebGL 2를 시작할 수 없습니다. 최신 브라우저로 다시 시도해 주세요.',
     hdr:'이 장면은 HDR 렌더링을 지원하는 GPU가 필요합니다.',
     lost:'초기화 중 GPU 연결이 끊어졌습니다. 페이지를 새로고침해 주세요.',
     compression:'압축 텍스처를 표시하려면 다음 GPU 기능이 필요합니다.',
