@@ -256,19 +256,231 @@ function recycle(g: Group, z: number, sign: number) {
   }
 }
 
+function eraPrices(hot: boolean, list: readonly string[]) {
+  return label(1550, 51, c => {
+    rect(c, hot ? '#bd1e16' : '#007a45', 0, 0, 1550, 51)
+    for (let i = 0; i < 12; i++) {
+      const x = (i + .5) * 1550 / 12
+      rect(c, white, x - 54, 15, 108, 34, 5)
+      txt(c, hot ? '따뜻한 음료' : '시원한 음료', x, 8, 12, white, 700, ko)
+      txt(c, list[i % list.length], x, 33, 24, ink, 900, ko)
+    }
+  }, .48)
+}
+
+function retroMachine(
+  parent: Group,
+  era: '1980' | '2000',
+  art: ReturnType<typeof machineGraphics>,
+  z: number,
+  sign: number,
+  alt: boolean
+) {
+  const is80 = era === '1980'
+  const g = group(parent, .28 * sign, 0, z, sign * Math.PI * .5)
+  const body = is80
+    ? paint(alt ? 0x2f5f47 : 0xc7642b, .48, .22)
+    : paint(alt ? 0x1c7894 : 0xd8dfd9, .38, .26)
+  const fascia = is80 ? paint(0xe8dec4, .52, .08) : chalk
+  const trimMat = is80 ? paint(0x463d34, .58, .35) : trim
+  const metalMat = is80 ? paint(0xa6a8a0, .38, .68) : silver
+
+  const header = label(731, 105, c => {
+    rect(c, is80 ? '#f0e6cc' : '#edf6f0', 0, 0, 731, 105)
+    rect(c, is80 ? '#9c2f1f' : '#007a3d', 0, 0, 14, 105)
+    txt(
+      c,
+      is80 ? '자동판매기' : '음료자판기',
+      178, 52, 58, is80 ? '#7a2518' : '#006e38', 900, ko
+    )
+    txt(
+      c,
+      is80 ? '50원 · 100원 동전전용' : '지폐 · 동전 현금전용',
+      510, 54, 28, '#282420', 800, ko
+    )
+  }, .45)
+
+  const payPanel = label(288, 381, c => {
+    rect(c, is80 ? '#2f2c28' : '#263030', 0, 0, 288, 381)
+    if (is80) {
+      // 1980: Strictly coin-only (no card reader, no LCD screen, no bill slot)
+      rect(c, '#c9be9e', 20, 22, 248, 72, 4)
+      txt(c, '동전 전용', 144, 58, 38, '#7a2518', 900, ko)
+      rect(c, '#444038', 24, 118, 240, 134, 6)
+      txt(c, '사용가능 주화', 144, 152, 24, '#f0e6cc', 800, ko)
+      txt(c, '50원 · 100원', 144, 198, 34, '#ffda78', 900, ko)
+      txt(c, '※ 구긴 지폐·카드 불가', 144, 234, 16, '#ded4bc', 700, ko)
+      rect(c, '#9c2f1f', 48, 286, 192, 68, 8)
+      txt(c, '거스름돈 반환', 144, 322, 24, '#fff8ea', 800, ko)
+    } else {
+      // 2000: Cash (coins + 1,000 KRW bill), monochrome green LCD, no contactless card
+      rect(c, '#8fb89e', 18, 21, 252, 76, 6)
+      txt(c, '투입금액', 84, 48, 22, ink, 800, ko)
+      txt(c, '0 원', 194, 72, 30, ink, 900, ko)
+      rect(c, '#161b1b', 24, 118, 240, 74, 4)
+      rect(c, '#588868', 46, 149, 196, 12, 2)
+      txt(c, '1,000원 지폐 투입구', 144, 178, 20, '#d8f0df', 700, ko)
+      rect(c, '#007a3d', 28, 224, 232, 82, 8)
+      txt(c, '현금 전용', 144, 266, 36, white, 900, ko)
+      txt(c, '50원 · 100원 · 500원 · 천원', 144, 344, 19, '#dce6df', 700, ko)
+    }
+  }, is80 ? .18 : .42)
+
+  const infoPlaque = label(412, 400, c => {
+    rect(c, is80 ? '#ede4cc' : white, 0, 0, 412, 400)
+    rect(c, is80 ? '#7a2518' : '#006e38', 0, 0, 412, 61)
+    txt(c, is80 ? '취급주의 · 안내' : '자판기 관리번호', 207, 32, 32, white, 800, ko)
+    txt(c, is80 ? '동전 전용' : 'SM - 211 - 02', 206, 122, 44, ink, 900, ko)
+    txt(c, is80 ? '고장 시 역무실 신고' : '미배출·거스름돈 오류 시', 206, 192, 24, ink, 700, ko)
+    txt(c, is80 ? '서울지하철공사 성수역' : '역무실로 문의해 주세요', 206, 238, 24, ink, 700, ko)
+    rect(c, is80 ? '#2f5f47' : '#ffcf10', 18, 286, 376, 66)
+    txt(c, is80 ? '1980 개통기념' : '서울지하철공사 성수역', 206, 320, 28, is80 ? white : ink, 800, ko)
+  })
+
+  const prices = is80
+    ? [false, true].map(h => eraPrices(h, ['100원', '150원', '200원', '250원']))
+    : [false, true].map(h => eraPrices(h, ['400원', '500원', '600원', '700원']))
+
+  const advert = label(850, 300, c => {
+    if (is80) {
+      rect(c, '#efe6cc', 0, 0, 850, 300)
+      rect(c, '#9c2f1f', 0, 0, 850, 22)
+      rect(c, '#2f5f47', 0, 278, 850, 22)
+      txt(c, '시원한 청량음료', 425, 118, 66, '#7a2518', 900, ko)
+      txt(c, '따뜻한 밀크커피 · 율무차 · 사이다', 425, 206, 36, '#28362e', 800, ko)
+    } else {
+      const gr = c.createLinearGradient(0, 0, 850, 300)
+      gr.addColorStop(0, '#0c6848')
+      gr.addColorStop(1, '#269468')
+      c.fillStyle = gr
+      c.fillRect(0, 0, 850, 300)
+      txt(c, '시원한 음료 한 캔!', 425, 116, 62, white, 900, ko)
+      txt(c, '500원 동전 · 1,000원 지폐 사용가능', 425, 208, 34, '#e6ffef', 800, ko)
+    }
+  }, is80 ? .08 : .22)
+
+  // Cabinet shell
+  slab(g, body, 0, .973, -.05, 1.224, 1.804, .643, .031)
+  slab(g, body, 0, .481, .336, 1.225, .819, .219, .019)
+  box(g, trimMat, 0, .892, .35, 1.198, .009, .194)
+  slab(g, fascia, 0, 1.793, .356, 1.224, .139, .207, .013)
+  sheet(g, header, 0, 1.794, .46, .895, .124)
+  for (const dir of [-1, 1]) {
+    box(g, trimMat, 0, .057, dir * .284, 1.225, .077, .136)
+    box(g, dark, dir * .606, .975, .255, .009, 1.762, .024)
+    sheet(g, header, .613 * dir, 1.498, -.049, .58, .092, dir * Math.PI * .5)
+    sheet(g, infoPlaque, .614 * dir, .609, .088, .18, .173, dir * Math.PI * .5)
+  }
+
+  // Drink display window (classic physical push-buttons on 1980, muted lamps on 2000)
+  const displayGlow = is80 ? paint(0xf4e4be, .45, .05, .65) : glow
+  box(g, displayGlow, 0, 1.36, .241, 1.113, .88, .03)
+  for (let row = 0; row < 3; row++) {
+    const y = .953 + row * .268
+    const hot = row === 0 && alt
+    box(g, fascia, 0, y - .026, .349, 1.109, .065, .193)
+    sheet(g, prices[+hot], 0, y - .012, .447, 1.10, .036)
+    box(g, trimMat, 0, y - .047, .445, 1.102, .025, .012)
+    for (let i = 0; i < 12; i++) {
+      const x = (i - 5.5) * 1.1 / 12
+      const choice = hot ? [4, 8, 5][i % 3] : (i + row * 3 + (alt ? 1 : 0)) % 12
+      const { bottle, print, liquid, can } = art.stock[choice]
+      const canister = new Mesh(bottle, print)
+      canister.position.set(x, y + .079, .367)
+      canister.rotation.y = .085 * Math.sin(31 * i + row)
+      g.add(canister)
+      rod(g, can ? metalMat : liquid, x, y + .006, .367, x, y + .025, .367, .031, 12)
+      rod(g, can ? metalMat : liquid, x, y + .133, .367, x, y + (can ? .14 : .168), .367, .031, 12)
+      // Mechanical square push-buttons in 1980 vs lit pill buttons in 2000
+      if (is80) {
+        box(g, hot ? paint(0xb82c1c, .45, .15) : paint(0xf2ecda, .5, .1), x, y - .047, .458, .052, .024, .018)
+      } else {
+        rod(g, metalMat, x, y - .047, .449, x, y - .047, .463, .011, 10).scale.x *= 2.42
+        rod(g, hot ? paint(0xff5a22, .3, .1, 1.2) : paint(0x46c86a, .3, .1, 1.1), x, y - .047, .463, x, y - .047, .466, .008, 10).scale.x *= 2.41
+      }
+    }
+  }
+  box(g, glass, 0, 1.319, .433, 1.105, .847, .002)
+
+  // Era-authentic payment panel
+  slab(g, metalMat, .352, .68, .455, .415, .356, .031, .013)
+  slab(g, dark, .266, .69, .488, .182, .261, .058, .015)
+  sheet(g, payPanel, .266, .692, .519, .155, .211)
+  // Physical chrome coin slot
+  rod(g, metalMat, .464, .762, .461, .464, .762, .502, .054, 16)
+  box(g, dark, .464, .761, .505, .009, .064, .007)
+  // Mechanical change return lever (prominent in 1980)
+  rod(g, is80 ? paint(0xc4281c, .38, .28) : accent, .465, .619, .479, .465, .619, .509, .029, 12)
+  // Bill acceptor slot ONLY in 2000 (absent in 1980!)
+  if (!is80) {
+    box(g, dark, .339, .45, .459, .222, .061, .039)
+    box(g, paint(0x28c468, .3, .1, .6), .339, .451, .482, .175, .006, .008)
+  }
+  // Change return tray
+  slab(g, metalMat, .353, .303, .455, .197, .129, .028, .009)
+  box(g, dark, .353, .302, .474, .175, .106, .009)
+  // Hinged dispensing flap & advert
+  slab(g, metalMat, -.223, .392, .461, .689, .223, .043, .016)
+  slab(g, dark, -.223, .392, .482, .641, .192, .026, .009)
+  box(g, trimMat, -.223, .421, .497, .612, .121, .014, -.11)
+  sheet(g, advert, -.219, .687, .447, .653, .227)
+}
+
+function vintageBin(parent: Group, z: number, sign: number, era: '1980' | '2000') {
+  const g = group(parent, .258 * sign, 0, z, sign * Math.PI / 2)
+  if (era === '1980') {
+    rod(g, paint(0x1f6244, .48, .38), 0, 0, 0, 0, .82, 0, .20, 14)
+    rod(g, paint(0xbac0bc, .36, .72), 0, .82, 0, 0, .88, 0, .21, 14)
+    rod(g, dark, 0, .86, 0, 0, .91, 0, .12, 12)
+  } else {
+    slab(g, trim, 0, .552, 0, .62, 1.0, .48, .025)
+    box(g, paint(0x1e5c96, .5, .2), -.15, .94, 0, .28, .12, .42)
+    box(g, paint(0x1d6a42, .5, .2), .15, .94, 0, .28, .12, .42)
+    const print = label(512, 96, c => {
+      rect(c, white, 0, 0, 512, 96)
+      rect(c, '#1e5c96', 0, 0, 256, 32)
+      rect(c, '#1d6a42', 256, 0, 256, 32)
+      txt(c, '일반쓰레기', 128, 66, 32, ink, 800, ko)
+      txt(c, '재활용품', 384, 66, 32, ink, 800, ko)
+    })
+    sheet(g, print, 0, .72, .248, .54, .10)
+  }
+}
+
 export function installVending(g: Group) {
   const art = machineGraphics()
-  machine(g,art,4.55,1,false)
-  sheet(g,coffee(),.24,1.43,5.166,.568,.681)
-  machine(g,art,3.21,1,true)
-  machine(g,art,-28.36,-1,false)
-  recycle(g,5.57,1)
-  recycle(g,-29.38,-1)
-  // A crushed can near the waste bin.
-  const can = new Mesh(art.stock[9].bottle,art.stock[9].print)
-  can.rotation.set(.17,.4,1.58)
-  can.position.set(.501,.029,5.17)
-  can.scale.set(.89,.72,.92)
-  g.add(can)
-  rod(g,silver,.464,.029,5.187,.539,.029,5.154,.026,12)
+
+  // 2026 (and 2126 ruins): modern T-money / Credit Card IC vending machines & PET recycling bins
+  const g2026 = group(g, 0, 0, 0)
+  g2026.userData.eraTag = '2026'
+  machine(g2026, art, 4.55, 1, false)
+  sheet(g2026, coffee(), .24, 1.43, 5.166, .568, .681)
+  machine(g2026, art, 3.21, 1, true)
+  machine(g2026, art, -28.36, -1, false)
+  recycle(g2026, 5.57, 1)
+  recycle(g2026, -29.38, -1)
+  const can = new Mesh(art.stock[9].bottle, art.stock[9].print)
+  can.rotation.set(.17, .4, 1.58)
+  can.position.set(.501, .029, 5.17)
+  can.scale.set(.89, .72, .92)
+  g2026.add(can)
+  rod(g2026, silver, .464, .029, 5.187, .539, .029, 5.154, .026, 12)
+
+  // 2000: Cash-only (coin + 1,000 KRW bill acceptor), no contactless card terminal
+  const g2000 = group(g, 0, 0, 0)
+  g2000.userData.eraTag = '2000'
+  retroMachine(g2000, '2000', art, 4.55, 1, false)
+  retroMachine(g2000, '2000', art, 3.21, 1, true)
+  retroMachine(g2000, '2000', art, -28.36, -1, false)
+  vintageBin(g2000, 5.57, 1, '2000')
+  vintageBin(g2000, -29.38, -1, '2000')
+
+  // 1980: Coin-only retro enamel vending machines (50원/100원), NO card reader, NO bill slot, NO LCD
+  const g1980 = group(g, 0, 0, 0)
+  g1980.userData.eraTag = '1980'
+  retroMachine(g1980, '1980', art, 4.55, 1, false)
+  retroMachine(g1980, '1980', art, 3.21, 1, true)
+  retroMachine(g1980, '1980', art, -28.36, -1, false)
+  vintageBin(g1980, 5.57, 1, '1980')
+  vintageBin(g1980, -29.38, -1, '1980')
 }

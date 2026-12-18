@@ -116,6 +116,32 @@ ASSETS = [
         ),
         "negative": "text, letters, gibberish, futuristic cyberpunk neon, watermark, blurry",
     },
+    {
+        "era": "era1980",
+        "key": "plasterFacade",
+        "filename": "plaster-shophouse-1980.png",
+        "width": 512,
+        "height": 512,
+        "prompt": (
+            "flat orthographic architectural texture, 1980s Seoul old two-story neighborhood shop-house facade, "
+            "weathered cream ivory lime plaster wall, aged dark wood window frames, faded brown metal roll-up "
+            "door on ground floor, subtle rain streaks and patina, no perspective distortion, game texture"
+        ),
+        "negative": "perspective, angled view, modern building, glass curtain wall, neon, people, text, watermark",
+    },
+    {
+        "era": "era1980",
+        "key": "tileFacade",
+        "filename": "tile-shophouse-1980.png",
+        "width": 512,
+        "height": 512,
+        "prompt": (
+            "flat orthographic architectural texture, 1980s Korean retro small ceramic tile shopfront facade, "
+            "muted dark sage green square exterior tiles with weathered gray grout, narrow steel-framed "
+            "second floor windows, lower corrugated shutter door, realistic surface wear, no perspective"
+        ),
+        "negative": "perspective, modern cafe, neon, text, watermark, people, blurry",
+    },
 ]
 
 

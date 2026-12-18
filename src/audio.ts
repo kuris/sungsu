@@ -27,6 +27,7 @@ export class Soundscape {
   private eraBgm=new Map<string,AudioBuffer>()
   private bgmNodes=new Map<string,{source:AudioBufferSourceNode,gain:GainNode}>()
   private bgmLoaded=false
+  private clacks:AudioBuffer[]=[]
 
   start(){
     if(this.ctx){
@@ -51,6 +52,7 @@ export class Soundscape {
     void score().then(buffer=>this.cue=buffer)
     void this.loadSteps(ctx).catch(e=>console.warn('水たまりの足音を読み込めません',e))
     void this.loadEraBgm(ctx)
+    this.buildClackBank(ctx)
     const noise=this.noise=ctx.createBuffer(1,ctx.sampleRate*6,ctx.sampleRate)
     const data=noise.getChannelData(0)
     const rand=random(39)
@@ -181,11 +183,70 @@ export class Soundscape {
       bird.stop(t+.15)
     })
   }
+  // Ported from golden-line-master/src/audio/bank-train.js clack() synthesis
+  private buildClackBank(ctx:AudioContext){
+    const sr=ctx.sampleRate
+    const n=Math.floor(sr*.42)
+    const tau=Math.PI*2
+    const rand=random(0x51ea4)
+    const baseModes:readonly [number,number,number][]=[
+      [437,.11,.05],[792,.11,.04],[1236,.10,.034],
+      [1893,.075,.024],[2762,.05,.018],[3944,.028,.012],
+    ]
+    this.clacks=[]
+    for(let b=0;b<6;b++){
+      const buf=ctx.createBuffer(1,n,sr)
+      const out=buf.getChannelData(0)
+      const thudF=74+rand()*44
+      const hits:[number,number][]=[[0,1],[.0095+rand()*.0075,.42+rand()*.28]]
+      const modes=baseModes.map(([f,a,tc])=>[
+        f*(.82+rand()*.38), a*(.45+rand()*.95), tc*(.65+rand()*.65)
+      ] as const)
+      for(const [ht,ha] of hits){
+        const at=Math.floor(ht*sr)
+        const len=n-at
+        let phase=0
+        for(let i=0;i<len;i++){
+          const t=i/sr
+          phase+=(tau*thudF*(1+.7*Math.exp(-t/.011)))/sr
+          // Sleeper/ballast pitch-dropped thump
+          out[at+i]+=Math.sin(phase)*Math.exp(-t/.043)*Math.min(1,t/.0012)*.72*ha
+          // Short steel-on-steel impact burst
+          const burst=(rand()*2-1)*Math.exp(-t/.0045)*Math.min(1,t/.0003)
+          out[at+i]+=burst*.42*ha
+        }
+        // Inharmonic rail & wheel tyre ringing modes
+        for(const [f,a,tc] of modes){
+          const ph0=rand()*tau
+          for(let i=0;i<len;i++){
+            const t=i/sr
+            out[at+i]+=Math.sin(tau*f*t+ph0)*a*ha*Math.exp(-t/tc)
+          }
+        }
+      }
+      // Declick & peak-normalize to 0.9
+      let peak=0
+      const fi=Math.max(1,Math.floor(sr*.0004))
+      const fo=Math.max(1,Math.floor(sr*.02))
+      for(let i=0;i<n;i++){
+        if(i<fi) out[i]*=i/fi
+        if(i>=n-fo) out[i]*=(n-1-i)/fo
+        const av=Math.abs(out[i])
+        if(av>peak) peak=av
+      }
+      if(peak>0){
+        const k=.9/peak
+        for(let i=0;i<n;i++) out[i]*=k
+      }
+      this.clacks.push(buf)
+    }
+  }
   private joints(z:number){
     // Each 20 m car has two bogies. Only the closest few track joints carry.
     const from=this.previousFront,to=nose.value
     this.previousFront=to
     if(this.muted || to<=from || to-from>2)return
+    const ctx=this.ctx!
     for(let seam=-75;seam<=75;seam+=25) {
       const d=Math.abs(z-seam)
       const near=to-seam
@@ -194,9 +255,20 @@ export class Soundscape {
       for(const axle of [2.34,4.32,15.68,17.66]){
         if(from>=base+axle || to<base+axle)continue
         const v=(.84+Math.random()*.30)/(1+.021*d*d)
-        this.impact(this.train!,234,d/343,1.56*v,.222,6)
-        this.impact(this.train!,1940,d/343+.004,.186*v,.098,5)
-        this.impact(this.train!,790,d/343+.026,.112*v,.231,14)
+        if(this.clacks.length>0){
+          const buf=this.clacks[Math.floor(Math.random()*this.clacks.length)]
+          const src=ctx.createBufferSource()
+          src.buffer=buf
+          src.playbackRate.value=.94+Math.random()*.12
+          const g=ctx.createGain()
+          g.gain.value=1.45*v
+          src.connect(g).connect(this.train!)
+          src.start(ctx.currentTime+d/343)
+        } else {
+          this.impact(this.train!,234,d/343,1.56*v,.222,6)
+          this.impact(this.train!,1940,d/343+.004,.186*v,.098,5)
+          this.impact(this.train!,790,d/343+.026,.112*v,.231,14)
+        }
       }
     }
   }
@@ -255,7 +327,7 @@ export class Soundscape {
     for(const era of this.eraBgm.keys()){
       const node=this.ensureBgmNode(ctx,era)
       if(!node)continue
-      node.gain.gain.setTargetAtTime(era===activeEra?.32:0,ctx.currentTime,.45)
+      node.gain.gain.setTargetAtTime(era===activeEra?.62:0,ctx.currentTime,.45)
     }
     if(fade>.82 && ctx.currentTime>=this.nextCall && !this.muted)this.birdsong(ctx)
   }

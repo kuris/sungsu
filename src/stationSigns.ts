@@ -77,9 +77,9 @@ function destination(out: boolean) {
     rect(c, white, 0, 0, 1536, 430)
     rect(c, ink, 0, 0, 340, 430)
     rect(c, line2, 340, 0, 62, 430)
-    txt(c, out ? '2' : '3', 170, 232, 360, white, 800, 'Arial,sans-serif')
-    txt(c, '2호선  을지로순환선', 805, 97, 82, ink, 800, koFont)
-    txt(c, 'Seoul Metro Line 2 (Circle Line)', 805, 174, 42, '#3a423e', 600, 'Arial,sans-serif')
+    txt(c, out ? '1' : '2', 170, 232, 360, white, 800, 'Arial,sans-serif')
+    txt(c, out ? '2호선  외선순환 (본선)' : '2호선  내선순환 (본선)', 805, 97, 76, ink, 800, koFont)
+    txt(c, out ? 'Line 2 Outer Loop · Main Track 1' : 'Line 2 Inner Loop · Main Track 2', 805, 174, 40, '#3a423e', 600, 'Arial,sans-serif')
     number(c, '211', 1384, 114, 148)
     rect(c, '#acb0b2', 452, 216, 1036, 3)
     txt(c, out ? '건대입구 · 잠실 · 강남 방면' : '뚝섬 · 왕십리 · 을지로입구 방면', 964, 294, 72, ink, 800, koFont)
@@ -91,8 +91,8 @@ function departure(out: boolean) {
   return label(1536, 428, c => {
     rect(c, '#111618', 0, 0, 1536, 428)
     rect(c, line2, 4, 4, 1528, 12)
-    txt(c, out ? '이번 열차: 건대입구·잠실 방면 (외선)' : '이번 열차: 뚝섬·을지로입구 방면 (내선)', 540, 62, 42, white, 800, koFont)
-    txt(c, '열차 안내  NEXT TRAINS', 1290, 63, 32, '#b8f5cf', 700, koFont)
+    txt(c, out ? '1번 승강장 · 건대입구·잠실 방면 (외선)' : '2번 승강장 · 뚝섬·을지로입구 방면 (내선)', 520, 62, 40, white, 800, koFont)
+    txt(c, '지선(신설동·4량) → 4번 (4-1~7-4)', 1240, 63, 27, '#b8f5cf', 700, koFont)
     for (const i of [0, 1]) {
       const y = 178 + 152 * i
       const green = '#6dff9e'
@@ -191,8 +191,8 @@ function columns(g: Group) {
     txt(c, '비상정지버튼', 200, 197, 44, ink, 800, koFont)
     txt(c, 'EMERGENCY STOP BUTTON', 200, 237, 22)
   })
-  for (let i = -6; i <= 6; i++) {
-    if (i === -2) continue
+  for (let i = -11; i <= 11; i++) {
+    if (i === -2 || i === 8) continue
     for (const sign of [-1, 1]) {
       const side = group(g, .201 * sign, 0, i * 8, Math.PI*.5*sign)
       if (i % 3 !== 0 || sign < 0) {
@@ -234,15 +234,15 @@ export function installSigns(g: Group) {
   // Tag modern station name signs & digital LED boards as 'post1980' so 1980 displays clean vintage enamel signs only!
   const modernSigns = group(g, 0, 0, 0)
   modernSigns.userData.eraTag = 'post1980'
-  for (const z of [-37.7, -28.0, 5.7, 21.7, 37.7]) {
+  for (const z of [-77.7, -57.7, -37.7, -28.0, 5.7, 21.7, 37.7, 57.7, 77.7]) {
     suspendName(modernSigns, z, 3.96, west, east)
   }
   for (const sign of [-1,1]) {
     const destinationBoard = destination(sign > 0)
     const led = departure(sign > 0)
-    for (const z of [-32.5, 14.5, 45.7]) suspend(modernSigns, sign*1.83, z, 2.19, .655, destinationBoard)
-    for (const z of [-2.5, 25.9]) suspend(modernSigns, sign*1.66, z, 2.34, .70, led)
+    for (const z of [-64.5, -32.5, 14.5, 45.7, 72.5]) suspend(modernSigns, sign*1.83, z, 2.19, .655, destinationBoard)
+    for (const z of [-50.5, -2.5, 25.9, 75.5]) suspend(modernSigns, sign*1.66, z, 2.34, .70, led)
   }
-  for (const z of [-2.5, 25.9]) clock(g, z, dial)
+  for (const z of [-50.5, -2.5, 25.9, 75.5]) clock(g, z, dial)
   columns(g)
 }

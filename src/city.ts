@@ -1,4 +1,5 @@
 import { Group, Mesh, MeshStandardMaterial, BoxGeometry, ExtrudeGeometry, Shape, ShapeGeometry } from 'three'
+import { addSeamlessPanoramaRing } from './panorama'
 import { box, rod, paint, label, random } from './parts'
 import { cityAtlas, texture, walls } from './cityAtlas'
 import { streets } from './cityStreet'
@@ -448,6 +449,9 @@ export async function buildCity(rootScene: Group) {
   }, .52)
   lmSign.transparent = true
   box(landmark, lmSign, 0, 23.6, .14, 10.8, 3.5, .14)
+
+  // Distant real-photo Achasan mountain ridge panorama behind 2026/2000 skyscrapers
+  addSeamlessPanoramaRing(scene, 'achasan_panorama.png', 295, 128, ground + 34, 4, 0.92, -2)
 
   await yieldPage()
   await streets(rootScene, random(2966))

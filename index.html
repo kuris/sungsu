@@ -71,11 +71,11 @@
     #envHud{position:fixed;top:max(20px,calc(12px + env(safe-area-inset-top)));left:max(20px,calc(12px + env(safe-area-inset-left)));display:flex;flex-wrap:wrap;align-items:center;gap:8px;opacity:0;visibility:hidden;transition:opacity .35s;z-index:4}
     .ready #envHud{opacity:1;visibility:visible;pointer-events:auto}
     .ready.perf #envHud{top:max(198px,calc(190px + env(safe-area-inset-top)))}
-    #weatherHud,#timeHud,#bobHud,#qualityHud{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#101713cc;border:1px solid #ffffff30;backdrop-filter:blur(12px);box-shadow:0 2px 16px #0004;color:#f6f3ed;font-size:12px;font-weight:600;letter-spacing:.04em;transition:border-color .15s,opacity .15s}
-    #weatherHud,#bobHud,#qualityHud{cursor:pointer}
-    #weatherHud:hover,#timeHud:hover,#bobHud:hover,#qualityHud:hover{border-color:#ffce91aa}
+    #weatherHud,#timeHud,#bobHud,#npcHud,#vrmHud,#qualityHud{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:8px;background:#101713cc;border:1px solid #ffffff30;backdrop-filter:blur(12px);box-shadow:0 2px 16px #0004;color:#f6f3ed;font-size:12px;font-weight:600;letter-spacing:.04em;transition:border-color .15s,opacity .15s}
+    #weatherHud,#bobHud,#npcHud,#vrmHud,#qualityHud{cursor:pointer}
+    #weatherHud:hover,#timeHud:hover,#bobHud:hover,#npcHud:hover,#vrmHud:hover,#qualityHud:hover{border-color:#ffce91aa}
     #qualityHud[data-tier=performance]{color:#a8f7ca;border-color:#00a84d88}
-    #bobHud[aria-pressed=false]{color:#b8c2bb;opacity:.85}
+    #bobHud[aria-pressed=false],#npcHud[aria-pressed=false]{color:#b8c2bb;opacity:.85}
     #weatherYear,#timeClock{font:700 13px Consolas,monospace;color:#ffce91;padding-right:7px;border-right:1px solid #ffffff30}
     #timeClock,#timePreset{cursor:pointer}
     #timeSlider{width:76px;height:4px;accent-color:#ffce91;cursor:pointer;margin:0 2px}
@@ -171,6 +171,12 @@
     <button id="bobHud" type="button" aria-pressed="true" title="클릭/B: 걷기 울렁거림 켜기/끄기">
       <span id="bobState">🚶 울렁거림 ON</span>
     </button>
+    <button id="npcHud" type="button" aria-pressed="true" title="클릭/N: 캐릭터 표시 켜기/끄기">
+      <span id="npcState">👥 캐릭터 ON</span>
+    </button>
+    <button id="vrmHud" type="button" title="클릭/U: .vrm 아바타 변경 · Shift+U: 기본 정장 복귀 · 드래그&amp;드롭 지원">
+      <span>🧍 VRM</span>
+    </button>
     <button id="qualityHud" type="button" data-mode="auto" data-tier="high" title="클릭/Q: 그래픽 품질 전환 (자동 → 고화질 → 보통 → 성능)">
       <span id="qualityState">⚙️ 자동 (고화질)</span>
     </button>
@@ -185,7 +191,7 @@
       <span class="play" id="destination"></span>
     </button>
     <button id="viewToggle" aria-keyshortcuts="V">
-      <kbd>V</kbd><span lang="ko">시점 전환</span><span lang="en">Street / Platform</span>
+      <kbd>V</kbd><span lang="ko">1·3인칭</span><span lang="en">1st / 3rd</span>
     </button>
     <span><kbd>1–6</kbd><span lang="ko">장소 이동</span><span lang="en">Spots 1–6</span></span>
     <span>
@@ -201,6 +207,8 @@
     <span><kbd>H</kbd><span lang="ko">시간대</span><span lang="en">Time</span></span>
     <span><kbd>[ ]</kbd><span lang="ko">시간 조절</span><span lang="en">±30m</span></span>
     <span><kbd>B</kbd><span lang="ko">울렁거림</span><span lang="en">Head bob</span></span>
+    <span><kbd>N</kbd><span lang="ko">캐릭터</span><span lang="en">NPCs</span></span>
+    <span><kbd>U</kbd><span lang="ko">VRM 변경</span><span lang="en">VRM</span></span>
     <span><kbd>Q</kbd><span lang="ko">화질</span><span lang="en">Quality</span></span>
     <span><kbd>M</kbd><span lang="ko">음소거</span><span lang="en">Mute</span></span>
     <span><kbd>P</kbd><span lang="ko">성능</span><span lang="en">Stats</span></span>
@@ -215,6 +223,7 @@
     <div id="touchActions">
       <button id="mobileCross" type="button" hidden></button>
       <div class="touch-row">
+        <button id="btnView" class="touch-btn" type="button" aria-pressed="false" aria-label="1·3인칭 시점 전환">3인칭</button>
         <button id="btnCrouch" class="touch-btn" type="button" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v11M7 12l5 5 5-5M6 20h12"/></svg>
         </button>

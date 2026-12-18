@@ -1,0 +1,50 @@
+{
+  "project": "seongsu-platform",
+  "api_url": "http://127.0.0.1:7860/sdapi/v1/txt2img",
+  "images": [
+    {
+      "id": "clue_2026_postcard",
+      "out": "public/clues/clue_2026_postcard.png",
+      "width": 512,
+      "height": 384,
+      "steps": 6,
+      "cfg": 1.0,
+      "sampler": "UniPC Trailing",
+      "seed": 202601,
+      "prompt": "cinematic close-up photograph of a weathered vintage Korean subway postcard fragment resting on a modern concrete Seoul Seongsu station platform at golden sunset, warm light beams, shallow depth of field, mystery clue prop, high detail, photorealistic, no watermark"
+    },
+    {
+      "id": "clue_1980_logbook",
+      "out": "public/clues/clue_1980_logbook.png",
+      "width": 512,
+      "height": 384,
+      "steps": 6,
+      "cfg": 1.0,
+      "sampler": "UniPC Trailing",
+      "seed": 198004,
+      "prompt": "cinematic close-up photograph of an antique 1980s Korean brass stationmaster pocket logbook open beside a rusted key and mechanical stopwatch on a worn wooden bench, warm nostalgic tungsten lighting, Seoul retro industrial red brick atmosphere, mystery clue artifact, photorealistic, no watermark"
+    },
+    {
+      "id": "clue_2000_pager",
+      "out": "public/clues/clue_2000_pager.png",
+      "width": 512,
+      "height": 384,
+      "steps": 6,
+      "cfg": 1.0,
+      "sampler": "UniPC Trailing",
+      "seed": 200017,
+      "prompt": "cinematic close-up photograph of a year 2000 retro translucent purple pager beeper and a 3.5 inch floppy disk with a handwritten yellow sticky note resting on a brushed steel subway ticket gate counter, cool fluorescent night station glow, Y2K Korean nostalgia mystery clue, photorealistic, no watermark"
+    },
+    {
+      "id": "clue_2126_vault",
+      "out": "public/clues/clue_2126_vault.png",
+      "width": 512,
+      "height": 384,
+      "steps": 6,
+      "cfg": 1.0,
+      "sampler": "UniPC Trailing",
+      "seed": 212699,
+      "prompt": "cinematic close-up photograph of a weathered futuristic metal time capsule safe overgrown with lush green moss and glowing emerald numeric keypad on an abandoned sunlit subway platform, soft volumetric light, shallow water reflections, post-apocalyptic serene mystery artifact, photorealistic, no watermark"
+    }
+  ]
+}

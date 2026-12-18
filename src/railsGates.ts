@@ -77,30 +77,29 @@ function fixedPanel(g: Group, n: number, art: Graphics) {
 
 function header(g: Group, i: number, art: Graphics) {
   // Continuous upper PSD lintel beam with Line 2 green route strip & "안전문"
-  const span = i < 20 ? 5.0 : 3.36
-  const cx = i < 20 ? .82 : 0
+  const span = i < 34 ? 5.0 : 3.36
+  const cx = i < 34 ? .82 : 0
   slab(g, inox, cx, 2.31, 0, span, .31, .24, .012)
   box(g, black, cx, 2.155, 0, span, .022, .22)
   box(g, line2, cx, 2.26, -.122, span - .04, .09, .004)
   face(g, art.topBar, 0, 2.31, .123, 3.24, .28)
-  if (i < 20) face(g, art.topBar, 2.5, 2.31, .123, 1.64, .28)
+  if (i < 34) face(g, art.topBar, 2.5, 2.31, .123, 1.64, .28)
 }
 
-// 21 openings on each platform edge. Left-hand geometry is rotated, not mirrored,
-// so glass markings, cabinet lettering, and the order of cars stay readable.
+// 35 openings on each platform edge (175 m total, matching 10-car Line 2 trains).
 export function buildGates(scene: Group) {
   const art = doorArt()
   for (const side of [1, -1]) {
-    for (let i = 0; i <= 20; i++) {
+    for (let i = 0; i <= 34; i++) {
       const g = new Group()
       g.rotation.y = -side * Math.PI / 2
-      g.position.set(side * 3.9, 0, (i - 10) * 5 * side)
+      g.position.set(side * 3.9, 0, (i - 17) * 5 * side)
       scene.add(g)
       for (const dir of [-1, 1]) {
         leaf(g, dir, art)
         cabinet(g, dir, i, art)
       }
-      if (i < 20) fixedPanel(g, i, art)
+      if (i < 34) fixedPanel(g, i, art)
       else endRail(g, 1)
       header(g, i, art)
       if (i === 0) endRail(g, -1)

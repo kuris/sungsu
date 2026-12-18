@@ -1,4 +1,5 @@
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, RepeatWrapping, TorusGeometry } from 'three'
+import { addSeamlessPanoramaRing } from './panorama'
 import { box, label, paint, rod } from './parts'
 import { suspendName } from './stationSigns'
 import { buildVintage1980Train } from './train'
@@ -204,92 +205,151 @@ function make1980Timetable() {
 }
 
 function buildDistantMountainRing(root: Group, baseY: number) {
-  const RADIAL = 180
-  const RINGS = 10
-  const innerR = 175
-  const outerR = 238
-  const pos: number[] = []
-  const uvs: number[] = []
-  const col: number[] = []
-  const idx: number[] = []
+  const buildLayer = (
+    innerR: number,
+    outerR: number,
+    radial: number,
+    rings: number,
+    heightFn: (theta: number) => number,
+    tintLow: [number, number, number],
+    tintHigh: [number, number, number],
+    fogAmt: number
+  ) => {
+    const pos: number[] = []
+    const uvs: number[] = []
+    const col: number[] = []
+    const idx: number[] = []
 
-  const ridgeHeight = (theta: number): number => {
-    const h1 = Math.sin(theta * 2 + .6) * 14 + Math.cos(theta * 3 - 1.1) * 11
-    const h2 = Math.sin(theta * 5 + 2.2) * 6.5 + Math.cos(theta * 7 + .4) * 4.2
-    const h3 = Math.sin(theta * 11 - .8) * 2.4 + Math.cos(theta * 17 + 1.5) * 1.1
-    const eastBoost = Math.max(0, Math.cos(theta - .35)) * 16
-    return Math.max(8, 22 + h1 + h2 + h3 + eastBoost)
-  }
-
-  for (let r = 0; r <= RINGS; r++) {
-    const v = r / RINGS
-    const radius = innerR + (outerR - innerR) * v
-    const profile = Math.sin(v * Math.PI)
-    const crestCurve = Math.pow(profile, 1.15)
-    for (let s = 0; s <= RADIAL; s++) {
-      const theta = (s / RADIAL) * Math.PI * 2
-      const peakH = ridgeHeight(theta)
-      const ripple = Math.sin(theta * 9 + v * 5) * 1.8 * profile
-      const y = baseY - 2.5 + peakH * crestCurve + ripple
-      pos.push(Math.cos(theta) * radius, y, Math.sin(theta) * radius)
-      uvs.push((s / RADIAL) * 8, v)
-      const hNorm = Math.min(1, Math.max(0, (y - baseY) / 48))
-      col.push(.32 + hNorm * .24, .38 + hNorm * .22, .40 + hNorm * .28)
+    for (let r = 0; r <= rings; r++) {
+      const v = r / rings
+      const radius = innerR + (outerR - innerR) * v
+      const profile = Math.sin(v * Math.PI)
+      const crestCurve = Math.pow(profile, 0.92)
+      for (let s = 0; s <= radial; s++) {
+        const theta = (s / radial) * Math.PI * 2
+        const peakH = heightFn(theta)
+        const ridge = 1 - Math.abs(Math.sin(theta * 11 + v * 4.2))
+        const spur = Math.pow(ridge, 1.8) * 6.5 * profile
+        const y = baseY - 3.5 + peakH * crestCurve + spur
+        pos.push(Math.cos(theta) * radius, y, Math.sin(theta) * radius)
+        uvs.push((s / radial) * 10, v)
+        const hNorm = Math.min(1, Math.max(0, (y - baseY) / 68))
+        const rim = Math.max(0, Math.cos(theta - .6)) * hNorm * .18
+        const cr = tintLow[0] + (tintHigh[0] - tintLow[0]) * hNorm + rim + fogAmt * .14
+        const cg = tintLow[1] + (tintHigh[1] - tintLow[1]) * hNorm + rim * .65 + fogAmt * .13
+        const cb = tintLow[2] + (tintHigh[2] - tintLow[2]) * hNorm - rim * .12 + fogAmt * .17
+        col.push(Math.min(1, cr), Math.min(1, cg), Math.min(1, cb))
+      }
     }
-  }
 
-  const stride = RADIAL + 1
-  for (let r = 0; r < RINGS; r++) {
-    for (let s = 0; s < RADIAL; s++) {
-      const a = r * stride + s
-      const b = a + 1
-      const c = (r + 1) * stride + s
-      const d = c + 1
-      idx.push(a, c, b, b, c, d)
+    const stride = radial + 1
+    for (let r = 0; r < rings; r++) {
+      for (let s = 0; s < radial; s++) {
+        const a = r * stride + s
+        const b = a + 1
+        const c = (r + 1) * stride + s
+        const d = c + 1
+        idx.push(a, c, b, b, c, d)
+      }
     }
-  }
 
-  const geo = new BufferGeometry()
-  geo.setAttribute('position', new Float32BufferAttribute(pos, 3))
-  geo.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
-  geo.setAttribute('color', new Float32BufferAttribute(col, 3))
-  geo.setIndex(idx)
-  geo.computeVertexNormals()
+    const geo = new BufferGeometry()
+    geo.setAttribute('position', new Float32BufferAttribute(pos, 3))
+    geo.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
+    geo.setAttribute('color', new Float32BufferAttribute(col, 3))
+    geo.setIndex(idx)
+    geo.computeVertexNormals()
+    return geo
+  }
 
   const mtnTex = label(1024, 256, c => {
     const g = c.createLinearGradient(0, 0, 0, 256)
-    g.addColorStop(0, '#506458')
-    g.addColorStop(.52, '#627470')
-    g.addColorStop(1, '#4c5e54')
+    g.addColorStop(0, '#495a50')
+    g.addColorStop(.45, '#596b64')
+    g.addColorStop(1, '#3d4c42')
     c.fillStyle = g
     c.fillRect(0, 0, 1024, 256)
-    for (let i = 0; i < 4200; i++) {
-      const x = (i * 197) % 1024
+    for (let i = 0; i < 6500; i++) {
+      const x = (i * 197 + (i % 13) * 7) % 1024
       const y = (i * 89 + Math.floor(i / 17) * 13) % 256
-      const dark = i % 3 === 0
-      c.fillStyle = dark ? 'rgba(28,42,34,0.34)' : i % 5 === 0 ? 'rgba(136,144,138,0.22)' : 'rgba(66,92,72,0.28)'
-      c.fillRect(x, y, 4 + (i % 7), 3 + (i % 5))
+      const isRock = y < 120 && i % 4 === 0
+      c.fillStyle = isRock
+        ? 'rgba(164,158,148,0.28)'
+        : i % 3 === 0
+        ? 'rgba(24,36,28,0.38)'
+        : 'rgba(62,88,68,0.30)'
+      c.fillRect(x, y, 4 + (i % 8), 2 + (i % 6))
     }
-    const mist = c.createLinearGradient(0, 0, 0, 110)
-    mist.addColorStop(0, 'rgba(220,224,228,0.26)')
-    mist.addColorStop(1, 'rgba(220,224,228,0)')
+    const mist = c.createLinearGradient(0, 165, 0, 256)
+    mist.addColorStop(0, 'rgba(210,204,198,0)')
+    mist.addColorStop(1, 'rgba(210,204,198,0.28)')
     c.fillStyle = mist
-    c.fillRect(0, 0, 1024, 110)
+    c.fillRect(0, 165, 1024, 91)
   })
   if (mtnTex.map) {
     mtnTex.map.wrapS = RepeatWrapping
     mtnTex.map.wrapT = RepeatWrapping
   }
-  const mat = new MeshStandardMaterial({
+
+  const mtnMat = new MeshStandardMaterial({
     map: mtnTex.map,
     vertexColors: true,
-    roughness: .95,
-    metalness: .0,
+    roughness: .96,
+    metalness: 0,
   })
-  const mesh = new Mesh(geo, mat)
-  mesh.receiveShadow = false
-  mesh.castShadow = false
-  root.add(mesh)
+
+  // Layer 1: Closer forested foothills (parallax depth)
+  const nearGeo = buildLayer(
+    136, 188, 180, 9,
+    theta => {
+      const ridge = 1 - Math.abs(Math.sin(theta * 3 - .5))
+      const sub = Math.sin(theta * 7 + 1.1) * 5.2 + Math.cos(theta * 13 - .4) * 3.1
+      return Math.max(7, 13 + ridge * 13 + sub)
+    },
+    [.24, .31, .25], [.42, .47, .38], .08
+  )
+  const nearMesh = new Mesh(nearGeo, mtnMat)
+  nearMesh.receiveShadow = false
+  nearMesh.castShadow = false
+  root.add(nearMesh)
+
+  // Layer 2: Tall craggy Achasan / Yongmasan / Bukhansan granite ridge ring (fallback if panorama PNGs aren't generated yet)
+  const farGeo = buildLayer(
+    176, 258, 220, 12,
+    theta => {
+      const r1 = (1 - Math.abs(Math.sin(theta * 2.5 + .4))) * 28
+      const r2 = (1 - Math.abs(Math.sin(theta * 6 - 1.2))) * 14
+      const r3 = Math.sin(theta * 11 + .7) * 5.5 + Math.cos(theta * 19 + 2.1) * 2.8
+      const achasan = Math.max(0, Math.cos(theta - .28)) * 22
+      const namsan = Math.exp(-Math.pow(((theta + 2.15 + Math.PI) % (Math.PI * 2)) - Math.PI, 2) * 14) * 26
+      return Math.max(16, 22 + r1 + r2 + r3 + achasan + namsan)
+    },
+    [.28, .33, .36], [.64, .58, .54], .34
+  )
+  const farMesh = new Mesh(farGeo, mtnMat)
+  farMesh.receiveShadow = false
+  farMesh.castShadow = false
+  root.add(farMesh)
+
+  // Photorealistic Draw Things panoramic backdrop rings (outside ground slab so no hard horizon clip + soft mist fade)
+  addSeamlessPanoramaRing(root, 'achasan_panorama.png', 282, 118, baseY + 42, 4, 0.98, -2, () => {
+    farMesh.visible = false
+    nearMesh.visible = false
+  }, 0.72)
+  addSeamlessPanoramaRing(root, 'seoul_1980_skyline.png', 215, 58, baseY + 18, 4, 0.98, -1, undefined, 0.80)
+
+  // Iconic 1980 Seoul landmark: Namsan Seoul Tower (opened to public Oct 1980)
+  const towerTheta = -2.15
+  const towerR = 206
+  const tx = Math.cos(towerTheta) * towerR
+  const tz = Math.sin(towerTheta) * towerR
+  const towerBaseY = baseY + 56
+  const towerConcrete = paint(0xcac6bc, .75, .08)
+  const towerBeacon = paint(0xff4433, .2, .1, 2.8)
+  rod(root, towerConcrete, tx, towerBaseY, tz, tx, towerBaseY + 28, tz, 1.35, 10)
+  rod(root, towerConcrete, tx, towerBaseY + 26, tz, tx, towerBaseY + 31, tz, 3.6, 14)
+  rod(root, towerConcrete, tx, towerBaseY + 31, tz, tx, towerBaseY + 52, tz, .48, 8)
+  box(root, towerBeacon, tx, towerBaseY + 52.8, tz, 1.2, 1.2, 1.2)
 }
 
 export function buildEra1980(raw: Group) {
@@ -506,47 +566,163 @@ export function buildEra1980(raw: Group) {
   // =========================================================================
   // 3. 1F ACHASAN-RO STREET (factories, awnings, poles/wires, lamps, bikes)
   // =========================================================================
-  const s1 = make1980Sign('성수직물공장', '메리야스 · 면직물 제조', '#ece8d8', '#1a3a5c')
-  const s2 = make1980Sign('뚝 섬 제 화', '수제화 · 피혁가공', '#224834', '#f4f0dc')
-  const s3 = make1980Sign('삼보목공소', '건축목재 · 합판', '#e8dec8', '#682418')
-  const s4 = make1980Sign('동아인쇄소', '활판 · 경인쇄', '#1e3248', '#f2e498')
-  const s5 = make1980Sign('영진공업사', '철공 · 용접 · 선반', '#682820', '#f6f2e4')
-  const signs1980 = [s1, s2, s3, s4, s5]
-  const awningMats = [paint(0x1f5b3f, .82), paint(0x8c3a2b, .82), paint(0x28496c, .82)]
+  // 1980s Seongsu-dong streetfront: 12 authentic shop signs + 4 facade materials + 4 roof types + projecting signs + smokestacks
+  const make1980PlasterFacade = () => {
+    const mat = label(512, 512, c => {
+      c.fillStyle = '#d4cbb0'
+      c.fillRect(0, 0, 512, 512)
+      for (let i = 0; i < 420; i++) {
+        c.fillStyle = i % 2 === 0 ? 'rgba(110,95,70,0.08)' : 'rgba(255,250,235,0.09)'
+        c.fillRect((i * 89) % 512, (i * 151) % 512, 18, 12)
+      }
+      c.fillStyle = '#a89f86'; c.fillRect(0, 240, 512, 18); c.fillRect(0, 0, 512, 16)
+      for (const wx of [48, 212, 368]) {
+        c.fillStyle = '#2d3536'; c.fillRect(wx, 56, 102, 118)
+        c.fillStyle = '#485454'; c.fillRect(wx + 6, 62, 90, 106)
+        c.fillStyle = '#242a2a'; c.fillRect(wx + 49, 56, 4, 118); c.fillRect(wx, 112, 102, 4)
+      }
+      c.fillStyle = '#786e5c'; c.fillRect(28, 286, 208, 226)
+      c.fillStyle = '#2e3838'; c.fillRect(268, 294, 208, 148)
+      c.fillStyle = '#5a503e'; c.fillRect(274, 300, 196, 136)
+      const gr = c.createLinearGradient(0, 380, 0, 512)
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(32,26,18,0.34)')
+      c.fillStyle = gr; c.fillRect(0, 380, 512, 132)
+    })
+    mat.roughness = .88; mat.metalness = .03; mat.bumpMap = mat.map; mat.bumpScale = .02
+    return mat
+  }
+
+  const make1980TileFacade = () => {
+    const mat = label(512, 512, c => {
+      c.fillStyle = '#5a7868'
+      c.fillRect(0, 0, 512, 512)
+      for (let y = 0; y < 512; y += 16) {
+        c.fillStyle = 'rgba(22,32,26,0.28)'; c.fillRect(0, y, 512, 2)
+        for (let x = 0; x < 512; x += 32) {
+          c.fillStyle = ((x + y) % 64 === 0) ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)'
+          c.fillRect(x + 2, y + 2, 28, 13)
+        }
+      }
+      c.fillStyle = '#40544a'; c.fillRect(0, 242, 512, 18)
+      for (const wx of [44, 208, 368]) {
+        c.fillStyle = '#222b28'; c.fillRect(wx, 54, 108, 120)
+        c.fillStyle = '#384c46'; c.fillRect(wx + 6, 60, 96, 108)
+        c.fillStyle = '#1b2220'; c.fillRect(wx + 52, 54, 4, 120); c.fillRect(wx, 114, 108, 4)
+      }
+      c.fillStyle = '#707674'; c.fillRect(36, 288, 192, 224)
+      for (let sy = 294; sy < 512; sy += 12) { c.fillStyle = '#525856'; c.fillRect(36, sy, 192, 3) }
+      c.fillStyle = '#24302c'; c.fillRect(262, 296, 214, 146)
+      const gr = c.createLinearGradient(0, 380, 0, 512)
+      gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(18,22,20,0.34)')
+      c.fillStyle = gr; c.fillRect(0, 380, 512, 132)
+    })
+    mat.roughness = .62; mat.metalness = .06; mat.bumpMap = mat.map; mat.bumpScale = .022
+    return mat
+  }
+
+  const plasterFacade = make1980PlasterFacade()
+  bindEraTexture('era1980', 'plasterFacade', plasterFacade, true)
+  const tileFacade = make1980TileFacade()
+  bindEraTexture('era1980', 'tileFacade', tileFacade, true)
+  const facades1980 = [brickFacade, concFacade, plasterFacade, tileFacade]
+
+  const signs1980 = [
+    make1980Sign('성수직물공장', '메리야스 · 면직물 제조', '#ece8d8', '#1a3a5c'),
+    make1980Sign('뚝 섬 제 화', '수제화 · 피혁가공', '#224834', '#f4f0dc'),
+    make1980Sign('삼보목공소', '건축목재 · 합판', '#e8dec8', '#682418'),
+    make1980Sign('동아인쇄소', '활판 · 경인쇄', '#1e3248', '#f2e498'),
+    make1980Sign('영진공업사', '철공 · 용접 · 선반', '#682820', '#f6f2e4'),
+    make1980Sign('은하수 다방', '모닝커피 · 쌍화차', '#382026', '#f4d898'),
+    make1980Sign('성수전파사', 'TV · 라디오 수리', '#1b3b64', '#f2f0d4'),
+    make1980Sign('신성 이발관', '신사정발 · 면도', '#ebe7dc', '#184472'),
+    make1980Sign('대성 쌀상회', '양곡 · 잡곡 도소매', '#4a5a26', '#f6f0dc'),
+    make1980Sign('고향 중국집', '자장면 · 짬뽕 배달', '#8a1e18', '#f8e69a'),
+    make1980Sign('한일 양복점', '맞춤정장 · 수선', '#2a3038', '#ece4cc'),
+    make1980Sign('새마을 문구사', '학용품 · 복사', '#1e6642', '#fff8e2'),
+  ]
+  const awningMats = [paint(0x1f5b3f, .82), paint(0x8c3a2b, .82), paint(0x28496c, .82), paint(0x8c6824, .82)]
+  const tileRoof = paint(0x3a4850, .74, .14)
+
+  const hash = (n: number) => {
+    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453
+    return s - Math.floor(s)
+  }
+
+  const addYagiAntenna = (x: number, y: number, z: number) => {
+    rod(g, ironPipe, x, y, z, x, y + 2.2, z, .022, 6)
+    rod(g, ironPipe, x - .45, y + 2.0, z, x + .45, y + 2.0, z, .016, 6)
+    for (let k = -1; k <= 1; k++) {
+      rod(g, ironPipe, x + k * .26, y + 2.0, z - .32, x + k * .26, y + 2.0, z + .32, .011, 4)
+    }
+  }
 
   const addLowFactory = (x: number, z: number, w: number, d: number, h: number, side: number, idx: number) => {
-    const facadeMat = idx % 2 === 0 ? brickFacade : concFacade
-    const roofMat = idx % 3 === 0 ? rustRoof : slateRoof
-    box(g, facadeMat, x, gy + h * .5, z, d, h, w)
-    box(g, oldConcrete, x, gy + h + .14, z, d + .22, .28, w + .22)
-    box(g, roofMat, x, gy + h + .42, z, d - .4, .34, w - .3, 0, 0, side * .08)
-    if (idx % 3 === 0) {
-      rod(g, blueTank, x, gy + h + .55, z + w * .22, x, gy + h + 1.55, z + w * .22, .52, 12)
-    } else if (idx % 3 === 1) {
-      box(g, paint(0x7c4030, .86), x + side * 1.8, gy + h + 1.05, z - w * .25, .65, 1.35, .65)
+    const r1 = hash(idx * 3.1)
+    const r2 = hash(idx * 7.3 + 2)
+    const facadeMat = facades1980[idx % facades1980.length]
+    const roofType = idx % 4
+    const setbackX = x + side * (r1 * 1.4 - .5)
+
+    box(g, facadeMat, setbackX, gy + h * .5, z, d, h, w)
+    box(g, oldConcrete, setbackX, gy + h + .14, z, d + .22, .28, w + .22)
+
+    if (roofType === 0) {
+      // Pitched gable roof (슬레이트/기와 맞배지붕)
+      const gableMat = r2 > .5 ? slateRoof : tileRoof
+      box(g, gableMat, setbackX - d * .22, gy + h + .62, z, d * .58, .18, w + .1, 0, 0, .24)
+      box(g, gableMat, setbackX + d * .22, gy + h + .62, z, d * .58, .18, w + .1, 0, 0, -.24)
+    } else if (roofType === 1) {
+      // Concrete parapet + blue PE water tank
+      box(g, oldConcrete, setbackX, gy + h + .42, z, d + .14, .44, w + .14)
+      rod(g, blueTank, setbackX, gy + h + .64, z + w * .22, setbackX, gy + h + 1.62, z + w * .22, .52, 12)
+      rod(g, ironPipe, setbackX, gy + h + .64, z - w * .24, setbackX, gy + h + 1.95, z - w * .24, .18, 8)
+    } else if (roofType === 2) {
+      // Corrugated lean-to shed roof
+      box(g, rustRoof, setbackX, gy + h + .46, z, d - .2, .26, w - .1, 0, 0, side * .12)
+    } else {
+      // Stairwell rooftop penthouse (옥탑방) + brick chimney
+      box(g, plasterFacade, setbackX + side * 1.2, gy + h + 1.05, z - w * .18, 3.2, 2.0, 2.8)
+      box(g, slateRoof, setbackX + side * 1.2, gy + h + 2.12, z - w * .18, 3.5, .18, 3.1)
     }
-    const faceX = x - side * (d * .5 + .04)
+
+    if (r2 > .38) addYagiAntenna(setbackX - side * 1.8, gy + h + .55, z + w * .3)
+
+    const faceX = setbackX - side * (d * .5 + .04)
     rod(g, ironPipe, faceX, gy, z + w * .45, faceX, gy + h, z + w * .45, .042, 8)
-    // Sloped corrugated canvas shopfront awning
-    if (Math.abs(z) < 55) {
+
+    if (Math.abs(z) < 62) {
       const awW = Math.min(w * .78, 5.2)
       box(g, awningMats[idx % awningMats.length], faceX - side * .62, gy + 2.58, z, 1.25, .08, awW, 0, 0, side * .22)
       rod(g, ironPipe, faceX - side * 1.15, gy, z - awW * .45, faceX - side * 1.15, gy + 2.42, z - awW * .45, .024, 6)
       rod(g, ironPipe, faceX - side * 1.15, gy, z + awW * .45, faceX - side * 1.15, gy + 2.42, z + awW * .45, .024, 6)
       box(g, ironPipe, faceX - side * .04, gy + h - .48, z, .08, .98, Math.min(w * .74, 4.9))
       box(g, signs1980[idx % signs1980.length], faceX - side * .09, gy + h - .48, z, .04, .90, Math.min(w * .72, 4.78))
+
+      // Vertical projecting signboard (돌출 간판) on alternating shops
+      if (idx % 2 === 1) {
+        const projZ = z + w * .32
+        const projMat = signs1980[(idx + 5) % signs1980.length]
+        box(g, ironPipe, faceX - side * .52, gy + 3.4, projZ, .96, 1.65, .10)
+        box(g, projMat, faceX - side * .52, gy + 3.4, projZ + .06, .88, 1.56, .02)
+        box(g, projMat, faceX - side * .52, gy + 3.4, projZ - .06, .88, 1.56, .02)
+      }
     }
   }
 
   let idx = 0
-  for (let z = -95; z <= 95; z += 14.5) {
-    const w = 9.2 + (idx % 3) * 1.4
-    const h = idx % 2 === 0 ? 4.2 : 6.0
-    addLowFactory(23.5, z, w, 9.5, h, 1, idx++)
-    addLowFactory(-29.5, z + 3.5, w, 9.5, idx % 3 === 0 ? 5.8 : 4.0, -1, idx++)
+  for (let z = -95; z <= 95; z += 13.8) {
+    const r = hash(idx * 5.7)
+    const wE = 8.4 + hash(idx * 2.3) * 4.0
+    const hE = idx % 7 === 0 ? 9.0 : 3.9 + r * 3.2
+    addLowFactory(23.5, z, wE, 9.5 + hash(idx) * 1.4, hE, 1, idx++)
+
+    const wW = 8.2 + hash(idx * 3.7) * 4.2
+    const hW = idx % 6 === 0 ? 8.8 : 3.8 + hash(idx * 4.1) * 3.3
+    addLowFactory(-29.5, z + 3.2, wW, 9.4 + hash(idx + 1) * 1.4, hW, -1, idx++)
+
     if (idx % 2 === 0) {
-      addLowFactory(42.0, z + 5.0, 8.8, 8.0, 4.0, 1, idx)
-      addLowFactory(-48.0, z - 4.0, 8.8, 8.0, 4.2, -1, idx)
+      addLowFactory(42.0, z + 5.0, 9.2, 8.2, 4.2 + (idx % 3) * 1.1, 1, idx)
+      addLowFactory(-48.0, z - 4.0, 9.2, 8.2, 4.0 + (idx % 2) * 1.4, -1, idx)
     }
   }
 

@@ -27,6 +27,12 @@ import { yieldPage } from './startup'
 import { createWeatherSystem } from './weather'
 import { createTimeOfDay } from './timeOfDay'
 import { createQualityController } from './quality'
+import { createInteractions } from './interactions'
+import { createNpcSystem } from './npcSystem'
+import { createPlayerAvatar } from './playerAvatar'
+import { createScenarioSystem } from './scenario'
+import { createCafeSystem } from './cafe'
+import { createMysterySystem } from './mystery'
 
 const params=new URLSearchParams(location.search)
 const startYear=params.get('year')
@@ -152,6 +158,12 @@ async function boot() {
   ui.bindPerf(()=>perf.toggle())
   ui.syncPerf(showPerf)
   const walk=walker(canvas,camera,ui)
+  const hero=createPlayerAvatar(scene)
+  const interactions=createInteractions(camera,scene)
+  const scenario=createScenarioSystem(camera,scene)
+  const cafe=createCafeSystem(scene)
+  const mystery=createMysterySystem(scene,later)
+  const npcs=createNpcSystem(scene,camera,canvas)
   const timeSys=createTimeOfDay({scene,sun},{scene:later,sun:futureSun})
   const weatherSys=createWeatherSystem({scene,sun},{scene:later,sun:futureSun},camera,timeSys.getNightFactor)
   window.addEventListener('seongsu-mute',e=>{
@@ -196,12 +208,10 @@ async function boot() {
   window.visualViewport?.addEventListener('resize',layout)
   let prev=performance.now(),elapsed=0,dustTime=0
   function frame(now:number) {
+    requestAnimationFrame(frame)
     const dt=Math.max(0,Math.min((now-prev)*.001,.072))
     prev=now
-    if(document.hidden) {
-      requestAnimationFrame(frame)
-      return
-    }
+    if(document.hidden) return
     elapsed+=dt
     transit.advance(dt,camera.position.z)
     breeze.value=elapsed
@@ -218,6 +228,20 @@ async function boot() {
       fish(elapsed)
     }
     const speed=walk(dt,elapsed)
+    try {
+      hero.update(dt,walk.avatar)
+    } catch (heroErr) {
+      console.error('[Player] update failed', heroErr)
+    }
+    interactions.update(dt)
+    cafe.update(dt,elapsed,walk.avatar.x,walk.avatar.y,walk.avatar.z)
+    mystery.update(dt,walk.avatar.x,walk.avatar.y,walk.avatar.z)
+    scenario.update(dt,walk.avatar.x,walk.avatar.y,walk.avatar.z,walk.avatar.yaw,npcs.getNpcPosition)
+    try {
+      npcs.update(dt,elapsed,walk.avatar,scenario.getDialogueNpcId())
+    } catch (npcErr) {
+      console.error('[NPC] update failed, keeping movement/render alive', npcErr)
+    }
     timeSys.update(dt)
     weatherSys.update(dt,elapsed)
     quality.sample(dt)
@@ -225,7 +249,6 @@ async function boot() {
     perf.begin(now)
     film.draw(elapsed,speed)
     perf.end(now)
-    requestAnimationFrame(frame)
   }
   frame(prev)
   ui.progress(100)

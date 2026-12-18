@@ -72,7 +72,7 @@ function fareMap() {
     rect(c, blue, 0, 935, 800, 165)
     txt(c,'2호선  성수역',173,991,36,white,800,koFont)
     txt(c,'환승 안내    Transfer Guide',536,989,28,white,700,koFont)
-    txt(c,'성수지선(신설동 방면) 환승 · 아차산로 1·2·3·4번 출구',400,1052,24,'#b8f5cf',700,koFont)
+    txt(c,'성수지선(용답·신답·용두·신설동 · 4번 승강장 4량) 환승 · 1~4번 출구',400,1052,22,'#b8f5cf',700,koFont)
     paper(c)
   },.16)
 }
@@ -100,7 +100,11 @@ function festival() {
 
 export async function posters() {
   const loader = new ImageLoader().setPath(import.meta.env.BASE_URL + 'station/')
-  const [fuji, ramen] = await Promise.all([loader.loadAsync('train.webp'), loader.loadAsync('ramen.webp')])
+  const [fuji, ramen, brick] = await Promise.all([
+    loader.loadAsync('train.png'),
+    loader.loadAsync('ramen.png'),
+    loader.loadAsync('seongsu_brick.png').catch(() => null),
+  ])
   const journey = label(800,1100,c => {
     rect(c,'#f9f4e9',0,0,800,1100)
     c.drawImage(fuji,0,0,800,544)
@@ -132,5 +136,20 @@ export async function posters() {
     txt(c,'연중무휴',670,1028,30,'#ffc756',700,koFont)
     paper(c)
   },.13)
-  return [journey,noodles,festival(),fareMap()]
+  const result = [journey,noodles,festival(),fareMap()]
+  if (brick) {
+    const cafe = label(800,1100,c => {
+      c.drawImage(brick,0,0,800,1100)
+      const v=c.createLinearGradient(0,680,0,1100)
+      v.addColorStop(0,'#1b141000')
+      v.addColorStop(1,'#1b1410d8')
+      c.fillStyle=v
+      c.fillRect(0,680,800,420)
+      txt(c,'연무장길',400,900,82,white,900,koFont)
+      txt(c,'붉은벽돌 카페거리 · 성수역 4번 출구',400,992,34,'#ffd8a8',700,koFont)
+      paper(c)
+    },.12)
+    result.push(cafe)
+  }
+  return result
 }

@@ -25,6 +25,7 @@ export function bindEraTexture(
   material: MeshStandardMaterial,
   bump = false
 ) {
+  material.userData.noAtlas = true
   void loadManifest().then(manifest => {
     const rel = manifest[era]?.[key]
     if (!rel) return

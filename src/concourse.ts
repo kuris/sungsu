@@ -220,11 +220,14 @@ export function buildConcourse(root: T.Group) {
   box(g, louverCeiling, -3.2, ceilingY, -19.9, 4.2, .16, 2.2)
   box(g, louverCeiling, 4.75, ceilingY, -19.9, 7.2, .16, 2.2)
   box(g, louverCeiling, 9.575, ceilingY, -24.5, 2.5, .16, 4.0)
+  const cctvG = new T.Group()
+  cctvG.userData.eraTag = 'post1980'
+  g.add(cctvG)
   for (const bx of [-3.6, .6, 4.8, 8.1]) {
     box(g, darkMetal, bx, ceilingY - .12, -25.1, .28, .18, 8.0)
-    // Ceiling CCTV dome cameras & fire sprinkler heads
-    rod(g, darkMetal, bx, ceilingY - .22, -23.2, bx, ceilingY - .30, -23.2, .08, 12)
-    rod(g, paint(0x14181a, .12, .65), bx, ceilingY - .30, -23.2, bx, ceilingY - .36, -23.2, .065, 12)
+    // Ceiling CCTV dome cameras (post1980 only; 1980 had none)
+    rod(cctvG, darkMetal, bx, ceilingY - .22, -23.2, bx, ceilingY - .30, -23.2, .08, 12)
+    rod(cctvG, paint(0x14181a, .12, .65), bx, ceilingY - .30, -23.2, bx, ceilingY - .36, -23.2, .065, 12)
   }
   // Exposed overhead silver HVAC ducts with flange joints & threaded hanger rods
   for (const dz of [-21.8, -24.6, -27.4]) {
@@ -334,7 +337,10 @@ export function buildConcourse(root: T.Group) {
     box(g, darkMetal, -4.3 + sx, (groundY + concourseY) * .5, -29.55 + sz, .12, concourseY - groundY, .12)
   }
 
-  // Seoul Metro community notice board beside staff door
+  // Seoul Metro community notice board beside staff door (tagged post1980; 1980 has wooden poster bulletin board)
+  const noticeG = new T.Group()
+  noticeG.userData.eraTag = 'post1980'
+  g.add(noticeG)
   const noticeBoard = label(512, 256, c => {
     c.fillStyle = '#f2f4f0'; c.fillRect(0, 0, 512, 256)
     c.fillStyle = '#1b4f8c'; c.fillRect(0, 0, 512, 44)
@@ -347,8 +353,8 @@ export function buildConcourse(root: T.Group) {
       c.fillStyle = '#788086'; c.fillRect(26 + i * 122, 110, 88, 8); c.fillRect(26 + i * 122, 128, 72, 8)
     }
   }, .12)
-  box(g, darkMetal, .2, concourseY + 1.52, -29.06, 2.1, 1.08, .06)
-  box(g, noticeBoard, .2, concourseY + 1.52, -29.02, 2.02, 1.0, .02)
+  box(noticeG, darkMetal, .2, concourseY + 1.52, -29.06, 2.1, 1.08, .06)
+  box(noticeG, noticeBoard, .2, concourseY + 1.52, -29.02, 2.02, 1.0, .02)
 
   // Large backlit Seoul Metro subway route map lightbox on West concourse wall
   const routeWall = label(768, 512, c => {
@@ -368,8 +374,11 @@ export function buildConcourse(root: T.Group) {
   box(g, darkMetal, -3.2, concourseY + 1.48, -18.96, 2.22, 1.48, .08)
   box(g, routeWall, -3.2, concourseY + 1.48, -19.01, 2.12, 1.40, .02)
 
-  // Red Korean fire hydrant cabinet + AED defibrillator cabinet + stainless concourse bench
+  // Red Korean fire hydrant cabinet (all eras) + AED defibrillator cabinet (2026 only) + stainless concourse bench
   box(g, paint(0xc62018, .38, .22), -4.96, concourseY + .76, -27.2, .26, 1.42, .56)
+  const aedG = new T.Group()
+  aedG.userData.eraTag = '2026'
+  g.add(aedG)
   const aedSign = label(256, 320, c => {
     c.fillStyle = '#f4f6f4'; c.fillRect(0, 0, 256, 320)
     c.fillStyle = '#00a84d'; c.fillRect(0, 0, 256, 86)
@@ -378,8 +387,8 @@ export function buildConcourse(root: T.Group) {
     c.fillStyle = '#cc1f1a'; c.font = '800 24px ' + ko; c.fillText('자동심장충격기', 128, 136)
     c.fillStyle = '#24282a'; c.font = '700 20px ' + ko; c.fillText('응급 시 문을 여세요', 128, 280)
   }, .15)
-  box(g, darkMetal, -4.98, concourseY + 1.38, -20.5, .22, .62, .48)
-  box(g, aedSign, -4.86, concourseY + 1.38, -20.5, .02, .56, .42)
+  box(aedG, darkMetal, -4.98, concourseY + 1.38, -20.5, .22, .62, .48)
+  box(aedG, aedSign, -4.86, concourseY + 1.38, -20.5, .02, .56, .42)
   // Brushed stainless steel concourse waiting bench along south-west wall
   box(g, steel, -3.4, concourseY + .44, -28.55, 2.4, .06, .52)
   for (const bx of [-4.4, -3.4, -2.4]) box(g, darkMetal, bx, concourseY + .22, -28.55, .06, .42, .46)
@@ -507,8 +516,8 @@ export function buildConcourse(root: T.Group) {
   ticketKiosk(kioskG, 7.3, -28.6)
 
   // Four continuous walkable exit staircases descending from 2F Concourse (-4.85) to 1F Achasan-ro (-11.2)
-  exitStair(g, 9.5, -22.5, -11.0, '성수역 4번 출구', '연무장길 · 무신사 테라스')
-  exitStair(g, 9.5, -26.5, -38.0, '성수역 3번 출구', '아차산로 · 성수동 카페거리')
+  exitStair(g, 9.5, -22.5, -11.0, '성수역 4번 출구', '연무장길 · 무신사 테라스 · 근로복지공단')
+  exitStair(g, 9.5, -26.5, -38.0, '성수역 3번 출구', '성수2가1동 주민센터 · 동부고용노동지청 · 카페거리')
 
   // 2F West Concourse Connecting Corridor spanning above Achasan-ro to walkable Exits 1 & 2 (x = -18.4 .. -5.2)
   paving(g, granite, -11.8, -24.0, 13.6, 4.4, 2.8, concourseY)
@@ -535,7 +544,7 @@ export function buildConcourse(root: T.Group) {
     c.fillStyle = '#182420'; c.fillRect(0, 0, 768, 16)
     c.fillStyle = '#ffffff'; c.textAlign = 'center'
     c.font = '900 46px ' + ko; c.fillText('↑ 3·4번 승강장 (반대편)', 384, 88)
-    c.font = '700 28px ' + ko; c.fillText('성수지선 · 용답 · 신설동 방면', 384, 148)
+    c.font = '700 25px ' + ko; c.fillText('성수지선(4량) · 용답 · 신답 · 용두 · 신설동 방면', 384, 148)
   }, .45)
   box(g, darkMetal, -12.075, ceilingY - .40, -22.25, 2.15, .44, .12)
   box(g, oppPlatSign, -12.075, ceilingY - .40, -22.32, 2.08, .38, .02)
@@ -550,15 +559,15 @@ export function buildConcourse(root: T.Group) {
     c.fillStyle = '#00a84d'; c.fillRect(0, 224, 1024, 16)
     c.fillStyle = '#181d1a'; c.textAlign = 'center'
     c.font = '900 58px ' + ko; c.fillText('← 1번 출구   |   2번 출구 →', 512, 112)
-    c.font = '700 32px ' + ko; c.fillText('서울숲 · 아차산로 · 성수동 수제화거리 방면', 512, 184)
+    c.font = '700 32px ' + ko; c.fillText('성수2가3동 · 수제화거리 · 성수초 방면', 512, 184)
   }, .42)
   for (const sz of [-24.9, -23.1]) rod(g, steel, -11.5, ceilingY, sz, -11.5, ceilingY - .18, sz, .016, 6)
   box(g, darkMetal, -11.5, ceilingY - .38, -24.0, .14, .40, 2.35)
   box(g, westExitSign, -11.42, ceilingY - .38, -24.0, .02, .36, 2.28)
   box(g, westExitSign, -11.58, ceilingY - .38, -24.0, .02, .36, 2.28)
 
-  exitStair(g, -17.2, -22.5, -11.0, '성수역 1번 출구', '아차산로 · 서울숲 방면')
-  exitStair(g, -17.2, -26.5, -38.0, '성수역 2번 출구', '성수동 수제화거리 · 성수이로')
+  exitStair(g, -17.2, -22.5, -11.0, '성수역 1번 출구', '성수2가3동 주민센터 · 아차산로')
+  exitStair(g, -17.2, -26.5, -38.0, '성수역 2번 출구', '성수동 수제화거리 · 성수초 · 성수이로')
 
   // Authentic Seongsu Exit 4 <-> Musinsa Terrace 2-segment stepped & kinked aluminum-clad skybridge
   const panelClad = label(512, 256, c => {

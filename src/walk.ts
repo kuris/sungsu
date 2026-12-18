@@ -6,7 +6,7 @@ import { transit, tremor, reveal, collapse } from './transit'
 import type { stationUI } from './ui'
 
 const {damp,clamp}=T.MathUtils
-type Zone='platform'|'stair1'|'concourse'|'westCorridor'|'stair2'|'oppositePlatform'|'exit1'|'exit2'|'exit4'|'exit3'|'skybridge'|'street'
+type Zone='platform'|'stair1'|'concourse'|'westCorridor'|'stair2'|'oppositePlatform'|'stair3'|'concourse2'|'stair4'|'exitEast2'|'exitWest2'|'exit1'|'exit2'|'exit4'|'exit3'|'skybridge'|'street'
 const start={x:2.15,z:11.4,yaw:.075,pitch:-.028}
 // Seamless 3-level quick-jump presets (keys 1-6)
 const spots:{zone:Zone,x:number,z:number,yaw:number,pitch:number,fov:number}[]=[
@@ -21,9 +21,11 @@ const spots:{zone:Zone,x:number,z:number,yaw:number,pitch:number,fov:number}[]=[
 function floorY(zone:Zone, x:number, z:number, flooded:boolean){
   if(zone==='platform'||zone==='oppositePlatform') return 0
   if(zone==='stair1'||zone==='stair2') return clamp((-12.0-z)/9.0,0,1)*-4.85
-  if(zone==='concourse'||zone==='westCorridor') return -4.85
+  if(zone==='stair3'||zone==='stair4') return clamp((z-60.0)/9.0,0,1)*-4.85
+  if(zone==='concourse'||zone==='westCorridor'||zone==='concourse2') return -4.85
   if(zone==='exit4'||zone==='exit1') return -4.85+clamp((z+22.5)/11.5,0,1)*-6.35
   if(zone==='exit3'||zone==='exit2') return -4.85+clamp((-26.5-z)/11.5,0,1)*-6.35
+  if(zone==='exitEast2'||zone==='exitWest2') return -4.85+clamp((z-75.0)/11.5,0,1)*-6.35
   if(zone==='skybridge') return -4.85+clamp((z+24.5)/18.7,0,1)*-.6
   // On 1F street in 2126, raise eye baseline slightly above floodwater (-9.95) for clean wading view
   return flooded ? -10.65 : -11.2
@@ -67,9 +69,12 @@ const oppPlatformObstacles:{x:number,z:number,w:number,d:number}[]=(()=>{
     {x:-12.075-1.06,z:-16.5,w:.08,d:4.5},
     {x:-12.075+1.06,z:-16.5,w:.08,d:4.5},
     {x:-12.075,z:-21.05,w:1.06,d:.11},
+    {x:-12.075-1.06,z:64.5,w:.08,d:4.5},
+    {x:-12.075+1.06,z:64.5,w:.08,d:4.5},
+    {x:-12.075,z:69.05,w:1.06,d:.11},
   ]
-  for(let z=-48;z<=48;z+=8){
-    if(z===-16) continue
+  for(let z=-88;z<=88;z+=8){
+    if(z===-16 || z===64) continue
     list.push({x:-12.075,z,w:.32,d:.32})
   }
   return list
@@ -79,9 +84,10 @@ function stepZone(p:T.Vector2, zone:Zone):Zone {
   const x=p.x, z=p.y
   if(zone==='platform'){
     if(Math.abs(x)<.98 && z<-12.0 && z>-14.5) return 'stair1'
+    if(Math.abs(x)<.98 && z>60.0 && z<62.5) return 'stair3'
     const r=.248
     p.x=clamp(p.x,-3.433,3.433)
-    p.y=clamp(p.y,-53.34,53.34)
+    p.y=clamp(p.y,-89.3,89.3)
     pushBoxes(p,r,obstacles)
     return 'platform'
   }
@@ -128,10 +134,48 @@ function stepZone(p:T.Vector2, zone:Zone):Zone {
   }
   if(zone==='oppositePlatform'){
     if(Math.abs(x+12.075)<.98 && z<-12.0 && z>-14.5) return 'stair2'
+    if(Math.abs(x+12.075)<.98 && z>60.0 && z<62.5) return 'stair4'
     p.x=clamp(p.x,-15.2,-8.95)
-    p.y=clamp(p.y,-53.0,53.0)
+    p.y=clamp(p.y,-89.0,89.0)
     pushBoxes(p,.248,oppPlatformObstacles)
     return 'oppositePlatform'
+  }
+  if(zone==='stair3'){
+    if(z<59.75) return 'platform'
+    if(z>69.05) return 'concourse2'
+    p.x=clamp(p.x,-.78,.78)
+    p.y=clamp(p.y,59.6,69.2)
+    return 'stair3'
+  }
+  if(zone==='stair4'){
+    if(z<59.75) return 'oppositePlatform'
+    if(z>69.05) return 'concourse2'
+    p.x=clamp(p.x,-12.075-.78,-12.075+.78)
+    p.y=clamp(p.y,59.6,69.2)
+    return 'stair4'
+  }
+  if(zone==='concourse2'){
+    if(Math.abs(x)<.86 && z<69.35) return 'stair3'
+    if(Math.abs(x+12.075)<.86 && z<69.35) return 'stair4'
+    if(x>8.55 && x<10.45 && z>74.35) return 'exitEast2'
+    if(x>-18.15 && x<-16.25 && z>74.35) return 'exitWest2'
+    p.x=clamp(p.x,-18.0,10.35)
+    p.y=clamp(p.y,69.3,74.6)
+    return 'concourse2'
+  }
+  if(zone==='exitEast2'){
+    if(z<74.85) return 'concourse2'
+    if(z>86.65) return 'street'
+    p.x=clamp(p.x,8.65,10.35)
+    p.y=clamp(p.y,74.7,86.8)
+    return 'exitEast2'
+  }
+  if(zone==='exitWest2'){
+    if(z<74.85) return 'concourse2'
+    if(z>86.65) return 'street'
+    p.x=clamp(p.x,-18.05,-16.35)
+    p.y=clamp(p.y,74.7,86.8)
+    return 'exitWest2'
   }
   if(zone==='exit1'){
     if(z<-22.65) return 'westCorridor'
@@ -177,8 +221,20 @@ function stepZone(p:T.Vector2, zone:Zone):Zone {
   if(x>8.55 && x<10.45 && z>-37.85 && z<-36.2) return 'exit3'
   if(x>-18.15 && x<-16.25 && z<-11.15 && z>-12.8) return 'exit1'
   if(x>-18.15 && x<-16.25 && z>-37.85 && z<-36.2) return 'exit2'
-  p.x=clamp(p.x,-21.5,21.5)
-  p.y=clamp(p.y,-85,85)
+  if(x>8.55 && x<10.45 && z>85.2 && z<86.9) return 'exitEast2'
+  if(x>-18.15 && x<-16.25 && z>85.2 && z<86.9) return 'exitWest2'
+  // Allow walking straight inside the 1F walk-in cafe ("성수 로스터리": x 16.6..23.6, z 14.8..23.2)
+  const inCafeDoor = p.y > 17.5 && p.y < 20.5
+  const inCafeInterior = p.x > 16.4 && p.y > 14.8 && p.y < 23.2
+  if (inCafeInterior) {
+    p.x = clamp(p.x, -21.5, 21.05) // Stop neatly in front of espresso bar counter (x=21.25)
+    p.y = clamp(p.y, 14.95, 23.05)
+  } else {
+    const maxX = inCafeDoor ? 21.05 : 16.25
+    const outsideCafeZ = p.y < 14.2 || p.y > 23.8
+    p.x = clamp(p.x, -21.5, outsideCafeZ ? 21.5 : maxX)
+    p.y = clamp(p.y, -85, 92)
+  }
   pushBoxes(p,.32,streetObstacles)
   return 'street'
 }
@@ -288,8 +344,32 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
       : (aspect<1 ? clamp(64+(1-aspect)*26,63,80) : clamp(60-(aspect-1)*8,48,59))
     camera.updateProjectionMatrix()
   }
+  let thirdPerson=false
+  let camOffsetX=0, camOffsetZ=2.45, charYaw=start.yaw
+  const avatarState={thirdPerson:false,x:start.x,y:0,z:start.z,yaw:start.yaw,speed:0}
   function toggleView(){
-    goSpot(zone==='platform'?5:0)
+    thirdPerson=!thirdPerson
+    avatarState.thirdPerson=thirdPerson
+    if(thirdPerson){
+      const s=Math.sin(yaw), c=Math.cos(yaw)
+      camOffsetX=s*2.45+c*0.30
+      camOffsetZ=c*2.45-s*0.30
+      charYaw=yaw
+    }
+    const btn=document.getElementById('viewToggle')
+    if(btn){
+      const ko=btn.querySelector('[lang=ko]')
+      const en=btn.querySelector('[lang=en]')
+      if(ko)ko.textContent=thirdPerson?'1인칭 보기':'3인칭 보기'
+      if(en)en.textContent=thirdPerson?'1st Person':'3rd Person'
+    }
+    const mobileView=document.getElementById('btnView')
+    if(mobileView){
+      mobileView.setAttribute('aria-pressed',String(thirdPerson))
+      mobileView.textContent=thirdPerson?'1인칭':'3인칭'
+    }
+    begin()
+    canvas.focus()
   }
   function restart(){
     zone='platform'
@@ -382,6 +462,7 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
   }
   document.querySelectorAll('#cross,#mobileCross,#returnHint').forEach(button=>button.addEventListener('click',cross))
   document.getElementById('viewToggle')?.addEventListener('click',toggleView)
+  document.getElementById('btnView')?.addEventListener('click',toggleView)
   btnCrouch?.addEventListener('click',()=>{
     begin()
     crouchToggle=!crouchToggle
@@ -395,6 +476,8 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
   })
   btnRestart?.addEventListener('click',restart)
   window.addEventListener('keydown',e=>{
+    const el=document.activeElement as HTMLElement|null
+    if(el && (el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.tagName==='SELECT'||el.isContentEditable))return
     if(e.metaKey||e.ctrlKey||e.altKey||e.repeat||!document.body.classList.contains('ready'))return
     if(e.code==='KeyF'){ui.toggleReflections();return}
     if(e.code==='Slash'){document.body.classList.toggle('help'); return}
@@ -423,7 +506,7 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
     yaw:Number(yaw.toFixed(3)),pitch:Number(pitch.toFixed(3)),
     year:transit.age.value>.5?2126:2026
   })
-  return (dt:number,t:number)=>{
+  const stepWalk=(dt:number,t:number)=>{
     const time=transit.seconds
     if(time<0){
       manual=false
@@ -433,18 +516,8 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
     const strafe=clamp(down('KeyD')-down('KeyA')+stickX,-1,1)
     const forward=clamp(down('KeyW')-down('KeyS')+stickY,-1,1)
     const stickMag=Math.hypot(stickX,stickY)
-    // Only a stationary viewer glances up automatically. Any look or walking
-    // input takes over immediately, from the angle already on screen.
-    if(!transit.manual && time>.4 && time<4.5) {
-      if(strafe||forward)manual=true
-      if(!manual){
-        if(turnFrom===undefined){turnFrom=aim;tiltFrom=tilt}
-        const u=T.MathUtils.smootherstep(time,.67,4.18)
-        const arc=-.396-turnFrom
-        aim=turnFrom+Math.atan2(Math.sin(arc),Math.cos(arc))*u
-        tilt=T.MathUtils.lerp(tiltFrom,.117,u)
-      }
-    }
+    // Keep camera strictly under user control (no automatic opening glance or auto-turn)
+    if (strafe || forward) manual = true
     yaw=damp(yaw,aim,26,dt)
     pitch=damp(pitch,tilt,25,dt)
     crouch=damp(crouch,Math.max(down('KeyC'),crouchToggle?1:0),10,dt)
@@ -474,21 +547,37 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
     }
     audio.position(pos.x,pos.y,yaw)
     weight=damp(weight,clamp(speed/1.67,0,1.39),12,dt)
+    const bobOn=headBob && !thirdPerson
     const shift=Math.sin(cycle)
     const bob=-Math.cos(cycle*2)
-    const sway=headBob?(weight*.04*shift+.002*Math.sin(t*1.4)):0
-    const breath=headBob?.0039*Math.sin(t*1.74):0
-    const baseY=floorY(zone,pos.x,pos.y,transit.age.value>.5)+1.563
-    const y=baseY-.603*crouch+(headBob?weight*(bob*.026+Math.sin(cycle*4)*.004)+breath:0)
+    const sway=bobOn?(weight*.04*shift+.002*Math.sin(t*1.4)):0
+    const breath=bobOn?.0039*Math.sin(t*1.74):0
+    const floorBase=floorY(zone,pos.x,pos.y,transit.age.value>.5)
+    const baseY=floorBase+1.563
+    const y=baseY-.603*crouch+(bobOn?weight*(bob*.026+Math.sin(cycle*4)*.004)+breath:0)
     height=damp(height,y,39,dt)
-    roll=damp(roll,headBob?clamp((yaw-aim)*.087,-.048,.048)-.013*strafe-.014*weight*shift:0,12,dt)
+    roll=damp(roll,bobOn?clamp((yaw-aim)*.087,-.048,.048)-.013*strafe-.014*weight*shift:0,12,dt)
     camera.rotation.set(
-      pitch+(headBob?weight*(bob*.005+.0037*Math.sin(cycle*4))+breath*.41:0),
-      yaw+(headBob?.007*shift*weight+.0014*Math.sin(t*1.22):0),
-      roll+(headBob?.0018*Math.cos(t*.84):0),
+      pitch+(bobOn?weight*(bob*.005+.0037*Math.sin(cycle*4))+breath*.41:0),
+      yaw+(bobOn?.007*shift*weight+.0014*Math.sin(t*1.22):0),
+      roll+(bobOn?.0018*Math.cos(t*.84):0),
       'YXZ'
     )
-    camera.position.set(pos.x+cos*sway,height,pos.y-sin*sway)
+    if(thirdPerson){
+      // Camera keeps its user-set world offset (never swings automatically behind character)
+      let camX=pos.x+camOffsetX
+      let camZ=pos.y+camOffsetZ
+      const camY=floorBase+1.68-Math.sin(pitch)*0.45
+      if(zone==='platform') camX=clamp(camX,-3.22,3.22)
+      else if(zone==='oppositePlatform') camX=clamp(camX,-15.0,-9.1)
+      else if(zone==='stair1') camX=clamp(camX,-0.82,0.82)
+      camera.position.set(camX,Math.max(floorBase+0.45,camY),camZ)
+      if(velocity.lengthSq()>0.015){
+        charYaw=Math.atan2(-velocity.x,-velocity.y)
+      }
+    } else {
+      camera.position.set(pos.x+cos*sway,height,pos.y-sin*sway)
+    }
     if(time>=0) {
       const kick=.51*tremor(time,.68)+tremor(time,reveal)+1.26*tremor(time,collapse)
       const tide=transit.field.value.z
@@ -497,6 +586,13 @@ export function walker(canvas:HTMLCanvasElement, camera:T.PerspectiveCamera, ui:
       camera.rotation.z+=.019*kick+.014*tide*Math.cos(.79*time)
       camera.position.y+=.058*kick
     }
+    avatarState.thirdPerson=thirdPerson
+    avatarState.x=pos.x
+    avatarState.y=floorBase
+    avatarState.z=pos.y
+    avatarState.yaw=thirdPerson?charYaw:yaw
+    avatarState.speed=speed
     return weight
   }
+  return Object.assign(stepWalk,{avatar:avatarState})
 }

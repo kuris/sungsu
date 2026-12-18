@@ -157,17 +157,17 @@ export function buildTrack(group: Group) {
     const x = 5.99 * side
     box(group, aged, 6.285 * side, -1.965, 0, 4.13, .57, 360)
     bed(group, gravel, 6.285 * side, 0, 4.13, 360, -1.351, side + 142)
-    box(group, aged, 0, -1.965, side * 117, 8.44, .57, 126)
-    bed(group, gravel, 0, side * 117, 8.44, 126, -1.36, 839 + side)
-    // Inspection path, expansion joints and conduit runs beyond the end fences.
-    box(group,aged,0,-1.297,side*117.36,1.45,.34,125.23)
+    box(group, aged, 0, -1.965, side * 135, 8.44, .57, 90)
+    bed(group, gravel, 0, side * 135, 8.44, 90, -1.36, 839 + side)
+    // Inspection path, expansion joints and conduit runs beyond the extended ±90m end fences.
+    box(group,aged,0,-1.297,side*135.36,1.45,.34,89.23)
     for(const edge of [-1,1]){
-      box(group,cab,edge*1.08,-1.267,side*117.36,.44,.29,125.23)
-      for(let j=0;j<3;j++) rod(group,flex,edge*(1.01+.106*j),-1.095,side*54.72,
+      box(group,cab,edge*1.08,-1.267,side*135.36,.44,.29,89.23)
+      for(let j=0;j<3;j++) rod(group,flex,edge*(1.01+.106*j),-1.095,side*90.72,
         edge*(1.01+.106*j),-1.095,side*179.98,.05)
     }
-    for(let j=0;j<79;j++){
-      const az=side*(55.58+j*1.58)
+    for(let j=0;j<56;j++){
+      const az=side*(91.58+j*1.58)
       box(group,cab,0,-1.096,az,1.385,.077,1.549)
       if(j%8===1) {
         box(group,steel,1.125,-1.03,az,.511,.046,.078)

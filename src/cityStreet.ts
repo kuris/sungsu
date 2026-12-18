@@ -776,22 +776,30 @@ export async function streets(scene: Group, rand: Random) {
   const pierStripe = hazardStripe()
   const pierDark = paint(0x464a4d, .78)
   const pierH = -2.45 - ground
-  // Bright underside soffit deck split around BOTH stairwell openings (x=0 & x=-12.075, Z=-21.2..-11.8)
-  box(scene, pierCast, -3.75, -2.02, 61.6, 24.8, .36, 146.8)     // Z = -11.8 .. +135
+  // Bright underside soffit deck split around BOTH stairwell pairs (Z=-21.2..-11.8 AND Z=+59.8..+75.0)
   box(scene, pierCast, -3.75, -2.02, -78.1, 24.8, .36, 113.8)    // Z = -135 .. -21.2
-  box(scene, pierCast, -14.75, -2.02, -16.5, 2.7, .36, 9.4)      // West of opposite stairwell (-16.1 .. -13.4)
-  box(scene, pierCast, -6.05, -2.02, -16.5, 9.5, .36, 9.4)       // Between both stairwells (-10.8 .. -1.3)
-  box(scene, pierCast, 4.95, -2.02, -16.5, 7.3, .36, 9.4)        // East of main stairwell (+1.3 .. +8.6)
+  box(scene, pierCast, -3.75, -2.02, 24.0, 24.8, .36, 71.6)      // Z = -11.8 .. +59.8
+  box(scene, pierCast, -3.75, -2.02, 105.0, 24.8, .36, 60.0)     // Z = +75.0 .. +135
+  for (const sz of [-16.5, 64.5]) {
+    box(scene, pierCast, -14.75, -2.02, sz, 2.7, .36, 9.4)       // West of opposite stairwell (-16.1 .. -13.4)
+    box(scene, pierCast, -6.05, -2.02, sz, 9.5, .36, 9.4)        // Between both stairwells (-10.8 .. -1.3)
+    box(scene, pierCast, 4.95, -2.02, sz, 7.3, .36, 9.4)         // East of main stairwell (+1.3 .. +8.6)
+  }
   for (let i = 0; i < 9; i++) {
     const rx = -15.1 + i * 2.84
     if (Math.abs(rx) < 1.5 || Math.abs(rx + 12.075) < 1.5) {
-      box(scene, pierCast, rx, -2.36, 61.6, .5, .58, 146.8)
-      box(scene, pierCast, rx, -2.36, -78.1, .5, .58, 113.8)
+      box(scene, pierCast, rx, -2.36, -78.1, .5, .58, 113.8)     // Z = -135 .. -21.2
+      box(scene, pierCast, rx, -2.36, 24.0, .5, .58, 71.6)       // Z = -11.8 .. +59.8
+      box(scene, pierCast, rx, -2.36, 105.0, .5, .58, 60.0)      // Z = +75.0 .. +135
     } else {
-      box(scene, pierCast, rx, -2.36, 0, .5, .58, 270)
+      // Stop ALL longitudinal ribs cleanly outside the north 2F transfer concourse (Z = 69.0 .. 75.0)
+      box(scene, pierCast, rx, -2.36, -33.0, .5, .58, 204.0)     // Z = -135 .. +69.0
+      box(scene, pierCast, rx, -2.36, 105.0, .5, .58, 60.0)      // Z = +75.0 .. +135
     }
   }
   for (let z = -126; z <= 126; z += 18) {
+    // Skip the portal pier/cross-beam at z=72 so it never cuts through the north 2F transfer concourse (Z=69..75)!
+    if (z === 72) continue
     // Transverse cross-beam girder (split at z = -18 around BOTH stairwells!)
     if (z === -18) {
       box(scene, pierCast, -14.75, -2.55, z, 2.7, .96, 1.24)

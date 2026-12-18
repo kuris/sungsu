@@ -7,3 +7,5 @@ dist/
 .wrangler/
 screenshots/
 ref/
+.sketchfab_token
+__pycache__/

@@ -1,0 +1,250 @@
+{
+  "project": "seongsu-platform",
+  "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-4bit",
+  "language": "Korean",
+  "voices": {
+    "narrator": {
+      "instruct": "Korean-speaking calm clear young adult narrator, friendly game guide tone, crisp diction, moderate pace, warm and inviting.",
+      "seed": 211001
+    },
+    "jisoo": {
+      "instruct": "Korean-speaking woman in her mid-20s, warm polite bright mid-high voice, friendly Seongsu cafe-goer vibe, natural conversational speech.",
+      "seed": 211002
+    },
+    "sohee": {
+      "instruct": "Korean-speaking woman in her early-30s, composed clear lower-mid voice, helpful and slightly chic office worker tone, natural speech.",
+      "seed": 211003
+    },
+    "chaewon": {
+      "instruct": "Korean-speaking young woman in her early-20s, soft grateful expressive voice, gentle warmth and relief, natural Korean speech.",
+      "seed": 211004
+    },
+    "yerin": {
+      "instruct": "Korean-speaking energetic young woman in her early-20s, upbeat cheerful voice with a bright smile, lively street-walker tone.",
+      "seed": 211005
+    },
+    "station_pa": {
+      "instruct": "Korean-speaking professional subway announcer woman, clear neutral formal tone, steady calm pacing.",
+      "seed": 211006
+    },
+    "haeun": {
+      "instruct": "Korean-speaking woman in her early-20s, light breezy curious voice, friendly casual Seoul commuter tone, natural speech.",
+      "seed": 211007
+    },
+    "seoyeon": {
+      "instruct": "Korean-speaking woman in her late-20s, gentle warm sweet voice, soft calm pacing, thoughtful tone.",
+      "seed": 211008
+    },
+    "yujin": {
+      "instruct": "Korean-speaking woman in her mid-20s, lively confident slightly husky voice, bright approachable tone.",
+      "seed": 211009
+    },
+    "dain": {
+      "instruct": "Korean-speaking woman in her mid-20s, airy relaxed cafe barista vibe, smooth warm pleasant voice.",
+      "seed": 211010
+    },
+    "minji": {
+      "instruct": "Korean-speaking woman in her late-20s, poised artistic calm voice, clear gentle tone like a film photographer.",
+      "seed": 211011
+    },
+    "claire": {
+      "instruct": "Korean-speaking woman in her mid-20s, crisp stylish friendly voice, warm mid pitch, natural rhythm.",
+      "seed": 211012
+    },
+    "mirae": {
+      "instruct": "Korean-speaking young woman in her early-20s, chill cozy voice, softly cheerful night-walk vibe.",
+      "seed": 211013
+    },
+    "doyeon": {
+      "instruct": "Korean-speaking woman in her late-20s, slightly brisk honest friendly voice, natural urban tone.",
+      "seed": 211014
+    },
+    "gaeun": {
+      "instruct": "Korean-speaking woman in her early-20s, bright bubbly playful voice, warm clear Korean speech.",
+      "seed": 211015
+    },
+    "hyeri": {
+      "instruct": "Korean-speaking young woman in her early-20s, sweet cheerful expressive voice, polite smiling tone.",
+      "seed": 211016
+    },
+    "jiwon": {
+      "instruct": "Korean-speaking woman in her mid-20s, trendy relaxed confident voice, natural cool tone.",
+      "seed": 211017
+    },
+    "eunji": {
+      "instruct": "Korean-speaking woman in her mid-20s, neat polite crisp voice, helpful bright tone.",
+      "seed": 211018
+    },
+    "yeri": {
+      "instruct": "Korean-speaking woman in her early-20s, cool slightly low calm voice, chic casual tone.",
+      "seed": 211019
+    },
+    "seoa": {
+      "instruct": "Korean-speaking woman in her mid-20s, joyful warm enthusiastic voice, natural bright smile.",
+      "seed": 211020
+    }
+  },
+  "clips": [
+    {
+      "id": "sc_vending",
+      "voice": "narrator",
+      "fx": "clean",
+      "out": "public/voice/sc_vending.mp3",
+      "text": "찰컹! 캔이 바닥에 떨어졌네요. 이제 승강장의 지수에게 가볼까요?"
+    },
+    {
+      "id": "sc_jisoo",
+      "voice": "jisoo",
+      "fx": "warm_room",
+      "out": "public/voice/sc_jisoo.mp3",
+      "text": "혹시 북쪽 끝 승강장의 소희님께 분홍색 카드지갑 못 보셨는지 여쭤봐 주실래요?"
+    },
+    {
+      "id": "sc_sohee",
+      "voice": "sohee",
+      "fx": "warm_room",
+      "out": "public/voice/sc_sohee.mp3",
+      "text": "아! 그 카드지갑, 반대편 승강장 남쪽, 지우 근처에 있던 걸 봤어요!"
+    },
+    {
+      "id": "sc_wallet",
+      "voice": "narrator",
+      "fx": "clean",
+      "out": "public/voice/sc_wallet.mp3",
+      "text": "분실된 분홍색 카드지갑을 찾았습니다! 이제 이층 대합실 채원님께 돌려드려요."
+    },
+    {
+      "id": "sc_chaewon",
+      "voice": "chaewon",
+      "fx": "warm_room",
+      "out": "public/voice/sc_chaewon.mp3",
+      "text": "정말 감사해요! 보답으로 드리는 카페 쿠폰, 일층 예린님께 전해주세요!"
+    },
+    {
+      "id": "sc_yerin",
+      "voice": "yerin",
+      "fx": "clean",
+      "out": "public/voice/sc_yerin.mp3",
+      "text": "와, 쿠폰 고마워요! 덕분에 오늘 성수동 산책이 완벽해졌네요!"
+    },
+    {
+      "id": "pa_welcome",
+      "voice": "station_pa",
+      "fx": "pa",
+      "out": "public/voice/pa_welcome.mp3",
+      "text": "이번 역은 성수, 성수역입니다. 내리실 문은 왼쪽입니다."
+    },
+    {
+      "id": "sc2_haeun",
+      "voice": "haeun",
+      "fx": "warm_room",
+      "out": "public/voice/sc2_haeun.mp3",
+      "text": "어머, 마침 잘 오셨어요! 서연님께 전해드릴 성수 원두 주문을 확인해주실래요?"
+    },
+    {
+      "id": "sc2_seoyeon",
+      "voice": "seoyeon",
+      "fx": "warm_room",
+      "out": "public/voice/sc2_seoyeon.mp3",
+      "text": "아이스 라떼랑 고소한 원두로 부탁드려요! 이층 대합실 유진님께 받아주시면 돼요."
+    },
+    {
+      "id": "sc2_yujin",
+      "voice": "yujin",
+      "fx": "warm_room",
+      "out": "public/voice/sc2_yujin.mp3",
+      "text": "주문하신 원두 봉투 여기 있어요. 일층 어니언 앞 다인님께 전해주세요!"
+    },
+    {
+      "id": "sc2_dain",
+      "voice": "dain",
+      "fx": "clean",
+      "out": "public/voice/sc2_dain.mp3",
+      "text": "향 진짜 좋네요! 덕분에 오늘 오후 커피 타임이 완벽해졌어요!"
+    },
+    {
+      "id": "sc3_minji",
+      "voice": "minji",
+      "fx": "warm_room",
+      "out": "public/voice/sc3_minji.mp3",
+      "text": "노을 빛이 딱 좋아요! 반대편 승강장 세린님께 필름통 여분 있는지 물어봐 주세요."
+    },
+    {
+      "id": "sc3_claire",
+      "voice": "claire",
+      "fx": "warm_room",
+      "out": "public/voice/sc3_claire.mp3",
+      "text": "여분 필름통이 저기 남쪽 벤치 근처에 있을 거예요. 챙겨서 미래님께 전해줄래요?"
+    },
+    {
+      "id": "sc3_film",
+      "voice": "narrator",
+      "fx": "clean",
+      "out": "public/voice/sc3_film.mp3",
+      "text": "감성 필름통을 찾았습니다! 이제 이층 북쪽 대합실의 미래님께 가보세요."
+    },
+    {
+      "id": "sc3_mirae",
+      "voice": "mirae",
+      "fx": "clean",
+      "out": "public/voice/sc3_mirae.mp3",
+      "text": "와, 진짜 찾아주셨네요! 오늘 성수 노을 사진은 무조건 인생샷이겠어요!"
+    },
+    {
+      "id": "sc4_doyeon",
+      "voice": "doyeon",
+      "fx": "warm_room",
+      "out": "public/voice/sc4_doyeon.mp3",
+      "text": "큰일 났어요! 내리다가 이어폰 케이스를 잃어버렸는데 가은님이 보셨을까요?"
+    },
+    {
+      "id": "sc4_gaeun",
+      "voice": "gaeun",
+      "fx": "warm_room",
+      "out": "public/voice/sc4_gaeun.mp3",
+      "text": "아까 승강장 중앙 쪽에서 흰색 케이스를 본 것 같아요! 찾아서 혜리님께 맡겨주세요."
+    },
+    {
+      "id": "sc4_airpods",
+      "voice": "narrator",
+      "fx": "clean",
+      "out": "public/voice/sc4_airpods.mp3",
+      "text": "흰색 이어폰 케이스를 주웠습니다! 이제 이층 대합실 혜리님께 전해주세요."
+    },
+    {
+      "id": "sc4_hyeri",
+      "voice": "hyeri",
+      "fx": "clean",
+      "out": "public/voice/sc4_hyeri.mp3",
+      "text": "고마워요! 도연님께 안전하게 전해드릴게요. 정말 다행이에요!"
+    },
+    {
+      "id": "sc5_jiwon",
+      "voice": "jiwon",
+      "fx": "warm_room",
+      "out": "public/voice/sc5_jiwon.mp3",
+      "text": "오늘 연무장길 팝업 초대장이 남았어요! 이층 은지님께 일정 확인 부탁드려요."
+    },
+    {
+      "id": "sc5_eunji",
+      "voice": "eunji",
+      "fx": "warm_room",
+      "out": "public/voice/sc5_eunji.mp3",
+      "text": "저녁 여섯 시 오픈이에요! 일층 건너편 골목 예리님께 먼저 초대장 전해주세요."
+    },
+    {
+      "id": "sc5_yeri",
+      "voice": "yeri",
+      "fx": "clean",
+      "out": "public/voice/sc5_yeri.mp3",
+      "text": "센스 있네요! 마지막 초대장은 대림창고 앞 서아님께 드리면 딱 맞을 거예요."
+    },
+    {
+      "id": "sc5_seoa",
+      "voice": "seoa",
+      "fx": "clean",
+      "out": "public/voice/sc5_seoa.mp3",
+      "text": "와, 팝업 초대장 너무 고마워요! 오늘 성수동 완전 알차게 보낼 것 같아요!"
+    }
+  ]
+}

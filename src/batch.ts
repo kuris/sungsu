@@ -134,8 +134,8 @@ function isAtlasMaterial(m:T.Material):m is T.MeshStandardMaterial{
   if(map.colorSpace!==T.SRGBColorSpace || !map.flipY)return false
   const img=map.image as HTMLCanvasElement|undefined
   if(!img || img.width+ATLAS_PAD*2>atlasMax || img.height+ATLAS_PAD*2>atlasMax)return false
-  if(m.normalMap||m.roughnessMap||m.aoMap||m.alphaMap||m.metalnessMap)return false
-  if(m.transparent||m.alphaTest||m.vertexColors||m.userData.organic)return false
+  if(m.normalMap||m.bumpMap||m.roughnessMap||m.aoMap||m.alphaMap||m.metalnessMap)return false
+  if(m.transparent||m.alphaTest||m.vertexColors||m.userData.organic||m.userData.noAtlas)return false
   if(m.emissiveMap && (m.emissiveMap!==map || m.emissive.getHex()!==0xffffff))return false
   if(!m.emissiveMap && m.emissiveIntensity>0 && m.emissive.getHex()!==0)return false
   return true

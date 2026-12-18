@@ -76,7 +76,7 @@ function frame(root:T.Group,z:number,detail:boolean) {
         rod(root,galvanized,s*(.109+i*.124),y,z+.05*t,s*(.109+i*.124),y,z+.083*t,.021,6)
       }
       // Knee brace, paired angle irons along the column web.
-      if(z!==-16){
+      if(z!==-16 && z!==64){
         box(root,web,s*.689,3.23,side,1.35,.084,.027,0,0,s*.44)
         box(root,cream,s*.697,3.206,side,1.36,.016,.084,0,0,s*.44)
       }
@@ -93,18 +93,18 @@ function cables(root:T.Group) {
     // Paired cable trays, cross straps, insulated feeder bundles.
     const x=side*1.307
     for(const t of [-1,1])box(root,iron,x+.181*t,3.321,0,.022,.112,99.98)
-    for(let i=0;i<5;i++)rod(root,i===3?oxide:rubber,x+.064*(i-2),3.315,-50,x+.064*(i-2),3.315,50,.029)
-    for(let i=-138;i<=138;i++)box(root,web,x,3.277,i*.36,.385,.022,.036)
-    rod(root,cream,side*.741,3.331,-50,side*.741,3.331,50,.051,12)
-    rod(root,iron,side*.603,3.337,-50,side*.603,3.337,50,.032)
-    rod(root,rubber,side*3.133,3.416,-50,side*3.133,3.416,50,.015,7)
-    rod(root,iron,side*lampX,3.391,-50,side*lampX,3.391,50,.027)
-    for(let z=-48;z<=48;z+=2) {
+    for(let i=0;i<5;i++)rod(root,i===3?oxide:rubber,x+.064*(i-2),3.315,-90,x+.064*(i-2),3.315,90,.029)
+    for(let i=-248;i<=248;i++)box(root,web,x,3.277,i*.36,.385,.022,.036)
+    rod(root,cream,side*.741,3.331,-90,side*.741,3.331,90,.051,12)
+    rod(root,iron,side*.603,3.337,-90,side*.603,3.337,90,.032)
+    rod(root,rubber,side*3.133,3.416,-90,side*3.133,3.416,90,.015,7)
+    rod(root,iron,side*lampX,3.391,-90,side*lampX,3.391,90,.027)
+    for(let z=-88;z<=88;z+=2) {
       box(root,galvanized,side*.998,3.249,z,1.225,.033,.045)
       for(const tx of [.47,1.565]) rod(root,iron,side*tx,3.235,z,side*tx,3.966,z,.011)
       rod(root,iron,side*.741,3.331,z-.044,side*.741,3.331,z+.046,.065)
     }
-    for(let i=-12;i<12;i++) {
+    for(let i=-22;i<22;i++) {
       const z=i*4
       lighting(root,side*lampX,z+2,i===5||i===-5)
       if(i%2!==0)continue
@@ -145,19 +145,19 @@ export function buildCanopy(root:T.Group) {
     c.font='bold 56px Arial,sans-serif'
     c.fillText('211',16,126)
   })
-  for(let z=-48;z<=48;z+=8){
+  for(let z=-88;z<=88;z+=8){
     frame(root,z,true)
-    if(z!==-16)stationPost(root,z,band,plate)
+    if(z!==-16 && z!==64)stationPost(root,z,band,plate)
     else for(const s of [-1,1]) box(root,cream,s*1.002,2.167,z,.226,2.829,.25)
   }
-  box(root,iron,0,4.22,0,.46,.18,100)
+  box(root,iron,0,4.22,0,.46,.18,180)
   for(const s of [-1,1]) {
     for(const w of [.28,1.21,2.24,3.27,4.078]) {
       const y=4.14-w*.062
-      box(root,iron,w*s,y,0,.064,.144,100)
-      box(root,web,w*s,y-.08,0,.138,.024,100)
+      box(root,iron,w*s,y,0,.064,.144,180)
+      box(root,web,w*s,y-.08,0,.138,.024,180)
     }
-    for(let i=-25;i<25;i++) {
+    for(let i=-45;i<45;i++) {
       const gap=(i+24)%8===0
       const z=i*2+1
       // Inner solid spine (x = ±1.06) + arched translucent light-green daylight dome over outer bays
@@ -177,10 +177,10 @@ export function buildCanopy(root:T.Group) {
       if(gap) box(root,iron,s*2.08,4.03,z+.08,4.212,.131,.054,0,0,-.062*s)
       box(root,oxide,s*4.124,3.91,z,.156,.055,.054)
     }
-    box(root,teal,s*4.153,3.92,0,.11,.42,100)
-    box(root,cream,s*4.163,3.72,0,.14,.05,100)
-    box(root,rust,s*4.111,3.75,0,.018,.012,100)
-    for(let z=-48;z<48;z+=8) {
+    box(root,teal,s*4.153,3.92,0,.11,.42,180)
+    box(root,cream,s*4.163,3.72,0,.14,.05,180)
+    box(root,rust,s*4.111,3.75,0,.018,.012,180)
+    for(let z=-88;z<88;z+=8) {
       for(const t of [-1,1]) rod(root,iron,s*(t===1?.38:3.95),3.98,z,s*(t===1?3.95:.38),3.86,z+8,.017)
     }
   }
@@ -194,12 +194,13 @@ export function opposite(root:T.Group) {
   const granite=concrete('concrete_floor_worn_001',0xe4e2d4,.98,.74,'edge')
   // Split opposite 3F platform deck cleanly around the symmetric stairwell floor hole (x_local in -1..+1, z in -21..-12)
   for(const [sx,sw,sz,sd] of [
-    [0,7.45,22,68],[0,7.45,-38.5,35],[2.3625,2.725,-16.5,9],[-2.3625,2.725,-16.5,9],
+    [0,7.45,-55.5,69],[2.3625,2.725,-16.5,9],[-2.3625,2.725,-16.5,9],
+    [0,7.45,24.0,72],[2.3625,2.725,64.5,9],[-2.3625,2.725,64.5,9],[0,7.45,79.5,21],
   ]) {
     paving(local,granite,sx,sz,sw,sd,2.94)
     box(local,iron,sx,-.902,sz,sw,1.791,sd)
   }
-  for(let i=-28;i<28;i++) {
+  for(let i=-45;i<45;i++) {
     const z=i*2+.99
     box(local,i%4===0?web:iron,3.708,-.119,z,.066,.229,1.99)
     box(local,oxide,3.718,-.416,z,.091,.042,1.99)
@@ -210,8 +211,8 @@ export function opposite(root:T.Group) {
     }
     if(i%2===0) box(local,web,3.667,-.804,z,.185,1.33,.326)
   }
-  for(const y of [-.33,-.405,-.504])rod(local,rubber,3.812,y,-56,3.812,y,56,.033)
-  box(local,iron,0,3.895,0,7.38,.169,99)
+  for(const y of [-.33,-.405,-.504])rod(local,rubber,3.812,y,-90,3.812,y,90,.033)
+  box(local,iron,0,3.895,0,7.38,.169,179)
   const name=label(768,260,c=>{
     c.fillStyle='#f4f6f4'
     c.fillRect(0,0,768,260)
@@ -228,9 +229,9 @@ export function opposite(root:T.Group) {
     c.fillText('Seongsu',270,224)
   },.52)
   for(const side of [-1,1]) {
-    box(local,cautionPaint,side*3.04,0,0,.354,.018,112)
-    for(const x of [.634,1.9,3.2]) box(local,web,side*x,3.755,0,.126,.193,99)
-    box(local,teal,side*3.65,3.734,0,.134,.418,99)
+    box(local,cautionPaint,side*3.04,0,0,.354,.018,180)
+    for(const x of [.634,1.9,3.2]) box(local,web,side*x,3.755,0,.126,.193,179)
+    box(local,teal,side*3.65,3.734,0,.134,.418,179)
   }
   const localLine=label(1088,350,c=>{
     c.fillStyle='#f4f6f4'
@@ -243,15 +244,18 @@ export function opposite(root:T.Group) {
     c.font='bold 310px Arial'
     c.fillText('4',46,284)
     c.fillStyle='#1f2321'
-    c.font='bold 84px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
-    c.fillText('2호선 성수지선',366,136)
-    c.font='bold 58px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
-    c.fillText('용답 · 신답 · 신설동 방면',366,264)
+    c.font='bold 78px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('2호선 성수지선 (4량 전용)',356,120)
+    c.font='bold 50px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('용답 · 신답 · 용두 · 신설동 방면',356,220)
+    c.fillStyle='#007a38'
+    c.font='bold 38px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'
+    c.fillText('승차 위치 4-1 ~ 7-4  ·  신설동행 환승',356,294)
   },.29)
   // The central columns are on an 8 m grid. Keep signs at least 15m clear of the stairwell exit sign (z = -11.79).
-  for (const z of [-44,-28,4,12,28,44]) suspendName(local,z,3.83,name)
-  for(let z=-48;z<=48;z+=8) {
-    if(z===-16) continue
+  for (const z of [-76,-60,-44,-28,4,12,28,44,60,76]) suspendName(local,z,3.83,name)
+  for(let z=-88;z<=88;z+=8) {
+    if(z===-16 || z===64) continue
     box(local,cream,0,1.814,z,.411,3.625,.411)
     box(local,teal,0,1.563,z,.426,1.182,.426)
     box(local,web,0,3.46,z,7.156,.317,.2)
